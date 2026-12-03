@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Boucle</title></head><body>
+<a href="/x">Lien avant</a>
+<div id="dlg" role="dialog" aria-label="Cookies"><button id="a">Accepter</button><button id="b">Refuser</button></div>
+<a href="/y">Lien après</a>
+<script>
+document.getElementById('b').addEventListener('keydown', function(e){ if(e.key==='Tab' && !e.shiftKey){ e.preventDefault(); document.getElementById('a').focus(); }});
+</script></body></html>

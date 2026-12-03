@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Voisins Solidaires — Accueil</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; color: #1a1a1a; background: #fff; line-height: 1.5; }
+    header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+    a { color: #0b3d91; display: inline-block; padding: .5rem .25rem; }
+    :focus-visible { outline: 3px solid #0b3d91; outline-offset: 2px; }
+    .skip { position: absolute; left: -999px; top: 0; }
+    .skip:focus { left: 8px; top: 8px; background: #fff; }
+    img { max-width: 100%; height: auto; }
+    input, button { min-height: 44px; padding: .25rem .5rem; font-size: 1rem; margin: .25rem 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="skip" href="#contenu">Aller au contenu principal</a>
+    <nav aria-label="Principal">
+      <a href="/">Accueil</a>
+      <a href="/actions">Nos actions</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </header>
+  <main id="contenu" tabindex="-1">
+    <h1>Bienvenue chez Les Voisins Solidaires</h1>
+    <img width="120" height="60" alt="Logo de l’association Les Voisins Solidaires"
+         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Crect width='120' height='60' fill='%230b3d91'/%3E%3C/svg%3E">
+    <h2>Nos actions</h2>
+    <p>Chaque semaine, nous organisons des repas partagés. <a href="/actions/repas">Découvrir les repas partagés</a></p>
+    <h2>Nous écrire</h2>
+    <form>
+      <label for="nom">Nom</label><br>
+      <input id="nom" name="nom" type="text" autocomplete="family-name"><br>
+      <label for="mail">Adresse e-mail</label><br>
+      <input id="mail" name="mail" type="email" autocomplete="email"><br>
+      <button type="submit">Envoyer le message</button>
+    </form>
+  </main>
+  <footer>
+    <a href="/mentions-legales">Mentions légales</a>
+  </footer>
+</body>
+</html>

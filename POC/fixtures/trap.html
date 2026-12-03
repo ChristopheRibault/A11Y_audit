@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piège clavier et lien d’évitement cassé</title>
+  <style>
+    body { font-family: sans-serif; color: #1a1a1a; background: #fff; }
+    a, button { display: inline-block; padding: .5rem; }
+    .skip { position: absolute; left: -999px; top: 0; }
+    .skip:focus { left: 8px; top: 8px; background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <!-- 12.7 : lien d'évitement dont la cible #contenu n'existe pas -->
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <nav aria-label="Principal">
+      <a href="/">Accueil</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Page avec piège clavier</h1>
+    <!-- 12.9 : ce composant bloque Tab et garde le focus -->
+    <div id="widget" tabindex="0" role="group" aria-label="Zone de saisie libre">Zone qui garde le focus</div>
+    <button type="button">Bouton placé après le piège</button>
+  </main>
+  <script>
+    document.getElementById('widget').addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') e.preventDefault();
+    });
+  </script>
+</body>
+</html>

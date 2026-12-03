@@ -1,0 +1,301 @@
+# Matrice critères RGAA × outils de vérification
+
+Document de travail du projet `a11y-audit-poc` : pour chacun des 106 critères du RGAA 4.1, quels outils peuvent contribuer à le vérifier, et à quel niveau de fiabilité.
+
+> **À lire avant d’utiliser ce tableau.**
+> - La liste des 106 critères et leurs intitulés vient de la table de correspondance RGAA ↔ WCAG de la DINUM (intitulés de la version 4.0, formulés en 4.1.2 de façon parfois légèrement différente). Les intitulés ci-dessous sont des reformulations abrégées : le libellé officiel fait foi.
+> - Les colonnes **axe**, **Playwright**, **IA** et **Nu HTML** sont mon analyse du périmètre de chaque outil ; les identifiants de règles axe-core sont issus de ma connaissance d’axe-core 4.x (voir la commande de vérification plus bas).
+> - Les colonnes **Asqatasun** et **Autres moteurs WCAG** sont des **présomptions** : `?` signifie « probablement couvert, à confirmer en lançant l’outil sur une fixture », `—` « probablement non couvert ». Je n’ai pas lu les listes de tests de ces outils critère par critère.
+> - La correspondance avec les critères WCAG est indicative. Les cas particuliers du RGAA (« hors cas particuliers ») ne sont pas détaillés ici.
+
+## Légende
+
+**Niveau d’automatisation d’un critère**
+
+| | Signification |
+|---|---|
+| 🟢 | Une non-conformité peut être détectée de façon fiable par un outil (le test peut être conclu automatiquement, sauf cas particuliers). |
+| 🟡 | Un outil détecte des indices ou tranche une partie du test ; un humain doit conclure (pertinence, heuristique, plusieurs pages, cas particuliers). |
+| 🔴 | Vérification surtout manuelle ; les outils peuvent au mieux préparer le terrain (liste d’éléments, captures). |
+
+**Symboles des colonnes**
+
+| Colonne | `●` | `◐` | `○` | `—` | autre |
+|---|---|---|---|---|---|
+| axe, Nu HTML | bien couvert | partiel (présence, validité, indice) | | non couvert | |
+| Playwright | implémenté dans le POC | implémenté partiellement | prévu ou possible, pas encore fait | non pertinent | |
+| IA | bon candidat (jugement sur le texte/DOM) | aide possible, fiabilité moyenne | | pas d’apport attendu | `v` : nécessite la vision (captures d’écran) |
+| Asqatasun, autres moteurs | | | | probablement non couvert | `?` probablement couvert, à confirmer |
+
+## Les outils (colonnes)
+
+| Colonne | Outil | Rôle dans le projet |
+|---|---|---|
+| **axe** | axe-core (via `@axe-core/playwright`) | Moteur de règles WCAG exécuté sur la page rendue. Déjà branché. Les identifiants de règles sont listés plus bas. |
+| **Playwright** | Navigateur piloté : collecte du DOM, contrôles maison, sondes dynamiques | Mesures que seul un navigateur permet : clavier, focus, fenêtre de 320 px, zoom, états. Déjà branché pour 8.1, 11.1 (partiel), 7.3 (partiel), 10.11, 12.7, 12.9. |
+| **IA** | LLM (Anthropic, Mistral, etc.) | Jugement de pertinence sur des extraits de page ; avec vision, sur des captures. Déjà branché pour 1.3, 6.1, 8.6, 11.2 (texte seulement). |
+| **Nu HTML** | Nu Html Checker (validateur W3C) | Validité du code source (8.1, 8.2) et erreurs de structure. Pas encore branché. |
+| **Asqatasun** | Moteur libre d’audit RGAA (tests RGAA natifs) | Utilisé par l’observatoire de l’accessibilité numérique, qui annonce couvrir 45 % du RGAA (117 tests sur 257). Bon candidat comme second avis RGAA. Pas encore branché. |
+| **Autres moteurs WCAG** | IBM equal-access, Siteimprove Alfa, HTML_CodeSniffer, WAVE (API payante) | Moteurs de règles WCAG qui recoupent axe-core et en complètent quelques règles. L’apport principal est la redondance (un second avis) plutôt que de nouveaux critères. Pas encore branchés. |
+
+Non retenus en colonne : **Lighthouse** (son volet accessibilité utilise un sous-ensemble des règles axe-core), **Colour Contrast Analyser** et **Assistant RGAA** (outils d’appoint pour l’auditeur humain, pas des moteurs automatisables).
+
+## Synthèse
+
+Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
+
+| Thème | Critères | 🟢 | 🟡 | 🔴 |
+|---|---:|---:|---:|---:|
+| 1. Images | 9 | 1 | 4 | 4 |
+| 2. Cadres | 2 | 1 | 1 | 0 |
+| 3. Couleurs | 3 | 0 | 1 | 2 |
+| 4. Multimédia | 13 | 0 | 2 | 11 |
+| 5. Tableaux | 8 | 0 | 7 | 1 |
+| 6. Liens | 2 | 1 | 1 | 0 |
+| 7. Scripts | 5 | 0 | 2 | 3 |
+| 8. Éléments obligatoires | 10 | 4 | 5 | 1 |
+| 9. Structuration de l’information | 4 | 0 | 4 | 0 |
+| 10. Présentation de l’information | 14 | 1 | 8 | 5 |
+| 11. Formulaires | 13 | 1 | 11 | 1 |
+| 12. Navigation | 11 | 0 | 9 | 2 |
+| 13. Consultation | 12 | 0 | 8 | 4 |
+
+## La matrice
+
+### 1. Images
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 1.1 | Image informative : alternative textuelle présente | 1.1.1 | 🟢 | ● | — | — | — | ? | ? | Un alt vide marque une image décorative (voir 1.2), pas une erreur ici. |
+| 1.2 | Image de décoration ignorée par les technologies d’assistance | 1.1.1 · 4.1.2 | 🟡 | ◐ | ○ | ◐ v | — | ? | ? |  |
+| 1.3 | Alternative d’une image informative pertinente | 1.1.1 | 🟡 | ◐ | — | ● | — | ? | ? | POC : l’IA juge d’après l’alt, le nom de fichier et le contexte ; la vision fiabiliserait. |
+| 1.4 | Image CAPTCHA / image-test : l’alternative en identifie nature et fonction | 1.1.1 | 🔴 | — | — | ◐ v | — | ? | — |  |
+| 1.5 | CAPTCHA : solution d’accès alternatif présente | 1.1.1 | 🔴 | — | — | — | — | — | — |  |
+| 1.6 | Image informative : description détaillée si nécessaire | 1.1.1 | 🔴 | — | — | ◐ v | — | ? | — |  |
+| 1.7 | Description détaillée pertinente | 1.1.1 | 🔴 | — | — | — | — | — | — |  |
+| 1.8 | Image-texte remplacée par du texte stylé si possible | 1.4.5 | 🟡 | — | — | ● v | — | — | — |  |
+| 1.9 | Légende d’image correctement reliée à l’image | 1.3.1 | 🟡 | — | ○ | ◐ | — | ? | — |  |
+
+### 2. Cadres
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 2.1 | Cadre (iframe) : titre de cadre présent | 4.1.2 | 🟢 | ● | — | — | — | ? | ? |  |
+| 2.2 | Titre de cadre pertinent | 4.1.2 | 🟡 | ◐ | — | ● | — | ? | ? |  |
+
+### 3. Couleurs
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 3.1 | Information non donnée uniquement par la couleur | 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
+| 3.2 | Contraste texte / arrière-plan suffisant | 1.4.3 | 🟡 | ● | — | — | — | — | ? | axe renvoie des « incomplete » (fond image, dégradé) à relire. |
+| 3.3 | Contraste des composants d’interface et graphiques informatifs | 1.4.11 | 🔴 | — | ○ | ◐ v | — | — | — | Aucun outil standard : calcul du contraste des bordures/icônes à prototyper. |
+
+### 4. Multimédia
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 4.1 | Média temporel : transcription ou audiodescription si nécessaire | 1.2.1 · 1.2.3 | 🔴 | — | — | — | — | ? | — |  |
+| 4.2 | Transcription / audiodescription pertinente | 1.2.1 · 1.2.3 | 🔴 | — | — | — | — | — | — |  |
+| 4.3 | Média synchronisé : sous-titres synchronisés si nécessaire | 1.2.2 | 🟡 | ◐ | ○ | — | — | ? | ? | Détecte une piste <track>, pas la qualité ni la synchronisation. |
+| 4.4 | Sous-titres pertinents | 1.2.2 | 🔴 | — | — | — | — | — | — |  |
+| 4.5 | Audiodescription synchronisée si nécessaire | 1.2.5 | 🔴 | — | — | — | — | — | — |  |
+| 4.6 | Audiodescription pertinente | 1.2.5 | 🔴 | — | — | — | — | — | — |  |
+| 4.7 | Média temporel clairement identifiable | 1.1.1 | 🔴 | — | ○ | ◐ | — | — | — |  |
+| 4.8 | Média non temporel : alternative si nécessaire | 1.1.1 | 🔴 | — | — | — | — | — | — |  |
+| 4.9 | Alternative du média non temporel pertinente | 1.1.1 | 🔴 | — | — | — | — | — | — |  |
+| 4.10 | Son déclenché automatiquement contrôlable | 1.4.2 | 🟡 | ◐ | ○ | — | — | — | ? | Playwright pourrait écouter les événements des éléments média. |
+| 4.11 | Média temporel contrôlable au clavier et au pointeur | 2.1.1 · 2.1.2 | 🔴 | — | ○ | — | — | — | — |  |
+| 4.12 | Média non temporel contrôlable au clavier et au pointeur | 2.1.1 · 2.1.2 | 🔴 | — | ○ | — | — | — | — |  |
+| 4.13 | Média compatible avec les technologies d’assistance | 4.1.2 | 🔴 | — | — | — | — | — | — |  |
+
+### 5. Tableaux
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 5.1 | Tableau de données complexe : résumé présent | 1.3.1 | 🟡 | — | ○ | ◐ | — | ? | — | Distinguer tableau de données / de mise en forme demande du jugement (5.x). |
+| 5.2 | Résumé de tableau pertinent | 1.3.1 | 🟡 | — | — | ● | — | ? | — |  |
+| 5.3 | Tableau de mise en forme : contenu linéarisé compréhensible | 1.3.2 | 🔴 | — | — | ◐ | — | — | — |  |
+| 5.4 | Titre de tableau correctement associé au tableau | 1.3.1 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
+| 5.5 | Titre de tableau pertinent | 1.3.1 | 🟡 | — | — | ● | — | ? | — |  |
+| 5.6 | En-têtes de colonnes et de lignes correctement déclarés | 1.3.1 | 🟡 | ◐ | — | — | ◐ | ? | ? |  |
+| 5.7 | Technique appropriée pour associer cellules et en-têtes | 1.3.1 | 🟡 | ◐ | — | — | ◐ | ? | ? |  |
+| 5.8 | Tableau de mise en forme sans éléments de tableau de données | 1.3.1 | 🟡 | — | ○ | ◐ | — | ? | — |  |
+
+### 6. Liens
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 6.1 | Lien explicite | 2.4.4 | 🟡 | ◐ | ○ | ● | — | ? | ? | Contexte du lien : phrase, paragraphe, item de liste, cellule, titre précédent. L’IA reçoit le bloc parent. |
+| 6.2 | Lien avec intitulé | 1.1.1 · 2.4.4 | 🟢 | ● | — | — | — | ? | ? |  |
+
+### 7. Scripts
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 7.1 | Script compatible avec les technologies d’assistance | 4.1.2 · 2.5.3 | 🟡 | ◐ | — | — | — | — | ? | Les règles ARIA d’axe vérifient la validité, pas la restitution réelle. |
+| 7.2 | Alternative de script pertinente | 1.1.1 · 4.1.2 | 🔴 | — | — | — | — | — | — |  |
+| 7.3 | Script contrôlable au clavier et au pointeur | 2.1.1 | 🟡 | ◐ | ◐ | — | — | — | ? | POC : signale les éléments focalisables non atteints à Tab ; l’usage des composants reste manuel. |
+| 7.4 | Changement de contexte : utilisateur averti ou en contrôle | 3.2.1 · 3.2.2 | 🔴 | — | ○ | — | — | — | — |  |
+| 7.5 | Messages de statut restitués par les technologies d’assistance | 4.1.3 | 🔴 | — | ○ | — | — | — | — |  |
+
+### 8. Éléments obligatoires
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 8.1 | Type de document défini (doctype) | 4.1.1 | 🟢 | — | ● | — | ● | ? | — | Contrôle maison du POC (src/detect.ts) ; axe ne le vérifie pas. |
+| 8.2 | Code source valide | 4.1.1 | 🟢 | ◐ | — | — | ● | ? | ? | Nu HTML Checker est la référence ; lire les cas particuliers du RGAA. |
+| 8.3 | Langue par défaut présente | 3.1.1 | 🟢 | ● | — | — | — | ? | ? |  |
+| 8.4 | Code de langue par défaut pertinent | 3.1.1 | 🟡 | ● | — | ◐ | ◐ | ? | ? | Comparer la langue détectée du texte à l’attribut lang (IA ou bibliothèque de détection). |
+| 8.5 | Titre de page présent | 2.4.2 | 🟢 | ● | — | — | — | ? | ? |  |
+| 8.6 | Titre de page pertinent | 2.4.2 | 🟡 | — | — | ● | — | ? | — |  |
+| 8.7 | Changements de langue indiqués dans le code | 3.1.2 | 🟡 | — | — | ◐ | — | ? | — |  |
+| 8.8 | Code de langue des changements valide et pertinent | 3.1.2 | 🟡 | ● | — | ◐ | ◐ | ? | ? |  |
+| 8.9 | Balises non utilisées uniquement à des fins de présentation | 1.3.1 | 🟡 | — | — | ◐ | — | ? | — |  |
+| 8.10 | Changements de sens de lecture signalés | 1.3.2 | 🔴 | — | — | — | — | — | — |  |
+
+### 9. Structuration de l’information
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 9.1 | Information structurée par des titres appropriés | 1.3.1 · 2.4.6 | 🟡 | ◐ | — | ◐ | — | ? | ? |  |
+| 9.2 | Structure du document cohérente | 1.3.1 | 🟡 | ◐ | — | ◐ | — | ? | ? |  |
+| 9.3 | Listes correctement structurées | 1.3.1 | 🟡 | ● | — | ◐ | ◐ | ? | ? |  |
+| 9.4 | Citations correctement indiquées | 1.3.1 | 🟡 | — | — | ◐ | — | ? | — |  |
+
+### 10. Présentation de l’information
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 10.1 | Feuilles de styles utilisées pour la présentation | 1.3.1 · 1.3.2 | 🟡 | — | ○ | — | ◐ | ? | — |  |
+| 10.2 | Contenu visible présent quand les CSS sont désactivées | 1.3.2 | 🟡 | — | ○ | ◐ v | — | — | — |  |
+| 10.3 | Information compréhensible quand les CSS sont désactivées | 1.3.2 | 🔴 | — | ○ | ◐ v | — | — | — |  |
+| 10.4 | Texte lisible à 200 % de taille de caractères | 1.4.4 | 🟡 | ◐ | ○ | — | — | — | ? | Simuler avec une fenêtre de 640 px ; la vérification finale reste manuelle. |
+| 10.5 | Déclarations CSS de couleurs de fond et de police correctes | 1.4.3 | 🟡 | — | ○ | — | — | ? | — |  |
+| 10.6 | Liens non évidents visibles par rapport au texte environnant | 1.4.1 | 🟡 | ◐ | — | — | — | — | ? |  |
+| 10.7 | Prise de focus visible | 2.4.7 · 1.4.1 | 🟡 | — | ○ | ◐ v | — | — | — | Heuristique (styles ou capture avant/après focus) : toujours « à vérifier ». |
+| 10.8 | Contenus cachés ignorés par les technologies d’assistance (si c’est voulu) | 1.3.2 | 🟡 | — | ○ | — | — | — | — |  |
+| 10.9 | Information non donnée uniquement par la forme, la taille ou la position | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
+| 10.10 | Idem 10.9, mise en œuvre pertinente | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
+| 10.11 | Contenus sans défilement horizontal à 320 px (vertical à 256 px de haut) | 1.4.10 | 🟢 | — | ● | — | — | — | — | POC : mesure à 320 px de large ; exceptions possibles (tableaux, images, code…). |
+| 10.12 | Espacement du texte redéfinissable sans perte | 1.4.12 | 🟡 | — | ○ | — | — | — | — |  |
+| 10.13 | Contenus additionnels au survol/focus contrôlables | 1.4.13 | 🔴 | — | ○ | — | — | — | — |  |
+| 10.14 | Contenus additionnels en CSS seul accessibles au clavier et au pointeur | 2.1.1 | 🔴 | — | ○ | — | — | — | — |  |
+
+### 11. Formulaires
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 11.1 | Champ de formulaire avec étiquette | 1.3.1 · 2.4.6 · 3.3.2 · 4.1.2 | 🟢 | ● | ◐ | — | — | ? | ? | POC : un placeholder seul est signalé « à vérifier » ; axe l’accepte comme nom accessible. |
+| 11.2 | Étiquette de champ pertinente | 2.4.6 · 2.5.3 · 3.3.2 | 🟡 | — | — | ● | — | ? | — |  |
+| 11.3 | Étiquettes cohérentes pour des champs de même fonction | 3.2.4 | 🟡 | — | ○ | ◐ | — | ? | — | Nécessite plusieurs pages (agrégation d’un échantillon). |
+| 11.4 | Étiquette et champ accolés | 3.3.2 | 🟡 | — | ○ | ◐ v | — | — | — |  |
+| 11.5 | Champs de même nature regroupés si nécessaire | 1.3.1 | 🟡 | — | ○ | ◐ | — | ? | — |  |
+| 11.6 | Regroupement de champs avec légende | 1.3.1 | 🟡 | — | ○ | — | — | ? | — |  |
+| 11.7 | Légende de regroupement pertinente | 3.3.2 | 🟡 | — | — | ● | — | ? | — |  |
+| 11.8 | Items d’une liste de choix regroupés de façon pertinente | 1.3.1 | 🟡 | — | ○ | ◐ | — | ? | — |  |
+| 11.9 | Intitulé de bouton pertinent | 2.5.3 · 4.1.2 | 🟡 | ◐ | — | ● | — | ? | ? |  |
+| 11.10 | Contrôle de saisie utilisé de façon pertinente | 3.3.1 · 3.3.2 | 🟡 | — | ○ | ◐ | — | — | — |  |
+| 11.11 | Suggestions pour corriger les erreurs de saisie | 3.3.3 | 🟡 | — | ○ | ◐ | — | — | — |  |
+| 11.12 | Saisies à enjeu (données, finances, examen) : vérification, annulation ou confirmation | 3.3.4 | 🔴 | — | — | — | — | — | — |  |
+| 11.13 | Finalité du champ déductible (remplissage automatique) | 1.3.5 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
+
+### 12. Navigation
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 12.1 | Au moins deux systèmes de navigation par ensemble de pages | 2.4.5 | 🟡 | — | ○ | ◐ | — | — | — | Critères 12.1 à 12.5 : nécessitent plusieurs pages (échantillon / crawl), absents du POC. |
+| 12.2 | Menu et barres de navigation toujours à la même place | 3.2.3 | 🟡 | — | ○ | — | — | — | — |  |
+| 12.3 | Page « plan du site » pertinente | 2.4.5 | 🟡 | — | — | ◐ | — | — | — |  |
+| 12.4 | Plan du site atteignable de manière identique | 2.4.5 · 3.2.3 | 🟡 | — | ○ | — | — | — | — |  |
+| 12.5 | Moteur de recherche atteignable de manière identique | 3.2.3 | 🟡 | — | ○ | — | — | — | — |  |
+| 12.6 | Zones de regroupement (en-tête, nav, contenu, pied…) atteignables ou évitables | 1.3.1 · 2.4.1 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
+| 12.7 | Lien d’évitement ou d’accès rapide au contenu principal | 2.4.1 | 🟡 | ◐ | ● | — | — | ? | ? | POC : cherche un lien d’ancre parmi les 5 premiers éléments atteints et l’active. |
+| 12.8 | Ordre de tabulation cohérent | 2.4.3 | 🟡 | ◐ | ○ | — | — | — | ? | axe détecte les tabindex positifs ; l’ordre visuel/logique reste manuel. |
+| 12.9 | Pas de piège au clavier | 2.1.2 | 🟡 | — | ● | — | — | — | — | POC : pièges et boucles de focus ; une boîte de dialogue modale légitime = faux positif possible. |
+| 12.10 | Raccourcis clavier à touche unique contrôlables | 2.1.4 | 🔴 | — | ○ | — | — | — | — |  |
+| 12.11 | Contenus additionnels atteignables au clavier | 2.1.1 | 🔴 | — | ○ | — | — | — | — |  |
+
+### 13. Consultation
+
+| N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 13.1 | Limites de temps contrôlables par l’utilisateur | 2.2.1 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
+| 13.2 | Pas d’ouverture de nouvelle fenêtre sans action de l’utilisateur | 3.2.1 | 🟡 | — | ○ | — | — | ? | — | Playwright : écouter popup / window.open au chargement, sans interaction. |
+| 13.3 | Document bureautique en téléchargement : version accessible si nécessaire | — | 🟡 | — | ○ | — | — | ? | — |  |
+| 13.4 | Version accessible : même information | — | 🔴 | — | — | — | — | — | — |  |
+| 13.5 | Contenu cryptique (art ASCII, émoticône…) : alternative | 1.1.1 | 🟡 | — | — | ● | — | — | — |  |
+| 13.6 | Alternative du contenu cryptique pertinente | 1.1.1 | 🟡 | — | — | ● | — | — | — |  |
+| 13.7 | Flashs et changements brusques de luminosité corrects | 2.3.1 | 🔴 | — | — | — | — | — | — |  |
+| 13.8 | Contenu en mouvement ou clignotant contrôlable | 2.2.2 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
+| 13.9 | Contenu consultable quelle que soit l’orientation de l’écran | 1.3.4 | 🟡 | ◐ | ○ | — | — | — | ? | Playwright : bascule portrait/paysage et comparaison ; axe : css-orientation-lock. |
+| 13.10 | Geste complexe : alternative en geste simple | 2.5.1 | 🔴 | — | — | — | — | — | — |  |
+| 13.11 | Action au pointeur sur un point unique annulable | 2.5.2 | 🔴 | — | — | — | — | — | — |  |
+| 13.12 | Mouvement de l’appareil : alternative disponible | 2.5.4 | 🟡 | — | ○ | ◐ | — | — | — |  |
+
+## Règles axe-core par critère
+
+Table de travail pour le mapping `AXE_TO_RGAA` (`src/rgaa.ts`). Les règles en **gras** sont déjà rattachées dans le POC ; les autres sont disponibles dans axe-core mais **pas encore rattachées** : leurs constats remontent aujourd’hui avec le critère `?`.
+
+| Critère | Règles axe-core |
+|---|---|
+| 1.1 | **image-alt**, **input-image-alt**, **role-img-alt**, **svg-img-alt**, **area-alt**, **object-alt** |
+| 1.2 | presentation-role-conflict |
+| 1.3 | image-redundant-alt |
+| 2.1 | **frame-title** |
+| 2.2 | frame-title-unique |
+| 3.2 | **color-contrast** |
+| 4.3 | **video-caption** |
+| 4.10 | no-autoplay-audio |
+| 5.4 | table-fake-caption |
+| 5.6 | th-has-data-cells, empty-table-header |
+| 5.7 | td-headers-attr, scope-attr-valid, td-has-header |
+| 6.1 | identical-links-same-purpose |
+| 6.2 | **link-name** |
+| 7.1 | **aria-allowed-attr**, aria-allowed-role, aria-hidden-body, **aria-hidden-focus**, **aria-required-attr**, aria-required-children, aria-required-parent, **aria-roles**, **aria-valid-attr**, **aria-valid-attr-value**, aria-command-name, aria-dialog-name, aria-input-field-name, aria-toggle-field-name, aria-tooltip-name, aria-treeitem-name, nested-interactive |
+| 7.3 | scrollable-region-focusable |
+| 8.2 | **duplicate-id**, duplicate-id-active, **duplicate-id-aria** |
+| 8.3 | **html-has-lang** |
+| 8.4 | **html-lang-valid**, **html-xml-lang-mismatch** |
+| 8.5 | **document-title** |
+| 8.8 | **valid-lang** |
+| 9.1 | **heading-order**, **empty-heading**, **page-has-heading-one**, p-as-heading |
+| 9.2 | **landmark-one-main**, **region**, landmark-banner-is-top-level, landmark-contentinfo-is-top-level, landmark-main-is-top-level, landmark-complementary-is-top-level, landmark-no-duplicate-banner, landmark-no-duplicate-contentinfo, landmark-no-duplicate-main, landmark-unique |
+| 9.3 | list, listitem, definition-list, dlitem |
+| 10.4 | meta-viewport |
+| 10.6 | link-in-text-block |
+| 11.1 | **label**, **select-name**, form-field-multiple-labels, label-title-only |
+| 11.9 | **button-name**, **input-button-name** |
+| 11.13 | **autocomplete-valid** |
+| 12.6 | **bypass**, **region**, landmark-* |
+| 12.7 | **bypass**, **skip-link** |
+| 12.8 | **tabindex** |
+| 13.1 | meta-refresh, meta-refresh-no-exceptions |
+| 13.8 | blink, marquee |
+| 13.9 | css-orientation-lock |
+
+Pour vérifier ces identifiants contre la version d’axe-core réellement installée :
+
+```bash
+node -e "const a=require('axe-core');console.log(a.getRules().map(r=>r.ruleId+'  ['+r.tags.join(', ')+']').join('\n'))"
+```
+
+### Gains rapides
+
+46 règles axe-core listées ci-dessus ne sont pas encore rattachées à un critère. Les ajouter à `AXE_TO_RGAA` ne demande aucun nouveau code de détection : seulement une ligne par règle. À faire en priorité, avec une fixture de test pour chacune.
+
+## Comment utiliser ce document
+
+1. **Une colonne = un détecteur.** Pour chaque outil, filtrer la colonne (`●`, `◐`, `○`) : c’est la liste de critères à lui attribuer. Chaque détecteur produit des constats au format `Finding` avec son critère RGAA, sa source et son niveau de confiance.
+2. **Une table de correspondance par outil**, sur le modèle de `AXE_TO_RGAA` : règle ou test de l’outil → critère RGAA. Toute règle non rattachée remonte avec le critère `?`, ce qui signale le travail restant.
+3. **Plusieurs détecteurs sur un même critère** (par exemple axe + Asqatasun, ou axe + IA pour 1.x) : les constats s’additionnent ; un désaccord entre outils est un signal à faire relire, pas un verdict.
+4. **Valider chaque case avec une fixture.** Les cases `?` (Asqatasun, autres moteurs) et les `○` (Playwright prévu) ne sont des hypothèses qu’à ce stade : une case n’est confirmée que lorsqu’une fixture de `fixtures/` déclenche l’outil et que `npm run selftest` le vérifie.
+5. **Ne jamais conclure « conforme » à partir d’une absence de constat.** Un critère sans détecteur reste « Non évalué ». Même pour un critère 🟢, les cas particuliers du RGAA et l’échantillon de pages restent à la charge de l’auditeur.
+
+## Pistes de priorisation
+
+- **Gains rapides** : rattacher les règles axe-core restantes (section ci-dessus) ; brancher Nu HTML Checker pour 8.2.
+- **Sondes Playwright à fort rendement** : 10.4 (zoom), 10.7 (focus visible), 10.12 (espacement du texte), 13.9 (orientation), 13.2 (nouvelle fenêtre), 4.10 (son automatique).
+- **Fonctionnalité transverse** : l’échantillon multi-pages (indispensable pour 11.3 et 12.1 à 12.5, et pour le taux de conformité global).
+- **Second avis** : tester Asqatasun sur les mêmes fixtures pour transformer les `?` en `●`/`—`.
+- **Vision** : envoyer des captures à un modèle pour 1.2, 1.8, 3.1, 10.9, 10.10 (toujours en proposition à valider).

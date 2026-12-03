@@ -1,0 +1,39 @@
+<html>
+<head>
+  <title>Document</title>
+</head>
+<body>
+  <h2>Titre de niveau 2 sans h1</h2>
+  <img src="photos/IMG_4821.jpg">
+  <img src="photos/equipe.jpg" alt="image">
+  <img src="photos/logo.svg" alt="Logo de l'association Les Voisins Solidaires">
+  <p>Notre rapport annuel est disponible. <a href="/rapport.pdf">Cliquez ici</a></p>
+  <p>Découvrez nos actions. <a href="/actions">En savoir plus</a></p>
+  <a href="/vide"><img src="icone.png" alt=""></a>
+  <a href="/contact" tabindex="3">Contact</a>
+  <h4>Titre de niveau 4 (saut de niveau)</h4>
+  <form>
+    <input type="text" name="nom" placeholder="Votre nom">
+    <label for="mail">Champ</label>
+    <input type="email" id="mail" name="mail">
+    <button></button>
+  </form>
+  <p style="color:#bbb;background:#fff">Texte gris clair peu contrasté.</p>
+
+  <!-- Reflow (10.11) : largeur fixe de 600 px -->
+  <div style="width:600px;background:#eee">Bloc à largeur fixe de 600 px : provoque un défilement horizontal sur petit écran.</div>
+
+  <!-- Clavier (7.3) : un script détourne Tab et saute le bouton « Sauté par un script » -->
+  <button id="avant">Avant</button>
+  <button id="saute">Sauté par un script</button>
+  <button id="apres">Après</button>
+  <script>
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && !e.shiftKey && document.activeElement && document.activeElement.id === 'avant') {
+        e.preventDefault();
+        document.getElementById('apres').focus();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "a11y-audit-poc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "POC d'outil de pré-audit d'accessibilité RGAA (Playwright + axe-core + IA)",
+  "scripts": {
+    "audit": "tsx src/cli.ts",
+    "demo": "tsx src/cli.ts file://$PWD/fixtures/bad.html --no-ai",
+    "demo:all": "tsx src/cli.ts file://$PWD/fixtures/bad.html file://$PWD/fixtures/trap.html file://$PWD/fixtures/good.html --no-ai",
+    "selftest": "tsx src/selftest.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "@axe-core/playwright": "latest",
+    "axe-core": "latest",
+    "dotenv": "^16.4.5",
+    "playwright": "latest",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "latest",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
