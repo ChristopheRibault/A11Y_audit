@@ -37,7 +37,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
 
 ## Phase 1 : critères automatiques (axe-core et outils statiques)
 
-- [ ] **1.1 Harnais de test navigateur**
+- [x] **1.1 Harnais de test navigateur**
   Serveur HTTP local des fixtures, navigateur Playwright partagé entre les tests, utilitaire « ouvrir une fixture ».
   Tests : une fixture est servie et son titre est lu.
 

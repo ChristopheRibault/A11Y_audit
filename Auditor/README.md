@@ -13,6 +13,12 @@ Le projet de l'outil de pré-audit RGAA. Présentation générale, avertissement
 
   Inutile d'installer pnpm globalement : Corepack utilise automatiquement la bonne version dans ce projet.
 
+- **Chromium** pour les tests d'intégration, à la version fixée par Playwright (une fois, puis à chaque mise à jour de Playwright) :
+
+  ```sh
+  pnpm setup:browsers
+  ```
+
 ## Installation
 
 Toutes les commandes se lancent depuis le dossier `Auditor/` :
@@ -26,7 +32,9 @@ pnpm install
 
 | Commande          | Rôle                                                                                                              |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `pnpm test`       | Tests (Vitest), tous paquets confondus                                                                            |
+| `pnpm test`       | Tous les tests (Vitest) : unitaires et intégration                                                                |
+| `pnpm test:unit`  | Tests unitaires seuls (sans navigateur, instantanés)                                                              |
+| `pnpm test:int`   | Tests d'intégration seuls (navigateur Chromium, pages de `fixtures/`)                                             |
 | `pnpm test:watch` | Tests en mode surveillance                                                                                        |
 | `pnpm typecheck`  | Vérification des types (TypeScript strict)                                                                        |
 | `pnpm lint`       | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                |
@@ -41,7 +49,10 @@ Auditor/
 │   └── core/              Moteur d'audit
 │       └── src/
 │           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
-│           └── referential/   Référentiel RGAA 4.1.2 officiel et son chargement
+│           ├── referential/   Référentiel RGAA 4.1.2 officiel et son chargement
+│           └── test-support/  Outils de test (harnais navigateur : serveur des fixtures, openFixture)
+├── fixtures/
+│   └── pages/             Pages HTML servies en local aux tests d'intégration (un dossier par famille)
 └── docs/
     ├── plan.md            Plan de travail et avancement
     ├── architecture.md    Architecture cible, modèle de données, règles de gestion
@@ -59,7 +70,7 @@ Le développement suit [`docs/plan.md`](docs/plan.md), une étape à la fois, en
 2. **Fixtures et tests**, qui doivent d'abord échouer pour la bonne raison ;
 3. **Code** minimal qui les fait passer, puis remaniement.
 
-Chaque phase est relue et validée avant de passer à la suivante. Les tests n'appellent jamais le réseau (ni site distant ni fournisseur d'IA).
+Chaque phase est relue et validée avant de passer à la suivante. Les tests n'appellent jamais le réseau (ni site distant ni fournisseur d'IA) : le harnais navigateur bloque toute requête hors du serveur local des fixtures.
 
 ## Conventions
 

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Stockage</title>
+    <script>
+      // Compte les visites dans localStorage : vaut 1 si le contexte est neuf.
+      const visits = Number(localStorage.getItem('visits') ?? '0') + 1;
+      localStorage.setItem('visits', String(visits));
+      document.title = 'visites : ' + visits;
+    </script>
+  </head>
+  <body></body>
+</html>

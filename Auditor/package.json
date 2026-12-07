@@ -10,6 +10,9 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:unit": "vitest run --project '!*-integration'",
+    "test:int": "vitest run --project '*-integration'",
+    "setup:browsers": "pnpm --filter @a11y-auditor/core exec playwright install chromium",
     "typecheck": "tsc -p tsconfig.json && pnpm -r typecheck",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

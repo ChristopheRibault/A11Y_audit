@@ -54,5 +54,25 @@ jobs:
       - name: Installer les dépendances (lockfile exact)
         run: pnpm install --frozen-lockfile
 
+      # Navigateur des tests d'intégration : Chromium à la version fixée par Playwright.
+      - name: Lire la version de Playwright
+        id: playwright
+        run: echo "version=$(pnpm --filter @a11y-auditor/core exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache des navigateurs Playwright
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Installer Chromium et ses dépendances système
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @a11y-auditor/core exec playwright install --with-deps chromium
+
+      - name: Installer seulement les dépendances système (Chromium en cache)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @a11y-auditor/core exec playwright install-deps chromium
+
       - name: Typage, lint et tests
         run: pnpm check
