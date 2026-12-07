@@ -49,7 +49,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Exécution d'axe (version figée, traduction française), `violations` → `certain`, `incomplete` → `review`, correspondance règle → critères (plusieurs critères possibles), règle non rattachée → `?`, nombre d'éléments par règle plafonné.
   Tests unitaires sur résultats axe enregistrés en JSON ; tests d'intégration sur les règles déjà rattachées par le POC.
 
-- [ ] **1.4 Agrégateur minimal (une page)**
+- [x] **1.4 Agrégateur minimal (une page)**
   Constats + couverture déclarée + exécutions des détecteurs → un verdict proposé par critère (règles 2, 4, 7 et 8 de l'architecture).
   Tests unitaires purs : critère sans détecteur → `non_evalue` ; détecteur en échec → `non_evalue` ; `certain` → `non_conforme` ; `review`/`ai` → `a_verifier` ; couvert sans constat → `aucun_probleme_detecte` ; élément concerné absent de la page → `non_applicable` (décidé, règles exactes à fixer dans la spec).
 
@@ -64,6 +64,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
 
 - [ ] **1.7 Contrôles maison statiques**
   Doctype (8.1), champ avec placeholder seul (11.1), puis autres contrôles déterministes repérés en route.
+  Inventaire du DOM (images, cadres, médias, formulaires, tableaux…) : seule source des propositions « non applicable » (décidé en 1.4 : les règles axe `inapplicable` ne suffisent pas seules, ex. vidéo intégrée par `iframe`).
   Tests : fixtures positives et négatives.
 
 - [ ] **1.8 Nu Html Checker (8.2)**

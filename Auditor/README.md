@@ -48,6 +48,7 @@ Auditor/
 ├── packages/
 │   └── core/              Moteur d'audit
 │       └── src/
+│           ├── aggregate/     Agrégateur : exécutions des détecteurs → verdicts proposés par critère
 │           ├── collect/       Collecteur : ouverture d'une page et instantané (DOM, capture…)
 │           ├── detectors/     Détecteurs (static/axe : axe-core et sa correspondance RGAA)
 │           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
