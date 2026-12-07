@@ -1,0 +1,67 @@
+# Auditor
+
+Le projet de l'outil de pré-audit RGAA. Présentation générale, avertissements et licence : voir le [README du dépôt](../README.md).
+
+## Prérequis
+
+- **Node.js 24** (version fixée dans [`.nvmrc`](.nvmrc) ; l'installation est refusée avec une autre version). Avec nvm : `nvm install 24 && nvm use`.
+- **pnpm**, fourni par **Corepack** (livré avec Node 24) à la version fixée dans `package.json` (`packageManager`) :
+
+  ```sh
+  corepack enable pnpm
+  ```
+
+  Inutile d'installer pnpm globalement : Corepack utilise automatiquement la bonne version dans ce projet.
+
+## Installation
+
+Toutes les commandes se lancent depuis le dossier `Auditor/` :
+
+```sh
+cd Auditor
+pnpm install
+```
+
+## Commandes
+
+| Commande          | Rôle                                                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `pnpm test`       | Tests (Vitest), tous paquets confondus                                                                            |
+| `pnpm test:watch` | Tests en mode surveillance                                                                                        |
+| `pnpm typecheck`  | Vérification des types (TypeScript strict)                                                                        |
+| `pnpm lint`       | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                |
+| `pnpm format`     | Formatage automatique (Prettier)                                                                                  |
+| `pnpm check`      | Typage, lint et tests à la suite : à lancer avant chaque commit. C'est aussi ce que lance l'intégration continue. |
+
+## Structure
+
+```
+Auditor/
+├── packages/
+│   └── core/              Moteur d'audit
+│       └── src/
+│           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
+│           └── referential/   Référentiel RGAA 4.1.2 officiel et son chargement
+└── docs/
+    ├── plan.md            Plan de travail et avancement
+    ├── architecture.md    Architecture cible, modèle de données, règles de gestion
+    ├── rgaa-tools-matrix.md  Critères RGAA × outils de détection
+    └── specs/             Une spécification par étape
+```
+
+D'autres paquets et applications (ligne de commande, interface web) seront ajoutés au fil du plan.
+
+## Méthode de travail
+
+Le développement suit [`docs/plan.md`](docs/plan.md), une étape à la fois, en TDD :
+
+1. **Spécification** de l'étape dans `docs/specs/` ;
+2. **Fixtures et tests**, qui doivent d'abord échouer pour la bonne raison ;
+3. **Code** minimal qui les fait passer, puis remaniement.
+
+Chaque phase est relue et validée avant de passer à la suivante. Les tests n'appellent jamais le réseau (ni site distant ni fournisseur d'IA).
+
+## Conventions
+
+- Dépendances en **versions exactes** (pas de `^` ni de `latest`) : la version de chaque outil de détection est enregistrée avec ses résultats.
+- Documentation, specs et messages en français ; code et identifiants en anglais.

@@ -21,7 +21,7 @@ Le développeur veut **comprendre et vérifier chaque étape**. Le travail suit 
 Pour chaque étape, en TDD :
 1. **Spécification** : rédiger la spec de la brique (rôle, entrées/sorties, règles, cas limites, hors périmètre) dans `docs/specs/<n°>-<nom>.md`. → **PAUSE : validation de la spec.**
 2. **Fixtures et tests** : écrire les fixtures (pages HTML, résultats bruts enregistrés en JSON…) et les tests qui expriment la spec. Lancer les tests : ils doivent **échouer pour la bonne raison** (rouge). → **PAUSE : validation des tests.**
-3. **Code** : écrire le code minimal qui fait passer les tests (vert), puis remanier sans changer le comportement. Lancer toute la suite, le typage et le lint. → **PAUSE : validation du code.** Mettre à jour `docs/plan.md` (étape cochée) et la section « État actuel » ci-dessous.
+3. **Code** : écrire le code minimal qui fait passer les tests (vert), puis remanier sans changer le comportement. Lancer toute la suite, le typage et le lint. → **PAUSE : validation du code.** Mettre à jour `docs/plan.md` (étape cochée), la section « État actuel » ci-dessous et, si l'étape change l'usage, les commandes, les prérequis ou la structure, les README (`../README.md` pour la présentation et l'avancement, `README.md` pour le développeur).
 
 Règles :
 - Ne jamais enchaîner deux étapes (ni deux phases d'une étape) sans validation explicite du développeur.

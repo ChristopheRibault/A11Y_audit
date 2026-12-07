@@ -1,0 +1,32 @@
+# A11Y Auditor : outil de pré-audit RGAA
+
+[![Auditor CI](https://github.com/ChristopheRibault/A11Y_audit/actions/workflows/auditor-ci.yml/badge.svg)](https://github.com/ChristopheRibault/A11Y_audit/actions/workflows/auditor-ci.yml)
+
+Outil d'aide à l'audit d'accessibilité numérique selon le **RGAA 4.1.2** (Référentiel général d'amélioration de l'accessibilité).
+
+Il analyse des pages web (axe-core, sondes dans un navigateur, jugements assistés par IA), rattache chaque constat à un critère du RGAA avec sa preuve, et **propose** un statut par critère et par page pour préremplir la grille d'audit.
+
+> **Ce n'est pas un audit officiel.** L'outil propose, un humain décide. Une grande partie des critères du RGAA ne peut pas être évaluée automatiquement : un critère sans détecteur, ou dont le détecteur a échoué, est affiché « non évalué », jamais « conforme ». Les propositions de l'IA sont toujours à valider.
+
+Publics visés :
+- **l'auditeur** : gain de temps, préremplissage de la grille, preuves (sélecteurs, extraits, mesures, captures), relecture et validation des statuts ;
+- **le développeur** : le même moteur, en ligne de commande et en intégration continue, avec une vue orientée correctifs.
+
+## État d'avancement
+
+**En développement, pas encore utilisable.** Les fondations sont en place (modèle de données, référentiel officiel RGAA 4.1.2, intégration continue) ; la première version utilisable de bout en bout (analyse d'une page avec axe-core, résultat JSON en ligne de commande) est l'objectif de la phase 1.
+
+Le plan de travail et l'avancement détaillé sont dans [`Auditor/docs/plan.md`](Auditor/docs/plan.md).
+
+## Organisation du dépôt
+
+| Dossier | Rôle |
+|---|---|
+| [`Auditor/`](Auditor/) | Le projet : moteur d'audit, puis ligne de commande et interface web. Voir son [README](Auditor/README.md) pour l'installation et le développement. |
+| [`POC/`](POC/) | Prototype initial, conservé comme référence en lecture seule. Il sera supprimé. |
+
+## Licence et crédits
+
+- Code sous licence [MIT](LICENSE).
+- Le référentiel **RGAA 4.1.2** (critères, tests et références) provient du dépôt officiel de la DINUM, [DISIC/accessibilite.numerique.gouv.fr](https://github.com/DISIC/accessibilite.numerique.gouv.fr), publié sous [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Il est intégré sans modification ; sa provenance exacte est consignée dans [`SOURCE.md`](Auditor/packages/core/src/referential/data/rgaa-4.1.2/SOURCE.md).
+- Cet outil n'est ni produit ni approuvé par la DINUM.
