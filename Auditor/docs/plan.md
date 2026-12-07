@@ -31,6 +31,10 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Les 106 critères (id, thématique, intitulé officiel, tests), versionnés, chargés depuis la source officielle ; tri des identifiants.
   Tests : 106 critères, 13 thématiques, effectifs par thématique, tri (`1.10` après `1.9`), critère inconnu refusé.
 
+- [x] **0.4 Intégration continue** *(ajoutée en fin de phase 0)*
+  Workflow GitHub Actions à la racine du dépôt (`.github/`) : Node de `.nvmrc`, pnpm de `packageManager`, `pnpm install --frozen-lockfile`, `pnpm check`. Actions épinglées par empreinte, Dependabot pour les actions.
+  Vérification : actionlint, simulation dans un clone neuf, exécution ✅ sur `main` et ❌ sur une branche cassée volontairement.
+
 ## Phase 1 : critères automatiques (axe-core et outils statiques)
 
 - [ ] **1.1 Harnais de test navigateur**

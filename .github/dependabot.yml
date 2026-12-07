@@ -1,0 +1,10 @@
+# Mises à jour automatiques proposées (pull requests) : actions GitHub seulement.
+# Les dépendances npm sont mises à jour à la main (une nouvelle version d'axe-core ou de Playwright change les constats).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
