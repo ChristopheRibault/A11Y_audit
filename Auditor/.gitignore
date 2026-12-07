@@ -1,0 +1,16 @@
+# Dépendances
+node_modules/
+
+# Sorties de build, de tests et rapports
+dist/
+coverage/
+test-results/
+playwright-report/
+out/
+
+# Secrets
+.env*
+!.env.example
+
+# Système
+.DS_Store

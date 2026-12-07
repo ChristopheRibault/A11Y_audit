@@ -1,0 +1,6 @@
+# Documentation existante et fixtures : forme exacte conservée.
+CLAUDE.md
+docs/
+**/fixtures/
+
+pnpm-lock.yaml

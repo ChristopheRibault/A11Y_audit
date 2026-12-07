@@ -1,0 +1,9 @@
+{
+  // Vérifie les fichiers de configuration de la racine ; chaque paquet a son propre tsconfig.json.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": ["vitest.config.ts", "eslint.config.js"]
+}

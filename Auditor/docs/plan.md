@@ -17,7 +17,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
 
 ## Phase 0 : fondations
 
-- [ ] **0.1 Socle du monorepo**
+- [x] **0.1 Socle du monorepo**
   pnpm workspace, TypeScript strict, Vitest, lint/format, `.gitignore`, scripts `test`, `typecheck`, `lint`. Un seul paquet au départ : `packages/core`.
   Tests : un test trivial passe ; `pnpm test`, `pnpm typecheck` et `pnpm lint` fonctionnent depuis la racine.
   À décider dans la spec : ESLint + Prettier ou Biome ; types partagés dans `core` jusqu'à ce que le web en ait besoin (création de `packages/shared` repoussée).

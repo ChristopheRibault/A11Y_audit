@@ -51,8 +51,10 @@ Versions des dépendances figées (pas de `latest`) : la version de chaque déte
 Le développeur travaille en JS/TS, React, Next.js.
 
 ## État actuel
-- `Auditor/` : documentation seulement (`CLAUDE.md`, `docs/`). Aucun code, aucun test.
-- Prochaine étape : **0.1 Socle du monorepo** (voir `docs/plan.md`).
+- Étape **0.1 Socle du monorepo** terminée (spec : `docs/specs/0.1-socle-monorepo.md`) : workspace pnpm (`packages/core` seul), TypeScript 6 strict sans build, Vitest, ESLint (règles typées) + Prettier.
+- Commandes depuis `Auditor/` : `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm check` (les trois premières à la suite).
+- Outillage : Node 24 (`.nvmrc`, `engineStrict`), pnpm 12.26.0 via Corepack (`packageManager`), dépendances en versions exactes (`saveExact`).
+- Prochaine étape : **0.2 Modèle de constats et de détecteurs** (voir `docs/plan.md`).
 
 ### Ce que contient le POC (référence, `POC/src/`)
 - `collect.ts` + `browser-extract.ts` : collecte du DOM rendu, axe-core.

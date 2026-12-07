@@ -1,0 +1,9 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+# Versions exactes à l'ajout d'une dépendance (pas de ^ ni de ~).
+saveExact: true
+
+# Refuse d'installer avec un Node hors de "engines" (package.json racine).
+engineStrict: true
