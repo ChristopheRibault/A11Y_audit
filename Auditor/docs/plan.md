@@ -1,0 +1,134 @@
+# Plan de travail
+
+> Document vivant : on coche une étape quand ses trois phases ont été validées.
+> Méthode (rappel, détail dans `CLAUDE.md`) : pour chaque étape, **spec → PAUSE → fixtures + tests rouges → PAUSE → code vert + remaniement → PAUSE**.
+> Une étape = une brique assez petite pour être relue en une fois.
+
+## Logique de l'ordre
+
+L'ordre demandé (automatique → dynamique → IA → agrégation et rapports → web) est respecté, avec un aménagement :
+une **tranche verticale minimale** est construite dès la phase 1 (collecteur + axe-core + agrégation d'une page + CLI JSON).
+Sans elle, aucun détecteur ne serait utilisable de bout en bout avant la phase 4. L'agrégateur minimal ne fait que
+la règle « jamais conforme par défaut » sur une seule page ; l'agrégation complète (multi-pages, taux, persistance, rapports) reste en phase 4.
+
+À chaque fin de phase : un **jalon** vérifiable à la main (commande à lancer, résultat attendu).
+
+---
+
+## Phase 0 : fondations
+
+- [ ] **0.1 Socle du monorepo**
+  pnpm workspace, TypeScript strict, Vitest, lint/format, `.gitignore`, scripts `test`, `typecheck`, `lint`. Un seul paquet au départ : `packages/core`.
+  Tests : un test trivial passe ; `pnpm test`, `pnpm typecheck` et `pnpm lint` fonctionnent depuis la racine.
+  À décider dans la spec : ESLint + Prettier ou Biome ; types partagés dans `core` jusqu'à ce que le web en ait besoin (création de `packages/shared` repoussée).
+
+- [ ] **0.2 Modèle de constats et de détecteurs**
+  Types et schémas Zod : `Finding`, `Level`, `ProposedStatus`, `Evidence`, `Detector`, `DetectorContext`, `DetectorResult`, `DetectorRun`.
+  Tests : fixtures JSON valides et invalides (constat sans preuve refusé, niveau inconnu refusé…).
+  À décider dans la spec : un constat porte un seul critère (une règle liée à deux critères produit deux constats) ou une liste ; ajout de `ruleId` et du test RGAA (`1.1.1`) facultatif.
+
+- [ ] **0.3 Référentiel RGAA 4.1.2**
+  Les 106 critères (id, thématique, intitulé officiel, tests), versionnés, chargés depuis la source officielle ; tri des identifiants.
+  Tests : 106 critères, 13 thématiques, effectifs par thématique, tri (`1.10` après `1.9`), critère inconnu refusé.
+
+## Phase 1 : critères automatiques (axe-core et outils statiques)
+
+- [ ] **1.1 Harnais de test navigateur**
+  Serveur HTTP local des fixtures, navigateur Playwright partagé entre les tests, utilitaire « ouvrir une fixture ».
+  Tests : une fixture est servie et son titre est lu.
+
+- [ ] **1.2 Collecteur**
+  Ouvre une URL, attend le chargement, produit un instantané : URL finale, DOM rendu, doctype, langue, titre, capture.
+  Tests : fixtures (avec et sans doctype…), erreurs propres (404, délai dépassé, page inaccessible).
+
+- [ ] **1.3 Détecteur axe-core**
+  Exécution d'axe (version figée, traduction française), `violations` → `certain`, `incomplete` → `review`, correspondance règle → critères (plusieurs critères possibles), règle non rattachée → `?`, nombre d'éléments par règle plafonné.
+  Tests unitaires sur résultats axe enregistrés en JSON ; tests d'intégration sur les règles déjà rattachées par le POC.
+
+- [ ] **1.4 Agrégateur minimal (une page)**
+  Constats + couverture déclarée + exécutions des détecteurs → un verdict proposé par critère (règles 2, 4, 7 et 8 de l'architecture).
+  Tests unitaires purs : critère sans détecteur → `non_evalue` ; détecteur en échec → `non_evalue` ; `certain` → `non_conforme` ; `review`/`ai` → `a_verifier` ; couvert sans constat → `aucun_probleme_detecte` ; élément concerné absent de la page → `non_applicable` (décidé, règles exactes à fixer dans la spec).
+
+- [ ] **1.5 Orchestrateur et CLI minimale**
+  Collecte, lancement isolé des détecteurs (un échec n'arrête pas les autres, il est enregistré), agrégation ; `a11y-audit <url> --json`. Création de `apps/cli`.
+  Tests : orchestrateur avec détecteurs factices (dont un qui plante) ; CLI sur une fixture.
+  **→ Premier résultat utilisable de bout en bout.**
+
+- [ ] **1.6 Cartographie axe-core complète**
+  Vérifier les identifiants de règles contre la version installée ; rattacher les 46 règles restantes (voir la matrice) ; décider du sort des règles `best-practice`.
+  Tests : une fixture par règle (ou par groupe de règles), et un test qui échoue si une règle de la version installée n'est ni rattachée ni explicitement ignorée.
+
+- [ ] **1.7 Contrôles maison statiques**
+  Doctype (8.1), champ avec placeholder seul (11.1), puis autres contrôles déterministes repérés en route.
+  Tests : fixtures positives et négatives.
+
+- [ ] **1.8 Nu Html Checker (8.2)**
+  Adaptateur + correspondance message → critère. Exécution locale uniquement (décidé) : Java ou conteneur, à choisir dans la spec. Le service en ligne du W3C est exclu (il recevrait le HTML des sites audités).
+  Tests : sorties du validateur enregistrées (unitaires) ; une fixture invalide (intégration, si le validateur local est disponible).
+
+**Jalon A** : `a11y-audit <url> --json` sur les fixtures et sur une page W3C « Before » ; comparer avec les défauts documentés par le W3C.
+
+## Phase 2 : tests dynamiques
+
+- [ ] **2.1 Socle des détecteurs dynamiques**
+  Accès à la page vivante, ordre (statique avant dynamique), remise à zéro de l'état entre sondes, captures de preuve via un `ArtifactStore` local.
+  Tests : un détecteur dynamique factice reçoit une page propre ; sa capture est enregistrée.
+
+- [ ] **2.2 Parcours clavier : pièges (12.9) et éléments non atteints (7.3)**
+  Séparer le parcours (navigateur) de l'analyse (pure, testée sur parcours enregistrés).
+  Fixtures : piège, boucle de focus, page saine, **modale légitime** (faux positif connu du POC).
+
+- [ ] **2.3 Lien d'évitement (12.7)**
+  Présence parmi les premiers éléments atteints, cible existante, focus déplacé.
+
+- [ ] **2.4 Reflow à 320 px (10.11)**
+  Défilement horizontal mesuré ; exceptions (tableau de données, image, code) signalées en `review`.
+
+- [ ] **2.5 Focus visible (10.7)** *(nouveau)*
+  Comparaison des styles ou captures avant/après focus ; toujours `review`.
+
+- [ ] **2.6 Zoom texte 200 % (10.4) et espacement du texte (10.12)** *(nouveau)*
+
+- [ ] **2.7 Sondes rapides** *(facultatif)* : nouvelle fenêtre sans action (13.2), orientation (13.9), son automatique (4.10).
+
+**Jalon B** : audit d'une page réelle avec sondes dynamiques ; relire chaque constat dynamique pour estimer les faux positifs.
+
+## Phase 3 : jugement par IA
+
+- [ ] **3.1 Passerelle LLM**
+  Interface `LlmClient`, fournisseurs Anthropic et compatible OpenAI, réponse validée par Zod, nouvelle tentative, plafond de coût, client factice pour les tests.
+  Tests : uniquement avec le client factice (réponse valide, JSON invalide, délai dépassé, budget atteint).
+
+- [ ] **3.2 Cache LLM**
+  Clé = extrait + prompt + modèle ; stockage fichier en local.
+
+- [ ] **3.3 Extraction des éléments à juger**
+  Images (alt, nom de fichier, contexte), liens et leur contexte, champs et étiquettes, titre de page ; uniquement des extraits.
+  Tests : fixtures HTML → extraits attendus ; vérification qu'aucun contenu hors extraits n'est envoyé.
+
+- [ ] **3.4 Détecteurs IA sur le texte** : 1.3, 6.1, 8.6, 11.2, puis 2.2, 11.9, 5.5…
+  Tests de contrat avec le client factice. **Évaluation de la qualité séparée** (script hors CI) sur un corpus annoté : précision et rappel par critère, à remesurer à chaque changement de prompt ou de modèle.
+
+- [ ] **3.5 Vision** *(plus tard)* : 1.2, 1.8, 3.1, 10.9, 10.10.
+
+**Jalon C** : même audit qu'au jalon B avec IA ; comparer aux jugements d'un auditeur.
+
+## Phase 4 : agrégation complète, persistance et rapports
+
+- [ ] **4.1 Plan d'audit multi-pages** : échantillon de pages, verdicts par page × critère, critères inter-pages (11.3, 12.1 à 12.5).
+- [ ] **4.2 Taux de conformité** : calcul conforme à la méthode officielle (point ouvert n° 4 à trancher avant).
+- [ ] **4.3 Persistance SQLite** : `AuditRepository`, `ArtifactStore`, journal `DECISION`. Indispensable avant l'interface de relecture.
+- [ ] **4.4 Rapports** : HTML, grille XLSX officielle, brouillon de déclaration d'accessibilité (point ouvert n° 5).
+
+**Jalon D** : audit complet d'un petit site (5 pages), rapport exporté.
+
+## Phase 5 : interface web de relecture
+
+- [ ] **5.1** Application Next.js locale sur la base SQLite : liste des audits, critères par page.
+- [ ] **5.2** Détail d'un critère : constats, preuves, captures.
+- [ ] **5.3** Validation / correction d'un verdict, journal des décisions.
+- [ ] **5.4** Lancement d'un audit et exports depuis l'interface.
+
+## Plus tard
+
+Mode serveur (PostgreSQL, API, BullMQ, comptes), serveur MCP, moteurs tiers (Asqatasun, IBM equal-access), extension navigateur.

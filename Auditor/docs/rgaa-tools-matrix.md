@@ -1,6 +1,6 @@
 # Matrice critères RGAA × outils de vérification
 
-Document de travail du projet `a11y-audit-poc` : pour chacun des 106 critères du RGAA 4.1, quels outils peuvent contribuer à le vérifier, et à quel niveau de fiabilité.
+Document de travail du projet : pour chacun des 106 critères du RGAA 4.1, quels outils peuvent contribuer à le vérifier, et à quel niveau de fiabilité.
 
 > **À lire avant d’utiliser ce tableau.**
 > - La liste des 106 critères et leurs intitulés vient de la table de correspondance RGAA ↔ WCAG de la DINUM (intitulés de la version 4.0, formulés en 4.1.2 de façon parfois légèrement différente). Les intitulés ci-dessous sont des reformulations abrégées : le libellé officiel fait foi.
@@ -143,7 +143,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| 8.1 | Type de document défini (doctype) | 4.1.1 | 🟢 | — | ● | — | ● | ? | — | Contrôle maison du POC (src/detect.ts) ; axe ne le vérifie pas. |
+| 8.1 | Type de document défini (doctype) | 4.1.1 | 🟢 | — | ● | — | ● | ? | — | Contrôle maison du POC (POC/src/detect.ts) ; axe ne le vérifie pas. |
 | 8.2 | Code source valide | 4.1.1 | 🟢 | ◐ | — | — | ● | ? | ? | Nu HTML Checker est la référence ; lire les cas particuliers du RGAA. |
 | 8.3 | Langue par défaut présente | 3.1.1 | 🟢 | ● | — | — | — | ? | ? |  |
 | 8.4 | Code de langue par défaut pertinent | 3.1.1 | 🟡 | ● | — | ◐ | ◐ | ? | ? | Comparer la langue détectée du texte à l’attribut lang (IA ou bibliothèque de détection). |
@@ -235,7 +235,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 
 ## Règles axe-core par critère
 
-Table de travail pour le mapping `AXE_TO_RGAA` (`src/rgaa.ts`). Les règles en **gras** sont déjà rattachées dans le POC ; les autres sont disponibles dans axe-core mais **pas encore rattachées** : leurs constats remontent aujourd’hui avec le critère `?`.
+Table de travail pour la correspondance axe-core → RGAA (dans le POC : `AXE_TO_RGAA`, `POC/src/rgaa.ts`). Une règle peut apparaître sous plusieurs critères (ex. `region`, `bypass`) : la correspondance cible est « règle → liste de critères ». Les règles en **gras** sont déjà rattachées dans le POC ; les autres sont disponibles dans axe-core mais **pas encore rattachées** : leurs constats remontent aujourd’hui avec le critère `?`.
 
 | Critère | Règles axe-core |
 |---|---|
@@ -282,14 +282,14 @@ node -e "const a=require('axe-core');console.log(a.getRules().map(r=>r.ruleId+' 
 
 ### Gains rapides
 
-46 règles axe-core listées ci-dessus ne sont pas encore rattachées à un critère. Les ajouter à `AXE_TO_RGAA` ne demande aucun nouveau code de détection : seulement une ligne par règle. À faire en priorité, avec une fixture de test pour chacune.
+46 règles axe-core listées ci-dessus ne sont pas encore rattachées à un critère. Les rattacher ne demande aucun nouveau code de détection : seulement une ligne par règle. À faire en priorité, avec une fixture de test pour chacune.
 
 ## Comment utiliser ce document
 
 1. **Une colonne = un détecteur.** Pour chaque outil, filtrer la colonne (`●`, `◐`, `○`) : c’est la liste de critères à lui attribuer. Chaque détecteur produit des constats au format `Finding` avec son critère RGAA, sa source et son niveau de confiance.
 2. **Une table de correspondance par outil**, sur le modèle de `AXE_TO_RGAA` : règle ou test de l’outil → critère RGAA. Toute règle non rattachée remonte avec le critère `?`, ce qui signale le travail restant.
 3. **Plusieurs détecteurs sur un même critère** (par exemple axe + Asqatasun, ou axe + IA pour 1.x) : les constats s’additionnent ; un désaccord entre outils est un signal à faire relire, pas un verdict.
-4. **Valider chaque case avec une fixture.** Les cases `?` (Asqatasun, autres moteurs) et les `○` (Playwright prévu) ne sont des hypothèses qu’à ce stade : une case n’est confirmée que lorsqu’une fixture de `fixtures/` déclenche l’outil et que `npm run selftest` le vérifie.
+4. **Valider chaque case avec une fixture.** Les cases `?` (Asqatasun, autres moteurs) et les `○` (Playwright prévu) ne sont des hypothèses qu’à ce stade : une case n’est confirmée que lorsqu’une fixture de `fixtures/` déclenche l’outil et qu’un test automatisé le vérifie.
 5. **Ne jamais conclure « conforme » à partir d’une absence de constat.** Un critère sans détecteur reste « Non évalué ». Même pour un critère 🟢, les cas particuliers du RGAA et l’échantillon de pages restent à la charge de l’auditeur.
 
 ## Pistes de priorisation

@@ -1,8 +1,41 @@
 # Contexte du projet : outil de pré-audit RGAA
 
 ## Objectif
-Outil d'aide à l'audit d'accessibilité selon le **RGAA 4.1(.2)**. Cible principale : **l'auditeur** (gain de temps, préremplissage de la grille, preuves, relecture). Cible secondaire : le **développeur** (même moteur, vue « correctifs », CLI/CI/MCP).
+Outil d'aide à l'audit d'accessibilité selon le **RGAA 4.1.2**. Cible principale : **l'auditeur** (gain de temps, préremplissage de la grille, preuves, relecture). Cible secondaire : le **développeur** (même moteur, vue « correctifs », CLI/CI/MCP).
 Ce n'est PAS un audit officiel : l'outil propose, un humain décide.
+
+## Organisation du dépôt
+```
+A11YAuditor/
+├── POC/       Prototype jetable écrit rapidement par l'IA. LECTURE SEULE : ne jamais le modifier.
+│              Sert de référence (idées, scripts navigateur, fixtures) ; il sera supprimé à terme.
+└── Auditor/   Le projet final. C'est le SEUL dossier que l'on modifie.
+```
+- Le périmètre est rappelé dans `../CLAUDE.md` (racine, qui importe ce fichier) et protégé par `../.claude/settings.json` (écriture refusée dans `POC/`). Les sessions s'ouvrent à la racine du dépôt ; les commandes du projet se lancent depuis `Auditor/`.
+- On ne copie pas le POC en bloc : chaque brique est réécrite en TDD (voir ci-dessous). On peut s'inspirer de son code, en citant le fichier source (`POC/src/...`) dans la spec de l'étape.
+- Le POC n'a aucun test unitaire : son `selftest` (audit des fixtures, attentes par critère) est une bonne idée à reprendre, mais sous forme de tests automatisés.
+
+## Méthode de travail (obligatoire)
+Le développeur veut **comprendre et vérifier chaque étape**. Le travail suit `docs/plan.md`, une étape à la fois.
+
+Pour chaque étape, en TDD :
+1. **Spécification** : rédiger la spec de la brique (rôle, entrées/sorties, règles, cas limites, hors périmètre) dans `docs/specs/<n°>-<nom>.md`. → **PAUSE : validation de la spec.**
+2. **Fixtures et tests** : écrire les fixtures (pages HTML, résultats bruts enregistrés en JSON…) et les tests qui expriment la spec. Lancer les tests : ils doivent **échouer pour la bonne raison** (rouge). → **PAUSE : validation des tests.**
+3. **Code** : écrire le code minimal qui fait passer les tests (vert), puis remanier sans changer le comportement. Lancer toute la suite, le typage et le lint. → **PAUSE : validation du code.** Mettre à jour `docs/plan.md` (étape cochée) et la section « État actuel » ci-dessous.
+
+Règles :
+- Ne jamais enchaîner deux étapes (ni deux phases d'une étape) sans validation explicite du développeur.
+- Ne jamais écrire de code de production sans test qui l'exige ; ne jamais modifier un test pour le faire passer sans le signaler.
+- À chaque pause : résumer ce qui a été fait, ce qu'il faut regarder en priorité, les choix faits et les alternatives écartées.
+- Conseiller : signaler une erreur de conception, un oubli ou un risque dès qu'on le voit, même hors de l'étape en cours (sans pour autant le traiter sans accord).
+- Pas de commit sans demande du développeur.
+
+### Organisation des tests
+- **Tests unitaires** (rapides, sans navigateur) : logique pure (correspondances, agrégation, analyse de résultats bruts). Les résultats d'outils (axe-core, parcours clavier…) sont enregistrés en JSON dans les fixtures et rejoués.
+- **Tests d'intégration** (navigateur Playwright) : une page HTML de fixture par cas, servie en HTTP local (pas de `file://`), avec ses constats attendus **et** ses constats interdits (contrôle des faux positifs).
+- Une page « saine » par famille de détecteurs : aucun constat `certain` attendu.
+- **Jamais d'appel réseau réel dans les tests** (ni site distant, ni fournisseur LLM : on utilise un `LlmClient` factice). Les essais sur de vrais sites sont des vérifications manuelles, hors suite de tests.
+- Toute séparation « collecte navigateur » / « analyse pure » est à privilégier : elle rend la logique testable sans navigateur.
 
 ## Principes non négociables
 - Les détecteurs (axe-core, sondes Playwright, IA) produisent des **constats** ; seul l'agrégateur produit des **verdicts proposés**.
@@ -13,47 +46,62 @@ Ce n'est PAS un audit officiel : l'outil propose, un humain décide.
 - Données envoyées au LLM = extraits seulement (alt, intitulés, titres, URL) ; `--no-ai` supprime tout envoi.
 
 ## Stack
-TypeScript, Node >= 20, Playwright, axe-core (`@axe-core/playwright`), Zod, SDK Anthropic. Cible : monorepo pnpm/Turborepo, Next.js pour l'interface de relecture, SQLite puis PostgreSQL, BullMQ pour le mode serveur.
+TypeScript strict, Node 24 LTS, monorepo pnpm, Vitest, Playwright, axe-core (`@axe-core/playwright`), Zod, SDK Anthropic. Plus tard : Next.js pour l'interface de relecture, SQLite puis PostgreSQL, BullMQ pour le mode serveur.
+Versions des dépendances figées (pas de `latest`) : la version de chaque détecteur est enregistrée avec ses résultats.
 Le développeur travaille en JS/TS, React, Next.js.
 
-## État actuel : POC `a11y-audit-poc`
-- `src/collect.ts` + `browser-extract.ts` : collecte du DOM rendu, axe-core.
-- `src/detect.ts` : conversion axe → constats ; contrôles maison (doctype 8.1, placeholder seul 11.1).
-- `src/rgaa.ts` : `CRITERIA`, `AXE_TO_RGAA` (cartographie **approximative**, à valider), `COVERED`, `MANUAL_CHECKLIST`.
-- `src/dynamic/*` : clavier (12.9 pièges, 7.3 éléments non atteints), lien d'évitement (12.7), reflow 320 px (10.11).
-- `src/ai/*` : jugement de pertinence 1.3 (alt), 6.1 (liens), 8.6 (titre), 11.2 (étiquettes).
-- `src/report.ts`, `src/cli.ts` : rapport HTML/JSON ; options `--no-ai`, `--no-dynamic`, `--out`.
-- `src/selftest.ts` + `fixtures/` (bad, trap, loop, good) : `npm run selftest` passe entièrement (confirmé sur la machine du développeur). À relancer après chaque modification.
-- Les scripts exécutés dans la page sont écrits en JS brut dans des chaînes (évite les helpers injectés par esbuild/tsx).
+## État actuel
+- `Auditor/` : documentation seulement (`CLAUDE.md`, `docs/`). Aucun code, aucun test.
+- Prochaine étape : **0.1 Socle du monorepo** (voir `docs/plan.md`).
+
+### Ce que contient le POC (référence, `POC/src/`)
+- `collect.ts` + `browser-extract.ts` : collecte du DOM rendu, axe-core.
+- `detect.ts` : conversion axe → constats ; contrôles maison (doctype 8.1, placeholder seul 11.1).
+- `rgaa.ts` : `CRITERIA` (26 critères seulement), `AXE_TO_RGAA` (cartographie **approximative**, une règle → un seul critère), `COVERED`, `MANUAL_CHECKLIST`.
+- `dynamic/*` : clavier (12.9 pièges, 7.3 éléments non atteints), lien d'évitement (12.7), reflow 320 px (10.11). Bonne séparation déjà présente entre parcours (navigateur) et analyse (pure).
+- `ai/*` : jugement de pertinence 1.3 (alt), 6.1 (liens), 8.6 (titre), 11.2 (étiquettes).
+- `audit.ts` (agrégation par critère), `report.ts`, `cli.ts` : rapport HTML/JSON ; options `--no-ai`, `--no-dynamic`, `--out`.
+- `selftest.ts` + `fixtures/` (bad, trap, loop, good) : audit des fixtures sans IA, attentes par critère.
+- Les scripts exécutés dans la page sont écrits en JS brut dans des chaînes (évite les helpers injectés par esbuild/tsx). À reconsidérer : voir le point d'attention correspondant.
 
 ## Documents à lire
-- `docs/architecture.md` : architecture cible (brouillon à corriger), modèle de données, règles de gestion, phases.
+- `docs/plan.md` : **plan de travail**, étapes dans l'ordre, état d'avancement.
+- `docs/architecture.md` : architecture cible, modèle de données, règles de gestion.
 - `docs/rgaa-tools-matrix.md` : 106 critères × outils (axe, Playwright, IA, Nu HTML, Asqatasun, autres). Les colonnes Asqatasun / autres moteurs sont des **présomptions** (`?`).
+- `docs/specs/` : une spec par étape (créées au fil du plan).
 
 ## Décisions prises
 - Un moteur commun, plusieurs interfaces (web, CLI, MCP, extension plus tard).
 - Verdict **par page et par critère** ; taux de conformité calculé à la demande, jamais stocké.
 - Séparation `proposed_status` / `final_status` ; journal `DECISION` en ajout seul.
+- Ordre de construction : critères automatiques (axe-core et outils statiques) → tests dynamiques → IA → agrégation complète, persistance et rapports → interface web.
+- Développement en TDD, étape par étape, avec validation du développeur à chaque phase.
+- Tranche verticale minimale dès la phase 1 (collecteur + axe-core + agrégateur d'une page + CLI JSON) ; agrégation complète en phase 4.
+- Persistance SQLite en phase 4, avant l'interface de relecture.
+- Correspondance « règle d'outil → **liste** de critères ».
+- Référentiel importé depuis la source officielle du RGAA 4.1.2 (106 critères et leurs tests).
+- L'outil peut **proposer « non applicable »** (`non_applicable` dans `proposed_status`), à partir des règles axe-core `inapplicable` et de l'inventaire du DOM ; toujours une proposition, jamais un statut final.
+- Node 24 LTS, dépendances en versions figées.
+- Nu Html Checker exécuté **en local** (Java ou conteneur), jamais via le service en ligne du W3C.
+- Qualité des jugements IA mesurée hors suite de tests, sur un corpus annoté (précision / rappel par critère).
 
 ## Décisions ouvertes (voir architecture.md §10)
 1. Mono-utilisateur local d'abord (recommandé) ou multi-utilisateurs dès le départ ?
-2. Stockage des identifiants pour les pages protégées. 3. Échantillonnage. 4. Calcul du taux. 5. Format grille/déclaration. 6. RGPD / fournisseur LLM.
-
-## Prochaines étapes prévues
-1. Extraire `packages/core` du POC ; interface `Detector` (champ `criteria` → couverture) ; brancher Nu Html Checker ; rattacher les 46 règles axe-core non cartographiées (voir la matrice).
-2. Persistance SQLite, échantillon multi-pages, verdicts proposés.
-3. Interface web de relecture.
-4. Sondes restantes : focus visible 10.7, zoom 10.4, espacement 10.12 ; puis vision, moteurs tiers.
-Validation prévue sur de vrais sites : pages W3C « Before/After », démos Deque, sites publics avec déclaration d'accessibilité (info.gouv.fr, cnil.fr…). Beaucoup de sites sont derrière Cloudflare : ne pas contourner les protections.
+2. Stockage des identifiants pour les pages protégées. 3. Échantillonnage. 4. Calcul du taux. 5. Format grille/déclaration. 6. RGPD / fournisseur LLM. 7. Cache LLM. 8. Versions du RGAA. 9. Organisation / équipes. 10. Extension navigateur.
 
 ## Points d'attention connus
-- Numéros/intitulés de critères : issus de la table RGAA↔WCAG de la DINUM (version 4.0) ; le libellé officiel 4.1.2 fait foi.
-- `region` et `landmark-one-main` → 9.2 est discutable (le RGAA traite aussi 12.6).
+- Référentiel : partir de la source officielle du RGAA 4.1.2 (critères et tests), pas de la table RGAA↔WCAG 4.0 utilisée par le POC. Le libellé officiel fait foi.
+- Une règle d'outil peut concerner **plusieurs** critères (ex. `region` → 9.2 et 12.6) : la correspondance doit être « règle → liste de critères ».
+- Règles axe-core `best-practice` : ce ne sont pas des exigences WCAG/RGAA ; décider explicitement de leur traitement (étape 1.6).
+- Messages axe-core en anglais dans le POC : axe-core fournit une traduction française à charger.
+- Scripts injectés dans la page : le POC les écrit en chaînes JS non typées et non testables. Alternative à étudier à l'étape concernée : fichiers JS séparés, ou fonctions passées à `page.evaluate` avec un bundler maîtrisé.
+- Les sondes dynamiques modifient la page (focus, défilement) : elles passent après les mesures statiques, ou sur une page rechargée.
 - Le critère 1.2 n'a pas encore de détecteur.
 - Le statut d'un critère jugé non conforme par l'IA s'affiche « À vérifier » (prudence volontaire).
-- Les tests ont été exécutés sur fixtures propres : les faux positifs sur vrais sites restent à mesurer.
+- Les faux positifs sur vrais sites restent à mesurer. Validation manuelle prévue sur : pages W3C « Before/After » (défauts documentés : bonne vérité terrain), démos Deque, sites publics avec déclaration d'accessibilité (info.gouv.fr, cnil.fr…). Beaucoup de sites sont derrière Cloudflare : ne pas contourner les protections.
 
 ## Conventions
-- Français pour les messages, rapports et documentation ; code et identifiants en anglais.
-- Toute nouvelle sonde ou règle : ajouter une fixture + une attente dans `src/selftest.ts`.
-- Ne jamais ajouter un critère à `CRITERIA` sans détecteur : il doit rester « non évalué ».
+- Français pour les messages, rapports, specs et documentation ; code, identifiants et noms de tests en anglais (descriptions de tests en français acceptées).
+- Toute nouvelle sonde ou règle : une fixture qui la déclenche, une fixture saine qui ne la déclenche pas, et les tests correspondants.
+- Ne jamais déclarer un critère couvert (`Detector.criteria`) sans détecteur testé : il doit rester « non évalué ».
+- Les constats d'une règle non rattachée portent le critère `?` (travail de cartographie restant visible).

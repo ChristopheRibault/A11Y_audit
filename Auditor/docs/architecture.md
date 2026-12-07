@@ -1,9 +1,9 @@
 # Architecture cible : outil de pré-audit RGAA
 
-> **Statut : premier jet (brouillon), à corriger.**
-> Ce document décrit l'architecture visée pour le projet final, pas seulement le POC. Il est conçu pour vivre dans le dépôt (`docs/architecture.md`). Les diagrammes sont en Mermaid : GitHub, GitLab et VS Code (extension *Markdown Preview Mermaid Support*) les affichent directement, et ils se corrigent en modifiant le texte.
+> **Statut : premier jet (brouillon), à corriger au fil des specs.**
+> Ce document décrit l'architecture visée pour le projet final (`Auditor/`), pas le POC. L'ordre de construction est dans `plan.md`. Les diagrammes sont en Mermaid : GitHub, GitLab et VS Code (extension *Markdown Preview Mermaid Support*) les affichent directement, et ils se corrigent en modifiant le texte.
 >
-> Documents associés : `rgaa-tools-matrix.md` (quel outil vérifie quel critère) et le POC `a11y-audit-poc` (point de départ du moteur).
+> Documents associés : `plan.md` (étapes de construction), `rgaa-tools-matrix.md` (quel outil vérifie quel critère) et le POC (`../../POC/`, référence en lecture seule).
 
 ## Sommaire
 
@@ -94,7 +94,7 @@ Dans les deux cas, **le même code d'audit s'exécute**. Seuls changent le stock
 Monorepo TypeScript (pnpm workspaces ou Turborepo). Proposition :
 
 ```
-a11y-audit/
+Auditor/
 ├── apps/
 │   ├── web/             Interface web (Next.js) : projets, audits, relecture, exports
 │   ├── cli/             Commande `a11y-audit` (audits locaux, intégration CI)
@@ -113,11 +113,13 @@ a11y-audit/
 │   │   └── reports/         HTML, XLSX (grille officielle), déclaration
 │   ├── db/              Schéma, migrations, dépôts (SQLite et PostgreSQL)
 │   └── shared/          Types et schémas Zod partagés (Finding, Verdict…)
-├── fixtures/            Pages de test + attentes (voir `selftest`)
-└── docs/                Ce document, la matrice critères × outils
+├── fixtures/            Pages de test + attentes (tests d'intégration)
+└── docs/                Ce document, le plan, la matrice, les specs
 ```
 
 Règle de dépendance : `apps/*` dépendent de `packages/*`, jamais l'inverse ; `core` ne dépend pas de `db` directement (il passe par des interfaces, voir [§8](#8-modes-dexécution)).
+
+Les paquets sont créés quand une étape du plan en a besoin : au départ, seul `packages/core` existe (les types y vivent tant que `apps/web` n'en a pas besoin) ; `apps/cli` arrive à l'étape 1.5, `packages/db` en phase 4.
 
 ## 4. Le moteur d'audit
 
@@ -168,7 +170,7 @@ flowchart TB
 | **Orchestrateur** | Pour chaque page du plan : collecter, lancer les détecteurs, agréger. Gère l'isolation des erreurs (un détecteur qui plante ne bloque pas les autres) et enregistre un `DETECTOR_RUN` par détecteur. | Aucune logique RGAA. |
 | **Collecteur** | Ouvre la page dans Playwright, applique la session ou le scénario (connexion, états), produit le DOM rendu et les captures. | Aucun jugement. |
 | **Détecteurs** | Chacun évalue un sous-ensemble de critères et renvoie des `Finding[]`. | Ne produit jamais de verdict. |
-| **Référentiel RGAA** | Liste des 106 critères, tests, glossaire, et table de correspondance *détecteur → critère* (comme `AXE_TO_RGAA` dans le POC). Sert aussi à calculer la couverture. | Aucune exécution. |
+| **Référentiel RGAA** | Liste des 106 critères, tests, glossaire, et table de correspondance *règle d'un détecteur → critères* (une règle peut concerner plusieurs critères, ex. `region` → 9.2 et 12.6 ; `AXE_TO_RGAA` du POC n'en autorisait qu'un). Sert aussi à calculer la couverture. | Aucune exécution. |
 | **Agrégateur** | Regroupe les constats par page et par critère, dédoublonne, applique les règles de [§7](#7-règles-de-gestion) et produit les verdicts *proposés*. | Ne modifie jamais un verdict décidé par un humain. |
 | **Passerelle LLM** | Seul point d'accès aux modèles : fournisseur interchangeable, validation Zod des réponses, nouvelle tentative, cache, plafond de coût. | Ne connaît pas le RGAA. |
 | **Générateurs de rapports** | Produisent HTML, XLSX (grille officielle) et brouillon de déclaration d'accessibilité à partir des verdicts. | Ne recalculent pas les verdicts. |
@@ -214,6 +216,8 @@ interface DetectorResult {
 ```
 
 Le champ `criteria` est la clé du statut « non évalué » : un critère n'est évaluable que si au moins un détecteur actif l'annonce. C'est ce que fait déjà `COVERED` dans le POC.
+
+> Ces interfaces sont une proposition : elles seront fixées par les specs des étapes 0.2 et 1.3 (questions ouvertes : un critère ou une liste par constat, ajout de `ruleId` et du test RGAA `1.1.1`).
 
 ## 5. Déroulé d'un audit
 
@@ -378,7 +382,7 @@ erDiagram
 | `AUDIT.status` | `draft`, `running`, `review`, `done`, `failed` |
 | `FINDING.level` | `certain` (détecteur déterministe), `ai` (proposition IA), `review` (outil demande une vérification) |
 | `FINDING.status` | `non_conforme`, `a_verifier` |
-| `CRITERION_VERDICT.proposed_status` | `non_conforme`, `a_verifier`, `aucun_probleme_detecte`, `non_evalue` |
+| `CRITERION_VERDICT.proposed_status` | `non_conforme`, `a_verifier`, `aucun_probleme_detecte`, `non_applicable`, `non_evalue` |
 | `CRITERION_VERDICT.final_status` | `C` (conforme), `NC` (non conforme), `NA` (non applicable), `non_evalue` |
 | `CRITERION_VERDICT.decided_by` | `tool`, `ai`, `human` |
 | `SNAPSHOT.viewport` | `desktop` (1280 px), `mobile-320` (reflow), extensible |
@@ -386,7 +390,7 @@ erDiagram
 ## 7. Règles de gestion
 
 1. **Granularité du verdict.** Un verdict est défini par page *et* par critère, comme dans la méthode officielle. Le taux de conformité d'un audit est calculé à la demande à partir de ces verdicts, jamais stocké.
-2. **Pas de « conforme » par défaut.** Un critère sans constat est `aucun_probleme_detecte` seulement si au moins un détecteur actif le couvre (`Detector.criteria`) et s'est exécuté sans erreur ; sinon `non_evalue`.
+2. **Pas de « conforme » par défaut.** Un critère sans constat est `aucun_probleme_detecte` seulement si au moins un détecteur actif le couvre (`Detector.criteria`) et s'est exécuté sans erreur ; sinon `non_evalue`. Il est `non_applicable` si un détecteur établit que la page ne contient aucun élément concerné (ex. règles axe-core `inapplicable`, inventaire du DOM) : c'est une proposition que l'auditeur confirme, comme les autres.
 3. **Séparation proposé / final.** Le moteur n'écrit que `proposed_status`. `final_status` n'est modifié que par un humain, et `decided_by = ai` n'est jamais accepté pour un statut final.
 4. **Un constat `certain` est un fait mesuré** (détecteur déterministe) ; il fait passer le verdict proposé à `non_conforme`. Un constat `ai` ou `review` fait passer le verdict à `a_verifier`.
 5. **Preuve obligatoire.** Tout constat porte au moins un sélecteur, un extrait ou une mesure ; les sondes dynamiques joignent une capture quand c'est pertinent.
@@ -425,7 +429,7 @@ Le mode local est livrable en premier ; le mode serveur ajoute les implémentati
 
 ## 9. Passer du POC à la cible
 
-| POC (`a11y-audit-poc/src`) | Cible |
+| POC (`POC/src`) | Cible |
 |---|---|
 | `collect.ts`, `browser-extract.ts` | `core/collect` |
 | `detect.ts` (conversion axe, doctype, placeholder) | `core/detectors/static` (un détecteur par moteur) |
@@ -434,17 +438,13 @@ Le mode local est livrable en premier ; le mode serveur ajoute les implémentati
 | `rgaa.ts` (`CRITERIA`, `AXE_TO_RGAA`, `COVERED`) | `core/referential` (+ `RGAA_CRITERION` en base) |
 | `audit.ts` (`buildCriteriaRows`) | `core/aggregate` et `core/orchestrator` |
 | `report.ts` | `core/reports` |
-| `cli.ts`, `selftest.ts` | `apps/cli` et tests de non-régression sur `fixtures/` |
+| `cli.ts`, `selftest.ts` | `apps/cli` et tests d'intégration (Vitest) sur `fixtures/` |
 
-### Étapes proposées
+Le POC n'est pas déplacé : chaque brique est réécrite en TDD dans `Auditor/`, en s'en inspirant.
 
-| Phase | Contenu | Résultat |
-|---|---|---|
-| 1. Moteur | Extraire `packages/core` ; introduire l'interface `Detector` et la table de couverture ; brancher Nu Html Checker ; rattacher les règles axe-core restantes. | Moteur modulaire, toujours testé par `selftest`. |
-| 2. Persistance locale | Schéma SQLite, `AuditRepository`, échantillon multi-pages, verdicts proposés. | CLI qui produit un audit complet stocké. |
-| 3. Relecture | Interface web locale : liste des critères par page, preuves, validation, journal. | Le cœur de la valeur pour l'auditeur. |
-| 4. Serveur | PostgreSQL, API, file de tâches, comptes ; serveur MCP. | Déploiement multi-utilisateurs. |
-| 5. Extensions | Sondes restantes (focus visible, zoom, espacement), vision, moteurs tiers, extension navigateur. | Couverture accrue. |
+### Étapes
+
+Voir `plan.md` : critères automatiques → tests dynamiques → IA → agrégation complète, persistance et rapports → interface web → mode serveur et extensions.
 
 ## 10. Points ouverts
 
@@ -460,6 +460,11 @@ Le mode local est livrable en premier ; le mode serveur ajoute les implémentati
 8. **Versions du RGAA.** Gérer plusieurs versions du référentiel (4.1.2 aujourd'hui) sans casser les audits existants.
 9. **Organisation.** Notion d'organisation ou d'équipe, partage d'un audit entre auditeurs.
 10. **Extension navigateur.** Rôle exact (audit de la page ouverte, sessions authentifiées) et mode de communication avec l'API.
+
+Points tranchés :
+
+- **Nu Html Checker** : exécution locale uniquement (Java ou conteneur) ; le service en ligne du W3C est exclu car il recevrait le HTML des sites audités.
+- **Proposer « non applicable »** : oui, `non_applicable` est ajouté à `proposed_status` (voir §6.2 et la règle 2 de §7).
 
 ---
 
