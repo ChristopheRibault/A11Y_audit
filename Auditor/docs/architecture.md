@@ -177,47 +177,48 @@ flowchart TB
 
 ### 4.2 Interfaces clés (proposition)
 
-Le POC a déjà `Finding`. La cible ajoute l'interface `Detector` :
+Fixées par la spec de l'étape 0.2 (`docs/specs/0.2-modele-constats-detecteurs.md`, qui fait foi pour le détail des règles de validation). Les données sont des schémas Zod dont les types sont déduits ; `Detector` et `DetectorContext` sont des interfaces.
 
 ```ts
 type Level = 'certain' | 'ai' | 'review';
-type ProposedStatus = 'non_conforme' | 'a_verifier';
 
 interface Finding {
-  id: string;
-  criterion: string;            // "1.1" ; "?" si la règle n'est pas encore rattachée
-  source: string;               // identifiant du détecteur
+  criterion: CriterionId;       // un seul critère : "1.1" ; "?" si la règle n'est pas encore rattachée
+  test?: TestId;                // "1.1.1", si le détecteur le sait
+  detector: string;             // identifiant du détecteur
+  ruleId: string;               // règle interne au détecteur ("image-alt", "trap"…)
   level: Level;                 // certain = outil déterministe, ai = proposition IA, review = à examiner
-  status: ProposedStatus;
   message: string;
-  selector?: string;
   recommendation?: string;
-  evidence?: EvidenceRef[];     // captures, extraits de code, mesures
+  helpUrl?: string;
+  evidence: Evidence[];         // element (sélecteur, html), excerpt, measure, screenshot ; au moins une preuve qui localise ou mesure
 }
+// Pas de status (déduit du niveau par l'agrégateur), pas d'id (attribué à l'enregistrement).
+// Une règle liée à deux critères produit deux constats, regroupables par ruleId + sélecteur.
 
 interface Detector {
   id: string;                   // "axe", "keyboard", "ai-text"…
+  version: string;              // enregistrée avec chaque exécution
   kind: 'static' | 'dynamic' | 'ai';
-  criteria: string[];           // critères RGAA que ce détecteur peut évaluer (alimente la couverture)
+  criteria: CriterionId[];      // critères RGAA que ce détecteur peut évaluer (alimente la couverture)
   run(ctx: DetectorContext): Promise<DetectorResult>;
 }
 
 interface DetectorContext {
-  page: SamplePageInfo;         // URL, libellé, scénario
-  snapshot: SnapshotData;       // DOM rendu, captures, viewport, état
-  live?: LivePage;              // page Playwright encore ouverte (détecteurs dynamiques)
-  llm?: LlmClient;              // absent si l'IA est désactivée
+  page: { url: string };        // enrichi par les étapes suivantes : instantané (1.2), page vivante (2.1), llm (3.1)
 }
 
 interface DetectorResult {
   findings: Finding[];
+  notApplicable: CriterionId[]; // critères sans élément concerné sur la page (base de « non applicable »)
   warnings: string[];
 }
+
+// DetectorRun : detector, detectorVersion, criteria (couverture au moment de l'exécution), startedAt, durationMs,
+// puis outcome 'succeeded' + result, ou outcome 'failed' + error.
 ```
 
-Le champ `criteria` est la clé du statut « non évalué » : un critère n'est évaluable que si au moins un détecteur actif l'annonce. C'est ce que fait déjà `COVERED` dans le POC.
-
-> Ces interfaces sont une proposition : elles seront fixées par les specs des étapes 0.2 et 1.3 (questions ouvertes : un critère ou une liste par constat, ajout de `ruleId` et du test RGAA `1.1.1`).
+Le champ `criteria` est la clé du statut « non évalué » : un critère n'est évaluable que si au moins un détecteur actif l'annonce. C'est ce que fait déjà `COVERED` dans le POC. Il est recopié dans chaque `DetectorRun`, pour que l'agrégateur n'ait besoin que des exécutions enregistrées.
 
 ## 5. Déroulé d'un audit
 
@@ -314,8 +315,8 @@ erDiagram
     uuid run_id FK
     uuid snapshot_id FK
     string criterion_id FK
+    string rule_id
     string level
-    string status
   }
   EVIDENCE {
     uuid id PK
@@ -366,8 +367,8 @@ erDiagram
 | `SCENARIO` | Parcours scripté réutilisable (connexion, états). | `steps` en JSON. Les identifiants ne sont jamais stockés en clair (voir [§10](#10-points-ouverts)). |
 | `SAMPLE_PAGE` | Une page de l'échantillon de l'audit. | `url`, `label`, `position`, `scenario_id` optionnel. |
 | `SNAPSHOT` | État capturé d'une page : DOM rendu, captures. | `viewport` (1280, 320…), `state` (menu ouvert, etc.), `dom_ref` et `screenshot_ref` pointent vers des fichiers. |
-| `DETECTOR_RUN` | Une exécution d'un détecteur sur une page. | `detector`, `version`, `duration_ms`, `error`, `llm_cost`, `llm_model`. Sert à la reproductibilité et au statut « non évalué ». |
-| `FINDING` | Constat brut d'un détecteur. **Immuable.** | `level`, `status`, `source`, `selector`, `message`, `recommendation`. `criterion_id` vaut `?` si la règle n'est pas rattachée. |
+| `DETECTOR_RUN` | Une exécution d'un détecteur sur une page. | `detector`, `version`, `criteria` (couverture déclarée), `started_at`, `duration_ms`, `outcome`, `error`, `not_applicable`, `warnings`, `llm_cost`, `llm_model`. Sert à la reproductibilité et au statut « non évalué ». |
+| `FINDING` | Constat brut d'un détecteur. **Immuable.** Un seul critère par constat. | `level`, `detector`, `rule_id`, `test`, `message`, `recommendation`, `help_url`. `criterion_id` vaut `?` si la règle n'est pas rattachée. Pas de statut : il se déduit du niveau. Le sélecteur est porté par une preuve `element`. |
 | `EVIDENCE` | Preuve attachée à un constat. | `kind` : capture, extrait de code, mesure ; `file_ref` ou valeur. |
 | `CRITERION_VERDICT` | Verdict d'un critère **sur une page**. Couche de travail de l'auditeur. | `proposed_status` (moteur), `final_status`, `decided_by`, `comment`. Contrainte d'unicité : `(page_id, criterion_id)`. |
 | `DECISION` | Journal des changements de statut (append-only). | `from_status`, `to_status`, `reason`, `user_id`, date. |
@@ -381,7 +382,7 @@ erDiagram
 |---|---|
 | `AUDIT.status` | `draft`, `running`, `review`, `done`, `failed` |
 | `FINDING.level` | `certain` (détecteur déterministe), `ai` (proposition IA), `review` (outil demande une vérification) |
-| `FINDING.status` | `non_conforme`, `a_verifier` |
+| `EVIDENCE.kind` | `element`, `excerpt`, `measure`, `screenshot` |
 | `CRITERION_VERDICT.proposed_status` | `non_conforme`, `a_verifier`, `aucun_probleme_detecte`, `non_applicable`, `non_evalue` |
 | `CRITERION_VERDICT.final_status` | `C` (conforme), `NC` (non conforme), `NA` (non applicable), `non_evalue` |
 | `CRITERION_VERDICT.decided_by` | `tool`, `ai`, `human` |

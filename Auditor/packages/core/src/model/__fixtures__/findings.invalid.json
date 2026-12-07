@@ -1,0 +1,300 @@
+[
+  {
+    "case": "constat sans preuve",
+    "path": ["evidence"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m"
+    }
+  },
+  {
+    "case": "liste de preuves vide",
+    "path": ["evidence"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": []
+    }
+  },
+  {
+    "case": "capture seule (aucune preuve qui localise ou mesure)",
+    "path": ["evidence"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "screenshot", "ref": "captures/a.png" }]
+    }
+  },
+  {
+    "case": "niveau inconnu",
+    "path": ["level"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "warning",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "critère sans numéro",
+    "path": ["criterion"],
+    "value": {
+      "criterion": "1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "critère au format d'un test",
+    "path": ["criterion"],
+    "value": {
+      "criterion": "1.1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "critère non numérique",
+    "path": ["criterion"],
+    "value": {
+      "criterion": "A.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "critère vide",
+    "path": ["criterion"],
+    "value": {
+      "criterion": "",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "test au format d'un critère",
+    "path": ["test"],
+    "value": {
+      "criterion": "1.1",
+      "test": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "message vide",
+    "path": ["message"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "détecteur vide",
+    "path": ["detector"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "règle absente",
+    "path": ["ruleId"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "règle vide",
+    "path": ["ruleId"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "recommandation vide",
+    "path": ["recommendation"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "recommendation": "",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "lien d'aide qui n'est pas une URL",
+    "path": ["helpUrl"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "helpUrl": "pas une url",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "lien d'aide hors http(s)",
+    "path": ["helpUrl"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "helpUrl": "javascript:alert(1)",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "sélecteur vide",
+    "path": ["evidence", 0, "selector"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "" }]
+    }
+  },
+  {
+    "case": "extrait vide",
+    "path": ["evidence", 0, "value"],
+    "value": {
+      "criterion": "8.1",
+      "detector": "custom",
+      "ruleId": "doctype",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "excerpt", "label": "doctype", "value": "" }]
+    }
+  },
+  {
+    "case": "mesure non numérique",
+    "path": ["evidence", 0, "value"],
+    "value": {
+      "criterion": "3.2",
+      "detector": "axe",
+      "ruleId": "color-contrast",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "measure", "name": "contraste", "value": "3.2" }]
+    }
+  },
+  {
+    "case": "capture sans référence",
+    "path": ["evidence", 1, "ref"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [
+        { "kind": "element", "selector": "img" },
+        { "kind": "screenshot", "ref": "" }
+      ]
+    }
+  },
+  {
+    "case": "type de preuve inconnu",
+    "path": ["evidence", 0, "kind"],
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "video", "ref": "a.mp4" }]
+    }
+  },
+  {
+    "case": "champ inconnu dans le constat (sélecteur au premier niveau, comme dans le POC)",
+    "path": [],
+    "code": "unrecognized_keys",
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "selector": "img",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "statut dans le constat (retiré du modèle, déduit du niveau)",
+    "path": [],
+    "code": "unrecognized_keys",
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "status": "non_conforme",
+      "evidence": [{ "kind": "element", "selector": "img" }]
+    }
+  },
+  {
+    "case": "champ inconnu dans une preuve",
+    "path": ["evidence", 0],
+    "code": "unrecognized_keys",
+    "value": {
+      "criterion": "1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "m",
+      "evidence": [{ "kind": "element", "selector": "img", "target": "img" }]
+    }
+  }
+]

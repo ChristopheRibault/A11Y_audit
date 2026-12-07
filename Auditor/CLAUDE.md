@@ -54,7 +54,8 @@ Le développeur travaille en JS/TS, React, Next.js.
 - Étape **0.1 Socle du monorepo** terminée (spec : `docs/specs/0.1-socle-monorepo.md`) : workspace pnpm (`packages/core` seul), TypeScript 6 strict sans build, Vitest, ESLint (règles typées) + Prettier.
 - Commandes depuis `Auditor/` : `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm check` (les trois premières à la suite).
 - Outillage : Node 24 (`.nvmrc`, `engineStrict`), pnpm 12.26.0 via Corepack (`packageManager`), dépendances en versions exactes (`saveExact`).
-- Prochaine étape : **0.2 Modèle de constats et de détecteurs** (voir `docs/plan.md`).
+- Étape **0.2 Modèle de constats et de détecteurs** terminée (spec : `docs/specs/0.2-modele-constats-detecteurs.md`) : schémas Zod 4 dans `packages/core/src/model/` (`Finding`, `Evidence`, `Level`, `CriterionId`, `TestId`, `DetectorResult`, `DetectorRun`, `ProposedStatus`), interfaces `Detector` et `DetectorContext` (minimal : `page.url`). Un critère par constat, `ruleId` obligatoire, ni `status` ni `id` dans le constat, objets stricts, preuve qui localise ou mesure obligatoire. Fixtures JSON des cas refusés avec chemin d'erreur attendu ; helper `src/test-support/zod.ts`.
+- Prochaine étape : **0.3 Référentiel RGAA 4.1.2** (voir `docs/plan.md`).
 
 ### Ce que contient le POC (référence, `POC/src/`)
 - `collect.ts` + `browser-extract.ts` : collecte du DOM rendu, axe-core.

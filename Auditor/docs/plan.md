@@ -22,7 +22,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Tests : un test trivial passe ; `pnpm test`, `pnpm typecheck` et `pnpm lint` fonctionnent depuis la racine.
   À décider dans la spec : ESLint + Prettier ou Biome ; types partagés dans `core` jusqu'à ce que le web en ait besoin (création de `packages/shared` repoussée).
 
-- [ ] **0.2 Modèle de constats et de détecteurs**
+- [x] **0.2 Modèle de constats et de détecteurs**
   Types et schémas Zod : `Finding`, `Level`, `ProposedStatus`, `Evidence`, `Detector`, `DetectorContext`, `DetectorResult`, `DetectorRun`.
   Tests : fixtures JSON valides et invalides (constat sans preuve refusé, niveau inconnu refusé…).
   À décider dans la spec : un constat porte un seul critère (une règle liée à deux critères produit deux constats) ou une liste ; ajout de `ruleId` et du test RGAA (`1.1.1`) facultatif.

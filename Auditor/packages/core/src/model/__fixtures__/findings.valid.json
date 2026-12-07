@@ -1,0 +1,108 @@
+[
+  {
+    "case": "constat complet avec élément, test RGAA, recommandation et lien d'aide",
+    "value": {
+      "criterion": "1.1",
+      "test": "1.1.1",
+      "detector": "axe",
+      "ruleId": "image-alt",
+      "level": "certain",
+      "message": "Image sans alternative textuelle.",
+      "recommendation": "Ajouter un attribut alt pertinent.",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/image-alt",
+      "evidence": [
+        {
+          "kind": "element",
+          "selector": "img.logo",
+          "html": "<img class=\"logo\" src=\"logo.png\">"
+        }
+      ]
+    }
+  },
+  {
+    "case": "règle non rattachée : critère ?",
+    "value": {
+      "criterion": "?",
+      "detector": "axe",
+      "ruleId": "some-new-rule",
+      "level": "review",
+      "message": "Règle axe-core non rattachée à un critère.",
+      "evidence": [{ "kind": "element", "selector": "#main" }]
+    }
+  },
+  {
+    "case": "capture en plus d'un sélecteur",
+    "value": {
+      "criterion": "12.9",
+      "detector": "keyboard",
+      "ruleId": "trap",
+      "level": "certain",
+      "message": "Le focus reste bloqué dans cet élément.",
+      "evidence": [
+        { "kind": "element", "selector": "#widget" },
+        { "kind": "screenshot", "ref": "captures/trap.png" }
+      ]
+    }
+  },
+  {
+    "case": "absence relevée par un extrait explicite",
+    "value": {
+      "criterion": "8.1",
+      "detector": "custom",
+      "ruleId": "doctype",
+      "level": "certain",
+      "message": "La page n'a pas de déclaration de type de document.",
+      "evidence": [{ "kind": "excerpt", "label": "doctype", "value": "absent" }]
+    }
+  },
+  {
+    "case": "mesure avec unité et seuil attendu",
+    "value": {
+      "criterion": "3.2",
+      "detector": "axe",
+      "ruleId": "color-contrast",
+      "level": "certain",
+      "message": "Contraste insuffisant.",
+      "evidence": [
+        { "kind": "element", "selector": "p.note" },
+        { "kind": "measure", "name": "contraste", "value": 3.2, "unit": ":1", "expected": "≥ 4.5" }
+      ]
+    }
+  },
+  {
+    "case": "mesure seule, sans élément",
+    "value": {
+      "criterion": "10.11",
+      "test": "10.11.1",
+      "detector": "reflow",
+      "ruleId": "horizontal-scroll",
+      "level": "review",
+      "message": "Défilement horizontal à 320 px.",
+      "evidence": [
+        { "kind": "measure", "name": "débordement horizontal", "value": 412, "unit": "px" }
+      ]
+    }
+  },
+  {
+    "case": "proposition de l'IA sur plusieurs éléments",
+    "value": {
+      "criterion": "6.1",
+      "detector": "ai-text",
+      "ruleId": "link-purpose",
+      "level": "ai",
+      "message": "Intitulés de lien peu explicites.",
+      "evidence": [
+        {
+          "kind": "element",
+          "selector": "a.more:nth-of-type(1)",
+          "html": "<a class=\"more\">Lire la suite</a>"
+        },
+        {
+          "kind": "element",
+          "selector": "a.more:nth-of-type(2)",
+          "html": "<a class=\"more\">Lire la suite</a>"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,197 @@
+[
+  {
+    "case": "échec sans erreur",
+    "path": ["error"],
+    "value": {
+      "detector": "reflow",
+      "detectorVersion": "0.0.0",
+      "criteria": ["10.11"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "failed"
+    }
+  },
+  {
+    "case": "échec avec un message vide",
+    "path": ["error", "message"],
+    "value": {
+      "detector": "reflow",
+      "detectorVersion": "0.0.0",
+      "criteria": ["10.11"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "failed",
+      "error": { "message": "" }
+    }
+  },
+  {
+    "case": "échec accompagné d'un résultat",
+    "path": [],
+    "code": "unrecognized_keys",
+    "value": {
+      "detector": "reflow",
+      "detectorVersion": "0.0.0",
+      "criteria": ["10.11"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "failed",
+      "error": { "message": "x" },
+      "result": { "findings": [], "notApplicable": [], "warnings": [] }
+    }
+  },
+  {
+    "case": "réussite sans résultat",
+    "path": ["result"],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "succeeded"
+    }
+  },
+  {
+    "case": "issue inconnue",
+    "path": ["outcome"],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "crashed",
+      "error": { "message": "x" }
+    }
+  },
+  {
+    "case": "durée négative",
+    "path": ["durationMs"],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": -1,
+      "outcome": "failed",
+      "error": { "message": "x" }
+    }
+  },
+  {
+    "case": "durée non entière",
+    "path": ["durationMs"],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 1.5,
+      "outcome": "failed",
+      "error": { "message": "x" }
+    }
+  },
+  {
+    "case": "date de début invalide",
+    "path": ["startedAt"],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1"],
+      "startedAt": "hier",
+      "durationMs": 10,
+      "outcome": "failed",
+      "error": { "message": "x" }
+    }
+  },
+  {
+    "case": "version de détecteur vide",
+    "path": ["detectorVersion"],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "",
+      "criteria": ["1.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "failed",
+      "error": { "message": "x" }
+    }
+  },
+  {
+    "case": "identifiant de détecteur vide",
+    "path": ["detector"],
+    "value": {
+      "detector": "",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "failed",
+      "error": { "message": "x" }
+    }
+  },
+  {
+    "case": "critère couvert mal formé",
+    "path": ["criteria", 1],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1", "1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "failed",
+      "error": { "message": "x" }
+    }
+  },
+  {
+    "case": "constat invalide dans le résultat",
+    "path": ["result", "findings", 0, "level"],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "succeeded",
+      "result": {
+        "findings": [
+          {
+            "criterion": "1.1",
+            "detector": "axe",
+            "ruleId": "image-alt",
+            "level": "warning",
+            "message": "m",
+            "evidence": [{ "kind": "element", "selector": "img" }]
+          }
+        ],
+        "notApplicable": [],
+        "warnings": []
+      }
+    }
+  },
+  {
+    "case": "résultat sans critères non applicables",
+    "path": ["result", "notApplicable"],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "succeeded",
+      "result": { "findings": [], "warnings": [] }
+    }
+  },
+  {
+    "case": "critère non applicable mal formé",
+    "path": ["result", "notApplicable", 0],
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 10,
+      "outcome": "succeeded",
+      "result": { "findings": [], "notApplicable": ["1.1.1"], "warnings": [] }
+    }
+  }
+]

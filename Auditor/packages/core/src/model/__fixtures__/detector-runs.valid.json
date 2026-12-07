@@ -1,0 +1,51 @@
+[
+  {
+    "case": "exécution réussie avec constats, critères non applicables et avertissements",
+    "value": {
+      "detector": "axe",
+      "detectorVersion": "4.10.3",
+      "criteria": ["1.1", "3.2", "8.1"],
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "durationMs": 1532,
+      "outcome": "succeeded",
+      "result": {
+        "findings": [
+          {
+            "criterion": "1.1",
+            "detector": "axe",
+            "ruleId": "image-alt",
+            "level": "certain",
+            "message": "Image sans alternative textuelle.",
+            "evidence": [{ "kind": "element", "selector": "img.logo" }]
+          }
+        ],
+        "notApplicable": ["3.2"],
+        "warnings": ["Une iframe n'a pas pu être analysée."]
+      }
+    }
+  },
+  {
+    "case": "exécution réussie sans rien à signaler",
+    "value": {
+      "detector": "keyboard",
+      "detectorVersion": "0.0.0",
+      "criteria": ["12.9"],
+      "startedAt": "2026-12-07T12:00:01.000Z",
+      "durationMs": 0,
+      "outcome": "succeeded",
+      "result": { "findings": [], "notApplicable": [], "warnings": [] }
+    }
+  },
+  {
+    "case": "exécution en échec",
+    "value": {
+      "detector": "reflow",
+      "detectorVersion": "0.0.0",
+      "criteria": ["10.11"],
+      "startedAt": "2026-12-07T12:00:02.000Z",
+      "durationMs": 30000,
+      "outcome": "failed",
+      "error": { "message": "Délai dépassé." }
+    }
+  }
+]
