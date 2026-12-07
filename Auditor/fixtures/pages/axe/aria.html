@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : ARIA</title>
+  </head>
+  <body>
+    <main>
+      <h1>Erreurs ARIA</h1>
+      <!-- aria-valid-attr (7.1.1) : attribut inexistant -->
+      <div id="attr-inconnu" aria-inconnu="vrai">Attribut ARIA inconnu</div>
+      <!-- aria-valid-attr-value (7.1.1) : valeur invalide -->
+      <div id="valeur-invalide" role="checkbox" tabindex="0" aria-checked="peut-etre">Case</div>
+      <!-- aria-required-attr (7.1.1) : aria-valuenow manquant -->
+      <div id="attr-requis-absent" role="slider" tabindex="0" aria-label="Volume"></div>
+      <!-- aria-allowed-attr (7.1.1) : attribut non autorisé pour ce rôle -->
+      <div id="attr-non-autorise" role="link" tabindex="0" aria-checked="true">Lien</div>
+      <!-- aria-roles (7.1.1) : rôle inexistant -->
+      <div id="role-inconnu" role="bouton">Rôle inconnu</div>
+      <!-- aria-hidden-focus (10.8.1) : élément focalisable dans une zone cachée -->
+      <div id="cache-focalisable" aria-hidden="true"><a href="#haut">Lien caché</a></div>
+      <!-- duplicate-id-aria (8.2.1) : id référencé par ARIA en double -->
+      <span id="etiquette">Nom</span>
+      <span id="etiquette">Nom en double</span>
+      <input type="text" aria-labelledby="etiquette">
+    </main>
+  </body>
+</html>

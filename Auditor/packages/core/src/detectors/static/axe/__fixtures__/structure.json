@@ -1,0 +1,169 @@
+{
+  "testEngine": {
+    "name": "axe-core",
+    "version": "4.14.1"
+  },
+  "violations": [
+    {
+      "id": "empty-heading",
+      "impact": "minor",
+      "tags": ["cat.name-role-value", "best-practice"],
+      "description": "Vérifier que les niveaux de titre ont un texte perceptible",
+      "help": "Les niveaux de titre ne doivent pas être vides",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/empty-heading?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "minor",
+          "html": "<h3 id=\"titre-vide\"></h3>",
+          "target": ["#titre-vide"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a aucun contenu textuel visible par les lecteurs d’écran\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title"
+        }
+      ]
+    },
+    {
+      "id": "heading-order",
+      "impact": "moderate",
+      "tags": ["cat.semantics", "best-practice"],
+      "description": "Vérifier que la hiérarchie des niveaux de titre est sémantiquement correcte",
+      "help": "Les niveaux de titre doivent s’incrémenter d’un seul niveau à la fois",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "moderate",
+          "html": "<h4>Titre de niveau 4</h4>",
+          "target": ["h4"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  Hiérarchie entre les titres invalide"
+        }
+      ]
+    },
+    {
+      "id": "landmark-one-main",
+      "impact": "moderate",
+      "tags": ["cat.semantics", "best-practice"],
+      "description": "Vérifier qu’une navigation pointe vers le contenu principal de la page. Si la page contient des iframes, chaque iframe ne doit contenir au plus qu’une région main",
+      "help": "La page doit contenir une région main",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "moderate",
+          "html": "<html lang=\"fr\">",
+          "target": ["html"],
+          "failureSummary": "Corriger tous les éléments suivants : \n  La page doit avoir une région main"
+        }
+      ]
+    },
+    {
+      "id": "page-has-heading-one",
+      "impact": "moderate",
+      "tags": ["cat.semantics", "best-practice"],
+      "description": "Vérifier que la page, ou au moins une de ses iframes, contient un titre de niveau 1",
+      "help": "La page doit contenir un titre de niveau 1",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "moderate",
+          "html": "<html lang=\"fr\">",
+          "target": ["html"],
+          "failureSummary": "Corriger tous les éléments suivants : \n  La page doit avoir un titre de niveau un"
+        }
+      ]
+    },
+    {
+      "id": "region",
+      "impact": "moderate",
+      "tags": ["cat.keyboard", "best-practice", "RGAAv4", "RGAA-9.2.1"],
+      "description": "Vérifier que tout le contenu est localisé dans une région",
+      "help": "Le contenu doit être localisé dans une région",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "moderate",
+          "html": "<a id=\"evitement-casse\" class=\"hors-ecran\" href=\"#contenu-absent\">Aller au contenu</a>",
+          "target": ["#evitement-casse"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA"
+        },
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "moderate",
+          "html": "<h2>Titre de niveau 2</h2>",
+          "target": ["h2"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA"
+        },
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "moderate",
+          "html": "<h4>Titre de niveau 4</h4>",
+          "target": ["h4"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA"
+        },
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "moderate",
+          "html": "<p>Contenu hors de toute zone de regroupement.</p>",
+          "target": ["p"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  Contenu non imbriqué dans une région ARIA"
+        }
+      ]
+    },
+    {
+      "id": "skip-link",
+      "impact": "moderate",
+      "tags": ["cat.keyboard", "best-practice", "RGAAv4", "RGAA-12.7.1"],
+      "description": "Vérifier que tous les liens d’évitement ont une cible pouvant recevoir le focus",
+      "help": "La cible d’un lien d’évitement doit exister et pouvoir recevoir le focus",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/skip-link?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "moderate",
+          "html": "<a id=\"evitement-casse\" class=\"hors-ecran\" href=\"#contenu-absent\">Aller au contenu</a>",
+          "target": ["#evitement-casse"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  Lien d’évitement sans cible"
+        }
+      ]
+    },
+    {
+      "id": "tabindex",
+      "impact": "serious",
+      "tags": ["cat.keyboard", "best-practice"],
+      "description": "Vérifier que les valeurs de l’attribut tabindex ne sont pas supérieures à 0",
+      "help": "Aucun élément ne devrait avoir un tabindex avec une valeur supérieure à zéro",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/tabindex?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<button id=\"tabindex-positif\" type=\"button\" tabindex=\"3\">Bouton</button>",
+          "target": ["#tabindex-positif"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément a un tabindex supérieur à 0"
+        }
+      ]
+    }
+  ],
+  "incomplete": []
+}

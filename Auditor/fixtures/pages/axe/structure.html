@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : structure</title>
+    <style>
+      .hors-ecran { position: absolute; left: -9999px; }
+    </style>
+  </head>
+  <body>
+    <!-- skip-link (12.7.1) : lien d'évitement masqué hors écran, vers une cible absente -->
+    <a id="evitement-casse" class="hors-ecran" href="#contenu-absent">Aller au contenu</a>
+    <!-- page-has-heading-one, landmark-one-main, region : ni h1, ni main, ni zones -->
+    <h2>Titre de niveau 2</h2>
+    <!-- heading-order : saut de niveau (h2 puis h4) -->
+    <h4>Titre de niveau 4</h4>
+    <!-- empty-heading -->
+    <h3 id="titre-vide"></h3>
+    <!-- tabindex (12.8) : valeur positive -->
+    <button id="tabindex-positif" type="button" tabindex="3">Bouton</button>
+    <p>Contenu hors de toute zone de regroupement.</p>
+  </body>
+</html>

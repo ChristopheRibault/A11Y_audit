@@ -1,0 +1,203 @@
+{
+  "testEngine": {
+    "name": "axe-core",
+    "version": "4.14.1"
+  },
+  "violations": [
+    {
+      "id": "area-alt",
+      "impact": "critical",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag244",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.2.4.4",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.2"
+      ],
+      "description": "Vérifier que les éléments <area> d’une image réactive ont une alternative textuelle",
+      "help": "Les éléments <area> actifs doivent avoir une alternative textuelle",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/area-alt?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<area id=\"zone-sans-alt\" shape=\"rect\" coords=\"0,0,5,5\" href=\"#haut\">",
+          "target": ["#zone-sans-alt"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a pas d’attribut alt\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title"
+        }
+      ]
+    },
+    {
+      "id": "image-alt",
+      "impact": "critical",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "TT7.b",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.1"
+      ],
+      "description": "Vérifier que les éléments <img> ont une alternative textuelle, ou un rôle de type 'none' ou 'presentation'",
+      "help": "Les images doivent avoir une alternative textuelle",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<img id=\"img-sans-alt\" src=\"assets/pixel.svg\">",
+          "target": ["#img-sans-alt"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a pas d’attribut alt\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+        }
+      ]
+    },
+    {
+      "id": "input-image-alt",
+      "impact": "critical",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.3"
+      ],
+      "description": "Vérifier que les éléments <input type=\"image\"> ont une alternative textuelle",
+      "help": "Les boutons images doivent avoir une alternative textuelle",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/input-image-alt?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<input id=\"bouton-image\" type=\"image\" src=\"assets/pixel.svg\">",
+          "target": ["#bouton-image"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a pas d’attribut alt\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  L’élément de formulaire n’a pas de <label> implicite (imbriqué)\n  L’élément de formulaire n’a pas de <label> explicite"
+        }
+      ]
+    },
+    {
+      "id": "object-alt",
+      "impact": "serious",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "RGAAv4",
+        "RGAA-1.1.6"
+      ],
+      "description": "Vérifier que les éléments <object> ont une alternative textuelle",
+      "help": "Les éléments <object> doivent avoir une alternative textuelle",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/object-alt?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<object id=\"objet-sans-alt\" data=\"assets/absent.xyz\" type=\"application/x-inconnu\"></object>",
+          "target": ["#objet-sans-alt"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+        }
+      ]
+    },
+    {
+      "id": "role-img-alt",
+      "impact": "serious",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.1"
+      ],
+      "description": "Vérifier que les éléments avec [role='img'] ont une équivalence textuelle",
+      "help": "Les éléments avec [role='img'] ont une équivalence textuelle",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/role-img-alt?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<div id=\"div-role-img\" role=\"img\"></div>",
+          "target": ["#div-role-img"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title"
+        }
+      ]
+    },
+    {
+      "id": "svg-img-alt",
+      "impact": "serious",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.5"
+      ],
+      "description": "Vérifier que les éléments svg avec un rôle 'img', 'graphics-document', ou 'graphics-symbol' ont un texte accessible",
+      "help": "Les éléments svg avec un rôle 'img' ont un texte alternatif",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/svg-img-alt?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<svg id=\"svg-role-img\" role=\"img\" width=\"10\" height=\"10\"><rect width=\"10\" height=\"10\"></rect></svg>",
+          "target": ["#svg-role-img"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a pas d’enfant qui est un titre\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title"
+        }
+      ]
+    }
+  ],
+  "incomplete": []
+}

@@ -205,7 +205,9 @@ interface Detector {
 }
 
 interface DetectorContext {
-  page: { url: string };        // enrichi par les étapes suivantes : instantané (1.2), page vivante (2.1), llm (3.1)
+  url: string;                  // URL finale de la page auditée
+  page: Page;                   // page vivante (Playwright), chargée par le collecteur (depuis 1.3)
+  // enrichi par les étapes suivantes : instantané (1.7), llm (3.1)
 }
 
 interface DetectorResult {

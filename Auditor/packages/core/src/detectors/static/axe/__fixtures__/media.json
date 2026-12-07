@@ -1,0 +1,40 @@
+{
+  "testEngine": {
+    "name": "axe-core",
+    "version": "4.14.1"
+  },
+  "violations": [],
+  "incomplete": [
+    {
+      "id": "video-caption",
+      "impact": "critical",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag122",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT17.a",
+        "EN-301-549",
+        "EN-9.1.2.2",
+        "RGAAv4",
+        "RGAA-4.3.1"
+      ],
+      "description": "Vérifier que les éléments <video> ont des sous-titres",
+      "help": "Les éléments <video> doivent avoir des sous-titres",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/video-caption?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<video id=\"video-sans-sous-titres\" controls=\"\" width=\"320\" height=\"180\"></video>",
+          "target": ["#video-sans-sous-titres"],
+          "failureSummary": "Corriger tous les éléments suivants : \n  Aucune piste de sous-titres n’a pu être trouvée pour cet élément"
+        }
+      ]
+    }
+  ]
+}

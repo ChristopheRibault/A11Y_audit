@@ -1,3 +1,4 @@
+import type { Page } from 'playwright';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import invalidRuns from './__fixtures__/detector-runs.invalid.json' with { type: 'json' };
 import validRuns from './__fixtures__/detector-runs.valid.json' with { type: 'json' };
@@ -58,7 +59,7 @@ describe('Detector : un détecteur factice respecte le contrat', () => {
             detector: 'fake',
             ruleId: 'doctype',
             level: 'certain',
-            message: `Pas de doctype sur ${ctx.page.url}.`,
+            message: `Pas de doctype sur ${ctx.url}.`,
             evidence: [{ kind: 'excerpt', label: 'doctype', value: 'absent' }],
           },
         ],
@@ -69,7 +70,11 @@ describe('Detector : un détecteur factice respecte le contrat', () => {
   };
 
   it('produit un résultat conforme au schéma', async () => {
-    const result = await fakeDetector.run({ page: { url: 'http://localhost/fixture.html' } });
+    // Détecteur factice : il n'utilise pas la page vivante, un objet vide suffit.
+    const result = await fakeDetector.run({
+      url: 'http://localhost/fixture.html',
+      page: {} as Page,
+    });
     expect(detectorResultSchema.parse(result)).toEqual(result);
   });
 
@@ -91,5 +96,9 @@ describe('types déduits', () => {
   it('Detector.run renvoie une promesse de DetectorResult', () => {
     expectTypeOf<Detector['run']>().returns.toEqualTypeOf<Promise<DetectorResult>>();
     expectTypeOf<Detector['run']>().parameter(0).toEqualTypeOf<DetectorContext>();
+  });
+
+  it('DetectorContext fournit l’URL finale et la page vivante', () => {
+    expectTypeOf<DetectorContext>().toEqualTypeOf<{ url: string; page: Page }>();
   });
 });

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : formulaires</title>
+  </head>
+  <body>
+    <main>
+      <h1>Champs sans étiquette</h1>
+      <form action="#">
+        <!-- label (11.1.1) -->
+        <input id="champ-sans-etiquette" type="text">
+        <!-- select-name (11.1.1) -->
+        <select id="liste-sans-etiquette"><option>Un</option></select>
+        <!-- autocomplete-valid (11.13.1) : valeur inconnue -->
+        <label for="courriel">Courriel</label>
+        <input id="courriel" type="email" autocomplete="adresse-courriel">
+      </form>
+    </main>
+  </body>
+</html>

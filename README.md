@@ -29,4 +29,5 @@ Le plan de travail et l'avancement détaillé sont dans [`Auditor/docs/plan.md`]
 
 - Code sous licence [MIT](LICENSE).
 - Le référentiel **RGAA 4.1.2** (critères, tests et références) provient du dépôt officiel de la DINUM, [DISIC/accessibilite.numerique.gouv.fr](https://github.com/DISIC/accessibilite.numerique.gouv.fr), publié sous [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Il est intégré sans modification ; sa provenance exacte est consignée dans [`SOURCE.md`](Auditor/packages/core/src/referential/data/rgaa-4.1.2/SOURCE.md).
+- Les analyses automatiques s'appuient sur [axe-core](https://github.com/dequelabs/axe-core) de Deque Systems (licence MPL-2.0), utilisé comme dépendance sans modification.
 - Cet outil n'est ni produit ni approuvé par la DINUM.

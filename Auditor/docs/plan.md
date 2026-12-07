@@ -45,7 +45,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Ouvre une URL, attend le chargement, produit un instantané : URL finale, DOM rendu, doctype, langue, titre, capture.
   Tests : fixtures (avec et sans doctype…), erreurs propres (404, délai dépassé, page inaccessible).
 
-- [ ] **1.3 Détecteur axe-core**
+- [x] **1.3 Détecteur axe-core**
   Exécution d'axe (version figée, traduction française), `violations` → `certain`, `incomplete` → `review`, correspondance règle → critères (plusieurs critères possibles), règle non rattachée → `?`, nombre d'éléments par règle plafonné.
   Tests unitaires sur résultats axe enregistrés en JSON ; tests d'intégration sur les règles déjà rattachées par le POC.
 

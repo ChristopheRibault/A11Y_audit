@@ -48,6 +48,8 @@ Auditor/
 ├── packages/
 │   └── core/              Moteur d'audit
 │       └── src/
+│           ├── collect/       Collecteur : ouverture d'une page et instantané (DOM, capture…)
+│           ├── detectors/     Détecteurs (static/axe : axe-core et sa correspondance RGAA)
 │           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
 │           ├── referential/   Référentiel RGAA 4.1.2 officiel et son chargement
 │           └── test-support/  Outils de test (harnais navigateur : serveur des fixtures, openFixture)

@@ -1,0 +1,105 @@
+{
+  "testEngine": {
+    "name": "axe-core",
+    "version": "4.14.1"
+  },
+  "violations": [
+    {
+      "id": "frame-title",
+      "impact": "serious",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.i",
+        "TTv5",
+        "TT12.d",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-2.1.1"
+      ],
+      "description": "Vérifier que les éléments <iframe> et <frame> ont un attribut title non vide",
+      "help": "Chaque cadre doit avoir un attribut title",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/frame-title?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<iframe id=\"cadre-sans-titre\" src=\"frame-content.html\"></iframe>",
+          "target": ["#cadre-sans-titre"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a pas d’attribut title\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+        }
+      ]
+    },
+    {
+      "id": "image-alt",
+      "impact": "critical",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "TT7.b",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.1"
+      ],
+      "description": "Vérifier que les éléments <img> ont une alternative textuelle, ou un rôle de type 'none' ou 'presentation'",
+      "help": "Les images doivent avoir une alternative textuelle",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<img id=\"img-dans-cadre\" src=\"assets/pixel.svg\">",
+          "target": ["#cadre-sans-titre", "#img-dans-cadre"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  L’élément n’a pas d’attribut alt\n  L’attribut aria-label n’existe pas ou est vide\n  L’attribut aria-labelledby n’existe pas, fait référence à des éléments qui n’existent pas ou à des éléments vides ou non visibles\n  L’élément n’a pas d’attribut title\n  La sémantique par défaut de l’élément n’a pas été remplacée par role=\"none\" ou role=\"presentation\""
+        }
+      ]
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "bypass",
+      "impact": "serious",
+      "tags": [
+        "cat.keyboard",
+        "wcag2a",
+        "wcag241",
+        "section508",
+        "section508.22.o",
+        "TTv5",
+        "TT9.a",
+        "EN-301-549",
+        "EN-9.2.4.1",
+        "RGAAv4",
+        "RGAA-12.7.1"
+      ],
+      "description": "Vérifier que chaque page dispose au minimum d’un mécanisme de contournement de la navigation pour accéder directement au contenu",
+      "help": "Chaque page doit fournir des moyens de contourner les contenus répétés",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/bypass?application=playwright&lang=fr",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<html lang=\"fr\"><head>\n    <meta charset=\"utf-8\">\n    <title>axe : contenu du cadre</title>\n  </head>\n  <body>\n    <img id=\"img-dans-cadre\" src=\"assets/pixel.svg\">\n  \n\n</body></html>",
+          "target": ["#cadre-sans-titre", "html"],
+          "failureSummary": "Corriger l’un des éléments suivants : \n  Aucun lien d’évitement valide trouvé\n  La page n’a pas d’entête\n  La page n’a pas de région"
+        }
+      ]
+    }
+  ]
+}

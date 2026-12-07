@@ -257,7 +257,7 @@
     }
   },
   {
-    "case": "champ inconnu dans le constat (sélecteur au premier niveau, comme dans le POC)",
+    "case": "champ inconnu dans le constat (sélecteur au premier niveau au lieu d'une preuve)",
     "path": [],
     "code": "unrecognized_keys",
     "value": {
