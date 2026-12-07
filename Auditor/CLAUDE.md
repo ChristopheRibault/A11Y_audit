@@ -55,7 +55,8 @@ Le développeur travaille en JS/TS, React, Next.js.
 - Commandes depuis `Auditor/` : `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm check` (les trois premières à la suite).
 - Outillage : Node 24 (`.nvmrc`, `engineStrict`), pnpm 12.26.0 via Corepack (`packageManager`), dépendances en versions exactes (`saveExact`).
 - Étape **0.2 Modèle de constats et de détecteurs** terminée (spec : `docs/specs/0.2-modele-constats-detecteurs.md`) : schémas Zod 4 dans `packages/core/src/model/` (`Finding`, `Evidence`, `Level`, `CriterionId`, `TestId`, `DetectorResult`, `DetectorRun`, `ProposedStatus`), interfaces `Detector` et `DetectorContext` (minimal : `page.url`). Un critère par constat, `ruleId` obligatoire, ni `status` ni `id` dans le constat, objets stricts, preuve qui localise ou mesure obligatoire. Fixtures JSON des cas refusés avec chemin d'erreur attendu ; helper `src/test-support/zod.ts`.
-- Prochaine étape : **0.3 Référentiel RGAA 4.1.2** (voir `docs/plan.md`).
+- Étape **0.3 Référentiel RGAA 4.1.2** terminée (spec : `docs/specs/0.3-referentiel-rgaa.md`) : fichier officiel `criteres.json` (dépôt DISIC, commit épinglé, SHA-256 vérifié par test, exclu de Prettier) copié dans `packages/core/src/referential/data/rgaa-4.1.2/` avec `SOURCE.md` ; `loadRgaaReferential('4.1.2')` (mémoïsé dans le processus), `buildReferential`, `has`/`get` (`UnknownCriterionError`), `RgaaFormatError`, `compareCriterionIds`/`compareTestIds`. Textes officiels en Markdown mot pour mot (espaces insécables conservées, listes `{ ul }` mises à plat).
+- Phase 0 terminée. Prochaine étape : **1.1 Harnais de test navigateur** (voir `docs/plan.md`). À décider avant : intégration continue (GitHub Actions), proposée en fin de phase 0.
 
 ### Ce que contient le POC (référence, `POC/src/`)
 - `collect.ts` + `browser-extract.ts` : collecte du DOM rendu, axe-core.
@@ -93,7 +94,7 @@ Le développeur travaille en JS/TS, React, Next.js.
 2. Stockage des identifiants pour les pages protégées. 3. Échantillonnage. 4. Calcul du taux. 5. Format grille/déclaration. 6. RGPD / fournisseur LLM. 7. Cache LLM. 8. Versions du RGAA. 9. Organisation / équipes. 10. Extension navigateur.
 
 ## Points d'attention connus
-- Référentiel : partir de la source officielle du RGAA 4.1.2 (critères et tests), pas de la table RGAA↔WCAG 4.0 utilisée par le POC. Le libellé officiel fait foi.
+- Référentiel : chargé depuis la source officielle (étape 0.3). Le libellé officiel fait foi ; il contient des espaces insécables (U+00A0) avant `?`, `;`, `:` : en tenir compte dans toute comparaison de textes.
 - Une règle d'outil peut concerner **plusieurs** critères (ex. `region` → 9.2 et 12.6) : la correspondance doit être « règle → liste de critères ».
 - Règles axe-core `best-practice` : ce ne sont pas des exigences WCAG/RGAA ; décider explicitement de leur traitement (étape 1.6).
 - Messages axe-core en anglais dans le POC : axe-core fournit une traduction française à charger.

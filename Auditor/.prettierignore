@@ -3,4 +3,7 @@ CLAUDE.md
 docs/
 **/fixtures/
 
+# Référentiels officiels copiés tels quels (empreinte vérifiée par les tests).
+packages/core/src/referential/data/
+
 pnpm-lock.yaml

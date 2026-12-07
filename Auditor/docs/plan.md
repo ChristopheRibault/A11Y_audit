@@ -27,7 +27,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Tests : fixtures JSON valides et invalides (constat sans preuve refusé, niveau inconnu refusé…).
   À décider dans la spec : un constat porte un seul critère (une règle liée à deux critères produit deux constats) ou une liste ; ajout de `ruleId` et du test RGAA (`1.1.1`) facultatif.
 
-- [ ] **0.3 Référentiel RGAA 4.1.2**
+- [x] **0.3 Référentiel RGAA 4.1.2**
   Les 106 critères (id, thématique, intitulé officiel, tests), versionnés, chargés depuis la source officielle ; tri des identifiants.
   Tests : 106 critères, 13 thématiques, effectifs par thématique, tri (`1.10` après `1.9`), critère inconnu refusé.
 

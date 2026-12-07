@@ -1,0 +1,56 @@
+{
+  "wcag": { "version": 2.1 },
+  "topics": [
+    {
+      "topic": "Images",
+      "number": 1,
+      "criteria": [
+        {
+          "criterium": {
+            "number": 1,
+            "title": "Chaque [image](#image) a-t-elle une alternative ?",
+            "tests": {
+              "1": ["Test un ?"],
+              "2": ["Test deux, vérifie-t-il ces conditions ?", "Condition A ;", "Condition B."],
+              "3": ["Test trois ?"],
+              "4": ["Test quatre ?"],
+              "5": ["Test cinq ?"],
+              "6": ["Test six ?"],
+              "7": ["Test sept ?"],
+              "8": ["Test huit ?"],
+              "9": ["Test neuf ?"],
+              "10": ["Test dix ?"]
+            },
+            "references": [
+              { "wcag": ["1.1.1 Non-text Content (A)"] },
+              { "techniques": ["H36", "H37"] }
+            ],
+            "technicalNote": ["Une note technique."],
+            "particularCases": ["Un cas particulier :", { "ul": ["- Point A ;", "- Point B."] }]
+          }
+        },
+        {
+          "criterium": {
+            "number": 2,
+            "title": "Critère sans références ni notes ?",
+            "tests": { "1": ["Test unique ?"] }
+          }
+        }
+      ]
+    },
+    {
+      "topic": "Cadres",
+      "number": 2,
+      "criteria": [
+        {
+          "criterium": {
+            "number": 1,
+            "title": "Chaque cadre a-t-il un titre ?",
+            "tests": { "1": ["Test ?"] },
+            "references": [{ "wcag": ["4.1.2 Name, Role, Value (A)"] }, {}]
+          }
+        }
+      ]
+    }
+  ]
+}

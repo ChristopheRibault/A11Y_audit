@@ -1,0 +1,451 @@
+[
+  {
+    "case": "thématique manquante dans la numérotation",
+    "error": "thématique 2",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "topic": "Couleurs",
+          "number": 3,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "numérotation des thématiques qui ne commence pas à 1",
+    "error": "thématique 1",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Cadres",
+          "number": 2,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "critère manquant dans la numérotation",
+    "error": "critère 1.2",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            },
+            {
+              "criterium": {
+                "number": 3,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "critère en double",
+    "error": "critère 1.2",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            },
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "thématique sans critère",
+    "error": "thématique 1",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": []
+        }
+      ]
+    }
+  },
+  {
+    "case": "test manquant dans la numérotation",
+    "error": "test 1.1.2",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"],
+                  "3": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "critère sans test",
+    "error": "critère 1.1",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "test sans ligne",
+    "error": "test 1.1.1",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": []
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "ligne de test vide",
+    "error": "test 1.1.1",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": [""]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "clé de test non numérique",
+    "error": "1a",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1a": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "champ inconnu dans un critère (changement de format)",
+    "error": "level",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "level": "A",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "intitulé de critère absent",
+    "error": "title",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "intitulé de thématique vide",
+    "error": "topic",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "numéro de thématique sous forme de texte",
+    "error": "number",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": "1",
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "type de référence inconnu",
+    "error": "aria",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                },
+                "references": [
+                  {
+                    "aria": ["x"]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case": "bloc de liste inconnu dans les cas particuliers",
+    "error": "ol",
+    "raw": {
+      "wcag": {
+        "version": 2.1
+      },
+      "topics": [
+        {
+          "topic": "Images",
+          "number": 1,
+          "criteria": [
+            {
+              "criterium": {
+                "number": 1,
+                "title": "T",
+                "tests": {
+                  "1": ["?"]
+                },
+                "particularCases": [
+                  "Intro :",
+                  {
+                    "ol": ["1. a"]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
