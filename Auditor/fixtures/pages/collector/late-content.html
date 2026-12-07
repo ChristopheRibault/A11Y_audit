@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Collecteur : contenu tardif</title>
+  </head>
+  <body>
+    <main id="main"><p>Contenu initial.</p></main>
+    <script>
+      // Après l'événement load, une requête lente (800 ms) apporte du contenu.
+      window.addEventListener('load', async () => {
+        const response = await fetch('/__test/delay/800/collector/assets/late.txt');
+        const paragraph = document.createElement('p');
+        paragraph.id = 'late';
+        paragraph.textContent = await response.text();
+        document.getElementById('main').append(paragraph);
+      });
+    </script>
+  </body>
+</html>

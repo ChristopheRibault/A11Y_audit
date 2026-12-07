@@ -1,4 +1,4 @@
-import { chromium, type Browser, type Page, type Response } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type Page, type Response } from 'playwright';
 import { inject, onTestFinished } from 'vitest';
 
 /** Viewport par défaut (architecture : `desktop`, 1280 px). */
@@ -27,18 +27,23 @@ export function getSharedBrowser(): Promise<Browser> {
   return sharedBrowser;
 }
 
-/**
- * Ouvre une fixture (chemin relatif à `fixtures/pages/`) dans un contexte neuf et attend son chargement.
- * Toute requête hors du serveur local est bloquée : aucun appel réseau réel n'est possible.
- */
-export async function openFixture(
-  path: string,
-  options: OpenFixtureOptions = {},
-): Promise<OpenedFixture> {
-  const baseUrl = inject('fixturesBaseUrl');
-  const localOrigin = new URL(baseUrl).origin;
-  const url = new URL(path, baseUrl).href;
+/** URL complète d'une fixture (chemin relatif à `fixtures/pages/`), servie par le serveur local. */
+export function fixtureUrl(path: string): string {
+  return new URL(path, inject('fixturesBaseUrl')).href;
+}
 
+export interface GuardedContext {
+  context: BrowserContext;
+  /** Requêtes vers une autre origine que le serveur local : bloquées, jamais envoyées. */
+  blockedRequests: string[];
+}
+
+/**
+ * Contexte neuf du navigateur partagé (1280 × 800 par défaut, `fr-FR`) dans lequel toute requête
+ * hors du serveur local est bloquée : aucun appel réseau réel n'est possible. L'appelant le ferme.
+ */
+export async function newGuardedContext(options: OpenFixtureOptions = {}): Promise<GuardedContext> {
+  const localOrigin = new URL(inject('fixturesBaseUrl')).origin;
   const browser = await getSharedBrowser();
   const context = await browser.newContext({
     viewport: options.viewport ?? DEFAULT_VIEWPORT,
@@ -54,7 +59,19 @@ export async function openFixture(
       await route.abort('blockedbyclient');
     }
   });
+  return { context, blockedRequests };
+}
 
+/**
+ * Ouvre une fixture (chemin relatif à `fixtures/pages/`) dans un contexte neuf et attend son chargement.
+ * Toute requête hors du serveur local est bloquée : aucun appel réseau réel n'est possible.
+ */
+export async function openFixture(
+  path: string,
+  options: OpenFixtureOptions = {},
+): Promise<OpenedFixture> {
+  const url = fixtureUrl(path);
+  const { context, blockedRequests } = await newGuardedContext(options);
   try {
     const page = await context.newPage();
     const response = await page.goto(url, { waitUntil: 'load' });

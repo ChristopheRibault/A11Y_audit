@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Titre initial</title>
+  </head>
+  <body>
+    <main id="main"></main>
+    <script>
+      // Le DOM rendu doit refléter ces modifications faites par script.
+      document.title = 'Titre modifié par script';
+      const paragraph = document.createElement('p');
+      paragraph.id = 'added-by-script';
+      paragraph.textContent = 'Paragraphe ajouté par script';
+      document.getElementById('main').append(paragraph);
+    </script>
+  </body>
+</html>

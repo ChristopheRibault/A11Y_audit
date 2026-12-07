@@ -41,7 +41,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Serveur HTTP local des fixtures, navigateur Playwright partagé entre les tests, utilitaire « ouvrir une fixture ».
   Tests : une fixture est servie et son titre est lu.
 
-- [ ] **1.2 Collecteur**
+- [x] **1.2 Collecteur**
   Ouvre une URL, attend le chargement, produit un instantané : URL finale, DOM rendu, doctype, langue, titre, capture.
   Tests : fixtures (avec et sans doctype…), erreurs propres (404, délai dépassé, page inaccessible).
 

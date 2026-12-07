@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
-import { openFixture, useFixture } from './open-fixture.ts';
+import { fixtureUrl, newGuardedContext, openFixture, useFixture } from './open-fixture.ts';
 
 describe('openFixture', () => {
   it('sert la fixture et lit son titre, accents compris', async () => {
@@ -111,5 +111,41 @@ describe('useFixture', () => {
 
   it('a fermé automatiquement la page à la fin du test précédent', () => {
     expect(pageFromPreviousTest?.isClosed()).toBe(true);
+  });
+});
+
+describe('fixtureUrl', () => {
+  it('construit l’URL complète d’une fixture servie en local', () => {
+    expect(fixtureUrl('harness/title.html')).toMatch(
+      /^http:\/\/127\.0\.0\.1:\d+\/harness\/title\.html$/,
+    );
+  });
+});
+
+describe('newGuardedContext', () => {
+  it('crée un contexte 1280 × 800 en fr-FR qui bloque les requêtes extérieures', async () => {
+    const { context, blockedRequests } = await newGuardedContext();
+    try {
+      const page = await context.newPage();
+      await page.goto(fixtureUrl('harness/external.html'));
+      expect(page.viewportSize()).toEqual({ width: 1280, height: 800 });
+      expect(await page.evaluate(() => navigator.language)).toBe('fr-FR');
+      expect([...blockedRequests].sort()).toEqual([
+        'https://example.com/harness-image.png',
+        'https://example.com/harness-script.js',
+      ]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('respecte le viewport demandé', async () => {
+    const { context } = await newGuardedContext({ viewport: { width: 320, height: 640 } });
+    try {
+      const page = await context.newPage();
+      expect(page.viewportSize()).toEqual({ width: 320, height: 640 });
+    } finally {
+      await context.close();
+    }
   });
 });

@@ -41,13 +41,13 @@ function sendStatus(res: ServerResponse, status: number, message: string): void 
   res.end(message);
 }
 
-async function handle(rootDir: string, req: IncomingMessage, res: ServerResponse): Promise<void> {
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    res.setHeader('Allow', 'GET, HEAD');
-    sendStatus(res, 405, 'Méthode non autorisée');
-    return;
-  }
-  const filePath = resolveInside(rootDir, req.url ?? '/');
+async function serveFile(
+  rootDir: string,
+  rawPath: string,
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
+  const filePath = resolveInside(rootDir, rawPath);
   const isFile = filePath !== undefined && (await stat(filePath).catch(() => undefined))?.isFile();
   if (filePath === undefined || isFile !== true) {
     sendStatus(res, 404, 'Fixture introuvable');
@@ -60,6 +60,65 @@ async function handle(rootDir: string, req: IncomingMessage, res: ServerResponse
     'Cache-Control': 'no-store',
   });
   res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+const TEST_ROUTE_PREFIX = '/__test/';
+
+/**
+ * Routes réservées aux tests, pour simuler ce qu'une fixture statique ne sait pas produire :
+ * - `/__test/status/<code>` : réponse vide avec ce statut ;
+ * - `/__test/delay/<ms>/<chemin>` : la fixture `<chemin>`, servie après `<ms>` millisecondes ;
+ * - `/__test/redirect?to=<chemin local>` : redirection 302 (cible locale uniquement).
+ */
+async function handleTestRoute(
+  rootDir: string,
+  rawUrl: string,
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
+  const [pathname = '', query = ''] = rawUrl.split('?', 2);
+
+  const status = /^\/__test\/status\/([1-5]\d\d)$/.exec(pathname);
+  if (status?.[1] !== undefined) {
+    sendStatus(res, Number(status[1]), '');
+    return;
+  }
+
+  const delay = /^\/__test\/delay\/(\d+)(\/.*)$/.exec(pathname);
+  if (delay?.[1] !== undefined && delay[2] !== undefined) {
+    await new Promise((done) => setTimeout(done, Number(delay[1])));
+    await serveFile(rootDir, delay[2], req, res);
+    return;
+  }
+
+  if (pathname === '/__test/redirect') {
+    const target = new URLSearchParams(query).get('to') ?? '';
+    const isLocalPath =
+      target.startsWith('/') && !target.startsWith('//') && !target.includes('\\');
+    if (!isLocalPath) {
+      sendStatus(res, 400, 'Cible de redirection absente ou extérieure');
+      return;
+    }
+    res.writeHead(302, { Location: target, 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
+
+  sendStatus(res, 404, 'Route de test inconnue');
+}
+
+async function handle(rootDir: string, req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    sendStatus(res, 405, 'Méthode non autorisée');
+    return;
+  }
+  const rawUrl = req.url ?? '/';
+  if (rawUrl.startsWith(TEST_ROUTE_PREFIX)) {
+    await handleTestRoute(rootDir, rawUrl, req, res);
+    return;
+  }
+  await serveFile(rootDir, rawUrl, req, res);
 }
 
 /** Démarre un serveur HTTP statique sur 127.0.0.1, port choisi par le système, qui sert `rootDir`. */

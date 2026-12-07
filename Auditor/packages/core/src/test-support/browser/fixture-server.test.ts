@@ -113,3 +113,70 @@ describe('serveur de fixtures', () => {
     await expect(rawRequest(other.baseUrl, '/harness/title.html')).rejects.toThrow();
   });
 });
+
+describe('serveur de fixtures : routes de test /__test/', () => {
+  let server: FixtureServer;
+
+  beforeAll(async () => {
+    server = await startFixtureServer(FIXTURES_DIR);
+  });
+
+  afterAll(async () => {
+    await server.close();
+  });
+
+  it.each([500, 503, 403, 404])('/__test/status/%i répond ce statut', async (code) => {
+    const res = await rawRequest(server.baseUrl, `/__test/status/${code}`);
+    expect(res.status).toBe(code);
+  });
+
+  it.each(['/__test/status/abc', '/__test/status/99', '/__test/status/600', '/__test/inconnue'])(
+    '%s → 404 (route de test mal formée)',
+    async (path) => {
+      const res = await rawRequest(server.baseUrl, path);
+      expect(res.status).toBe(404);
+    },
+  );
+
+  it('/__test/delay/<ms>/<chemin> sert la fixture après le délai', async () => {
+    const start = performance.now();
+    const res = await rawRequest(server.baseUrl, '/__test/delay/300/harness/title.html');
+    expect(performance.now() - start).toBeGreaterThanOrEqual(290);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toBe('text/html; charset=utf-8');
+    expect(res.body).toContain('Page de test — accentuée');
+  });
+
+  it('/__test/delay/<ms>/<chemin absent> → 404 après le délai', async () => {
+    const res = await rawRequest(server.baseUrl, '/__test/delay/10/harness/absent.html');
+    expect(res.status).toBe(404);
+  });
+
+  it('/__test/delay/<ms> ne permet pas la traversée de dossier', async () => {
+    const res = await rawRequest(server.baseUrl, '/__test/delay/10/../../package.json');
+    expect(res.status).toBe(404);
+    expect(res.body).not.toContain('a11y-auditor');
+  });
+
+  it('/__test/delay/abc/… → 404', async () => {
+    const res = await rawRequest(server.baseUrl, '/__test/delay/abc/harness/title.html');
+    expect(res.status).toBe(404);
+  });
+
+  it('/__test/redirect?to=<chemin local> → 302 vers ce chemin', async () => {
+    const res = await rawRequest(server.baseUrl, '/__test/redirect?to=/harness/title.html');
+    expect(res.status).toBe(302);
+    expect(res.headers['location']).toBe('/harness/title.html');
+  });
+
+  it.each([
+    '/__test/redirect',
+    '/__test/redirect?to=',
+    '/__test/redirect?to=https://example.com/',
+    '/__test/redirect?to=//example.com/',
+    '/__test/redirect?to=harness/title.html',
+  ])('%s → 400 (cible absente ou extérieure)', async (path) => {
+    const res = await rawRequest(server.baseUrl, path);
+    expect(res.status).toBe(400);
+  });
+});

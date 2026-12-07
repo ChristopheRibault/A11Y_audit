@@ -1,0 +1,6 @@
+# Configuration de l'extension VS Code « axe DevTools Linter ».
+# Les pages de fixtures sont volontairement non conformes : elles ne doivent pas être signalées dans l'éditeur.
+# L'extension compare chaque motif au chemin complet du fichier : d'où le `**/` en tête.
+exclude:
+  - '**/Auditor/fixtures/**'
+  - '**/POC/fixtures/**'

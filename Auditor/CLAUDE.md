@@ -59,7 +59,8 @@ Le développeur travaille en JS/TS, React, Next.js.
 - Étape **0.4 Intégration continue** terminée (spec : `docs/specs/0.4-integration-continue.md`) : `.github/workflows/auditor-ci.yml` à la racine du dépôt (push et PR sur `main` touchant `Auditor/**`, lancement manuel ; Node de `.nvmrc`, pnpm de `packageManager`, `pnpm install --frozen-lockfile`, `pnpm check`), actions épinglées par empreinte, `permissions: contents: read`, Dependabot pour les actions seulement. Dépôt public `ChristopheRibault/A11Y_audit`.
 - Phase 0 terminée.
 - Étape **1.1 Harnais de test navigateur** terminée (spec : `docs/specs/1.1-harnais-navigateur.md`) : Playwright 1.65.2 (Chromium seul) piloté par Vitest. Deux projets Vitest : `core` (unitaires, `*.test.ts`) et `core-integration` (`*.int.test.ts`, `globalSetup` qui démarre un serveur HTTP local des fixtures `Auditor/fixtures/pages/` et un navigateur partagé `launchServer`). `openFixture` / `useFixture` (`src/test-support/browser/`) : contexte neuf par ouverture, 1280 × 800, `fr-FR`, **requêtes hors serveur local bloquées** (`blockedRequests`). Scripts `test:unit`, `test:int`, `setup:browsers`. Types `DOM` ajoutés à `core`. CI : installation de Chromium avec cache indexé sur la version de Playwright.
-- Prochaine étape : **1.2 Collecteur** (voir `docs/plan.md`) : le serveur de fixtures devra simuler des réponses en erreur (404, délai dépassé, page inaccessible).
+- Étape **1.2 Collecteur** terminée (spec : `docs/specs/1.2-collecteur.md`) : `collectPage(context, url, options)` dans `packages/core/src/collect/` reçoit un `BrowserContext` (ne lance pas le navigateur), renvoie `{ ok: true, snapshot, page }` (page laissée ouverte pour les détecteurs) ou `{ ok: false, error }` (`invalid_url`, `unreachable`, `timeout`, `http_status`, `not_html` ; page fermée). `PageSnapshot` : URL demandée/finale, statut, type, doctype, `lang` brut, titre (`null` si absent), DOM rendu (doctype compris), capture PNG pleine page en mémoire, viewport, version du navigateur, avertissements. `createAuditContext(browser)` (1280 × 800, `fr-FR`). `classifyNavigationError` (pure, messages enregistrés). Harnais : routes `/__test/status|delay|redirect`, `newGuardedContext`, `fixtureUrl`.
+- Prochaine étape : **1.3 Détecteur axe-core** (voir `docs/plan.md`).
 
 ### Ce que contient le POC (référence, `POC/src/`)
 - `collect.ts` + `browser-extract.ts` : collecte du DOM rendu, axe-core.
@@ -102,7 +103,9 @@ Le développeur travaille en JS/TS, React, Next.js.
 - Règles axe-core `best-practice` : ce ne sont pas des exigences WCAG/RGAA ; décider explicitement de leur traitement (étape 1.6).
 - Messages axe-core en anglais dans le POC : axe-core fournit une traduction française à charger.
 - Types `DOM` actifs dans tout `core` (1.1) : TypeScript ne signale plus `document`/`window` utilisés par erreur dans du code Node ; vigilance en relecture.
-- Scripts injectés dans la page : le POC les écrit en chaînes JS non typées et non testables. Alternative à étudier à l'étape concernée : fichiers JS séparés, ou fonctions passées à `page.evaluate` avec un bundler maîtrisé.
+- Scripts injectés dans la page : le POC les écrit en chaînes JS non typées et non testables. Depuis 1.2, on passe des fonctions TypeScript à `page.evaluate` (`extractPageInfo`) : fonctionne pour un script simple ; à réévaluer pour des scripts plus gros (sondes dynamiques), où l'outil de transformation pourrait injecter des helpers absents du navigateur.
+- Garde-fou réseau du harnais : il bloque toute origine autre que le serveur de fixtures, y compris un autre port de `127.0.0.1`. Un test qui vise un autre port local doit utiliser un contexte sans garde-fou (`createAuditContext`).
+- Collecteur : une réponse sans `Content-Type` est refusée (`not_html`) ; à surveiller lors des essais sur de vrais sites.
 - Les sondes dynamiques modifient la page (focus, défilement) : elles passent après les mesures statiques, ou sur une page rechargée.
 - Le critère 1.2 n'a pas encore de détecteur.
 - Le statut d'un critère jugé non conforme par l'IA s'affiche « À vérifier » (prudence volontaire).

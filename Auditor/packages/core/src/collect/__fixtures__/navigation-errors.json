@@ -1,0 +1,47 @@
+[
+  {
+    "case": "connexion refusée (enregistré)",
+    "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:PORT/",
+    "kind": "unreachable"
+  },
+  {
+    "case": "nom de domaine introuvable (enregistré)",
+    "message": "page.goto: net::ERR_NAME_NOT_RESOLVED at http://nonexistent.invalid/",
+    "kind": "unreachable"
+  },
+  {
+    "case": "connexion coupée sans réponse (enregistré)",
+    "message": "page.goto: net::ERR_EMPTY_RESPONSE at http://127.0.0.1:PORT/reset",
+    "kind": "unreachable"
+  },
+  {
+    "case": "requête bloquée par le garde-fou réseau (enregistré)",
+    "message": "page.goto: net::ERR_BLOCKED_BY_CLIENT at http://127.0.0.1:PORT/blocked/x",
+    "kind": "unreachable"
+  },
+  {
+    "case": "certificat TLS invalide",
+    "message": "page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://self-signed.example/",
+    "kind": "unreachable"
+  },
+  {
+    "case": "délai dépassé (enregistré)",
+    "message": "page.goto: Timeout 500ms exceeded.",
+    "kind": "timeout"
+  },
+  {
+    "case": "délai dépassé, avec journal d'appels sur plusieurs lignes",
+    "message": "page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://example.com/\", waiting until \"load\"",
+    "kind": "timeout"
+  },
+  {
+    "case": "téléchargement déclenché : PDF ou fichier (enregistré)",
+    "message": "page.goto: Download is starting",
+    "kind": "not_html"
+  },
+  {
+    "case": "message inconnu : classé inaccessible, message brut conservé",
+    "message": "page.goto: something unexpected happened",
+    "kind": "unreachable"
+  }
+]
