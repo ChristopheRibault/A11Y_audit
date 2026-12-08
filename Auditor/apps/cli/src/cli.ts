@@ -1,10 +1,13 @@
+import { readdir } from 'node:fs/promises';
 import {
   auditPage,
+  createDirectoryArtifactStore,
   buildJsonReport,
   createAuditContext,
   createAxeDetector,
   createDomInventoryDetector,
   createHtmlChecksDetector,
+  createKeyboardDetector,
   createNuHtmlDetector,
   engine,
   loadRgaaReferential,
@@ -45,6 +48,7 @@ const HELP_TEXT = `Pré-audit d'accessibilité RGAA 4.1.2 d'une page web.
 Usage :
   a11y-audit <url>          résumé en français
   a11y-audit <url> --json   rapport JSON complet (sortie standard)
+  --out <dossier>           captures de preuve écrites dans ce dossier (absent ou vide)
   a11y-audit --help         cette aide
 
 Codes de sortie : 0 audit effectué ; 1 page non auditable ; 2 usage incorrect ; 3 erreur imprévue.
@@ -69,7 +73,25 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function audit(url: string, json: boolean, context: BrowserContext, io: CliIo) {
+/** Dossier de sortie utilisable (absent ou vide) ; sinon le message d'erreur d'usage. */
+async function checkOutDir(dir: string): Promise<string | undefined> {
+  try {
+    const entries = await readdir(dir);
+    return entries.length === 0 ? undefined : `Le dossier de sortie n'est pas vide : ${dir}`;
+  } catch (error) {
+    const code = error instanceof Error && 'code' in error ? error.code : undefined;
+    if (code === 'ENOENT') return undefined;
+    if (code === 'ENOTDIR') return `Le chemin de sortie n'est pas un dossier : ${dir}`;
+    throw error;
+  }
+}
+
+async function audit(
+  command: { url: string; json: boolean; out?: string },
+  context: BrowserContext,
+  io: CliIo,
+) {
+  const { url, json, out } = command;
   const referential = loadRgaaReferential('4.1.2');
   const result = await auditPage(context, url, {
     detectors: [
@@ -77,8 +99,11 @@ async function audit(url: string, json: boolean, context: BrowserContext, io: Cl
       createHtmlChecksDetector(),
       createNuHtmlDetector(),
       createDomInventoryDetector(),
+      createKeyboardDetector(),
     ],
     referential,
+    // Sans --out : entrepôt en mémoire de l'orchestrateur (captures perdues, références citées).
+    ...(out === undefined ? {} : { artifacts: createDirectoryArtifactStore(out) }),
   });
   const report = buildJsonReport(result, { engine, referential });
 
@@ -110,6 +135,14 @@ export async function runCli(
     return EXIT_CODE.usage;
   }
 
+  if (command.out !== undefined) {
+    const problem = await checkOutDir(command.out);
+    if (problem !== undefined) {
+      io.stderr(`${problem}\nAide : a11y-audit --help\n`);
+      return EXIT_CODE.usage;
+    }
+  }
+
   let opened: OpenedContext;
   try {
     opened = await deps.openContext();
@@ -123,7 +156,7 @@ export async function runCli(
 
   try {
     io.stderr(`Audit de ${command.url}…\n`);
-    return await audit(command.url, command.json, opened.context, io);
+    return await audit(command, opened.context, io);
   } catch (error) {
     io.stderr(`Erreur imprévue : ${messageOf(error)}\n`);
     return EXIT_CODE.unexpected;

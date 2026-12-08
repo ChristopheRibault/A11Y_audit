@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : piège</title>
+  </head>
+  <body>
+    <main>
+      <h1>Piège au clavier</h1>
+      <a id="avant" href="/avant">Avant</a>
+      <!-- Garde le focus : Tab et Maj+Tab bloqués, Échap sans effet -->
+      <div id="widget" tabindex="0" role="group" aria-label="Zone de saisie libre">Zone qui garde le focus</div>
+      <button id="apres" type="button">Après</button>
+      <!-- Page plus haute que la fenêtre : la capture est celle de la fenêtre -->
+      <div style="height: 2000px"></div>
+    </main>
+    <script>
+      document.getElementById("widget").addEventListener("keydown", (event) => {
+        if (event.key === "Tab") event.preventDefault();
+      });
+    </script>
+  </body>
+</html>

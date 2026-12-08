@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : cas particuliers de l'inventaire</title>
+  </head>
+  <body>
+    <main>
+      <h1>Cas particuliers de l'inventaire</h1>
+      <!-- Seul le premier summary d'un details ouvert est focalisable -->
+      <details id="details" open>
+        <summary id="resume">Premier résumé</summary>
+        <summary id="second-resume">Second résumé</summary>
+        <p>Contenu</p>
+      </details>
+      <!-- Zone éditable : un seul arrêt, pas pour la zone imbriquée -->
+      <div id="editable" contenteditable="true">Texte <span id="sous-editable" contenteditable="true">imbriqué</span></div>
+      <video id="video" controls width="200" height="100"></video>
+      <!-- Élément natif retiré de la tabulation -->
+      <a id="lien-hors" href="/hors" tabindex="-1">Hors tabulation</a>
+      <!-- Sans id, nom de plus de 60 caractères, extrait de plus de 1000 caractères -->
+      <button type="button" data-note="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">Un intitulé de bouton beaucoup trop long pour tenir dans un nom lisible de soixante caractères</button>
+    </main>
+    <!-- Modale ARIA masquée : ni modale ouverte, ni éléments attendus -->
+    <div role="dialog" aria-modal="true" aria-label="Fermée" hidden>
+      <button id="dans-modale-masquee" type="button">Masqué</button>
+    </div>
+  </body>
+</html>

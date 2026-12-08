@@ -80,7 +80,7 @@ Fait le 8 décembre 2026 (accueil « Before » et « After » de la démo W3C BA
   Accès à la page vivante, ordre (statique avant dynamique), remise à zéro de l'état entre sondes, captures de preuve via un `ArtifactStore` local.
   Tests : un détecteur dynamique factice reçoit une page propre ; sa capture est enregistrée.
 
-- [ ] **2.2 Parcours clavier : pièges (12.9) et éléments non atteints (7.3)**
+- [x] **2.2 Parcours clavier : pièges (12.9) et éléments non atteints (7.3)** (spec : `docs/specs/2.2-parcours-clavier.md`)
   Séparer le parcours (navigateur) de l'analyse (pure, testée sur parcours enregistrés).
   Fixtures : piège, boucle de focus, page saine, **modale légitime** (faux positif connu du POC).
 

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : sortie par Échap</title>
+  </head>
+  <body>
+    <main>
+      <h1>Éditeur : Tab insère une tabulation, Échap rend la main</h1>
+      <a id="avant" href="/avant">Avant</a>
+      <textarea id="editeur" aria-label="Éditeur de code"></textarea>
+      <button id="apres" type="button">Après</button>
+    </main>
+    <script>
+      const editor = document.getElementById("editeur");
+      let released = false;
+      editor.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") released = true;
+        else if (event.key === "Tab" && !released) event.preventDefault();
+      });
+      editor.addEventListener("focus", () => {
+        released = false;
+      });
+    </script>
+  </body>
+</html>

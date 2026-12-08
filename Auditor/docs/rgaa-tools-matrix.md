@@ -135,7 +135,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | 7.1 | Script compatible avec les technologies d’assistance | 4.1.2 · 2.5.3 | 🟡 | ◐ | — | — | — | — | ? | Les règles ARIA d’axe vérifient la validité, pas la restitution réelle. |
 | 7.2 | Alternative de script pertinente | 1.1.1 · 4.1.2 | 🔴 | — | — | — | — | — | — |  |
-| 7.3 | Script contrôlable au clavier et au pointeur | 2.1.1 | 🟡 | ◐ | ◐ | — | — | — | ? | POC : signale les éléments focalisables non atteints à Tab ; l’usage des composants reste manuel. |
+| 7.3 | Script contrôlable au clavier et au pointeur | 2.1.1 | 🟡 | ◐ | ◐ | — | — | — | ? | Détecteur `keyboard` (2.2) : constats indicatifs « à vérifier » (élément focalisable jamais atteint à Tab, 7.3.1 ; focus retiré par un script, 7.3.2) ; critère non couvert, l’usage des composants reste manuel. |
 | 7.4 | Changement de contexte : utilisateur averti ou en contrôle | 3.2.1 · 3.2.2 | 🔴 | — | ○ | — | — | — | — |  |
 | 7.5 | Messages de statut restitués par les technologies d’assistance | 4.1.3 | 🔴 | — | ○ | — | — | — | — |  |
 
@@ -212,7 +212,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | 12.6 | Zones de regroupement (en-tête, nav, contenu, pied…) atteignables ou évitables | 1.3.1 · 2.4.1 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
 | 12.7 | Lien d’évitement ou d’accès rapide au contenu principal | 2.4.1 | 🟡 | ◐ | ● | — | — | ? | ? | POC : cherche un lien d’ancre parmi les 5 premiers éléments atteints et l’active. |
 | 12.8 | Ordre de tabulation cohérent | 2.4.3 | 🟡 | ◐ | ○ | — | — | — | ? | axe détecte les tabindex positifs ; l’ordre visuel/logique reste manuel. |
-| 12.9 | Pas de piège au clavier | 2.1.2 | 🟡 | — | ● | — | — | — | — | POC : pièges et boucles de focus ; une boîte de dialogue modale légitime = faux positif possible. |
+| 12.9 | Pas de piège au clavier | 2.1.2 | 🟡 | — | ● | — | — | — | — | Détecteur `keyboard` (2.2), couvre le critère : piège sans sortie (ni Maj+Tab ni Échap) → non conforme ; sortie par Maj+Tab ou Échap, boucle de focus → à vérifier ; modale ouverte au chargement → seul son contenu est parcouru (avertissement). |
 | 12.10 | Raccourcis clavier à touche unique contrôlables | 2.1.4 | 🔴 | — | ○ | — | — | — | — |  |
 | 12.11 | Contenus additionnels atteignables au clavier | 2.1.1 | 🔴 | — | ○ | — | — | — | — |  |
 

@@ -1,12 +1,13 @@
 import { parseArgs } from 'node:util';
 
 export type CliCommand =
-  | { kind: 'audit'; url: string; json: boolean }
+  | { kind: 'audit'; url: string; json: boolean; out?: string }
   | { kind: 'help' }
   | { kind: 'usage-error'; message: string };
 
 const OPTIONS = {
   json: { type: 'boolean' },
+  out: { type: 'string' },
   help: { type: 'boolean', short: 'h' },
 } as const;
 
@@ -40,5 +41,11 @@ export function parseCliArgs(argv: readonly string[]): CliCommand {
       message: `Il faut une seule URL à la fois (${positionals.length} reçues).`,
     };
   }
-  return { kind: 'audit', url, json: values['json'] === true };
+  const out = values['out'];
+  if (out === undefined) return { kind: 'audit', url, json: values['json'] === true };
+  // Mode non strict : `--out` sans valeur donne `true`.
+  if (typeof out !== 'string' || out === '') {
+    return { kind: 'usage-error', message: '--out : nom de dossier manquant.' };
+  }
+  return { kind: 'audit', url, json: values['json'] === true, out };
 }

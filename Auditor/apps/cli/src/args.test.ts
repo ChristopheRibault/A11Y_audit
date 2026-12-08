@@ -21,7 +21,26 @@ describe('parseCliArgs', () => {
     expect(parseCliArgs(argv)).toEqual({ kind: 'help' });
   });
 
+  // Étape 2.2 : dossier des captures.
   it.each([
+    [['https://exemple.fr/', '--out', 'captures']],
+    [['--out=captures', 'https://exemple.fr/']],
+  ])('--out <dossier> : %j', (argv) => {
+    expect(parseCliArgs(argv)).toEqual({
+      kind: 'audit',
+      url: 'https://exemple.fr/',
+      json: false,
+      out: 'captures',
+    });
+  });
+
+  it('sans --out : pas de propriété out', () => {
+    expect(parseCliArgs(['https://exemple.fr/'])).not.toHaveProperty('out');
+  });
+
+  it.each([
+    ['--out sans valeur', ['https://exemple.fr/', '--out'], /--out : nom de dossier manquant/],
+    ['--out vide', ['https://exemple.fr/', '--out='], /--out : nom de dossier manquant/],
     ['aucun argument', [], /URL/],
     ['--json sans URL', ['--json'], /URL/],
     ['deux URL', ['https://a.fr/', 'https://b.fr/'], /une seule URL/],

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : modale ARIA légitime</title>
+  </head>
+  <body>
+    <main>
+      <h1>Modale ARIA ouverte au chargement</h1>
+      <a id="avant" href="/avant">Avant</a>
+      <a id="apres" href="/apres">Après</a>
+    </main>
+    <!-- Modale légitime : le focus y est maintenu par script, le bouton Fermer en sort -->
+    <div id="dialogue" role="dialog" aria-modal="true" aria-labelledby="titre-dialogue">
+      <h2 id="titre-dialogue">Cookies</h2>
+      <button id="accepter" type="button">Accepter</button>
+      <button id="fermer" type="button">Fermer</button>
+    </div>
+    <script>
+      const dialog = document.getElementById("dialogue");
+      const first = document.getElementById("accepter");
+      const last = document.getElementById("fermer");
+      last.addEventListener("click", () => dialog.remove());
+      dialog.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab") return;
+        if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      });
+      first.focus();
+    </script>
+  </body>
+</html>

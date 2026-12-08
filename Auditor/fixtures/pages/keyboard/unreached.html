@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : élément sauté</title>
+  </head>
+  <body>
+    <main>
+      <h1>Un bouton que le focus saute</h1>
+      <a id="debut" href="/debut">Début</a>
+      <button id="saute" type="button">Sauté</button>
+      <button id="suivant" type="button">Suivant</button>
+      <a id="fin" href="/fin">Fin</a>
+    </main>
+    <script>
+      document.getElementById("saute").addEventListener("focus", () => {
+        document.getElementById("suivant").focus();
+      });
+    </script>
+  </body>
+</html>

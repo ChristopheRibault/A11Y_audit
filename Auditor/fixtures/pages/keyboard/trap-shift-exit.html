@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : Tab bloqué, Maj+Tab libre</title>
+  </head>
+  <body>
+    <main>
+      <h1>Tab bloqué, Maj+Tab libre</h1>
+      <a id="avant" href="/avant">Avant</a>
+      <div id="widget" tabindex="0" role="group" aria-label="Zone à sortie arrière">Zone</div>
+      <button id="apres" type="button">Après</button>
+    </main>
+    <script>
+      document.getElementById("widget").addEventListener("keydown", (event) => {
+        if (event.key === "Tab" && !event.shiftKey) event.preventDefault();
+      });
+    </script>
+  </body>
+</html>

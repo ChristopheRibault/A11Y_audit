@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : boucle</title>
+  </head>
+  <body>
+    <main>
+      <h1>Boucle de focus dans un bandeau non modal</h1>
+      <a id="avant" href="/avant">Avant</a>
+      <div id="bandeau" role="dialog" aria-label="Cookies">
+        <button id="accepter" type="button">Accepter</button>
+        <button id="refuser" type="button">Refuser</button>
+      </div>
+      <a id="apres" href="/apres">Après</a>
+    </main>
+    <script>
+      document.getElementById("refuser").addEventListener("keydown", (event) => {
+        if (event.key === "Tab" && !event.shiftKey) {
+          event.preventDefault();
+          document.getElementById("accepter").focus();
+        }
+      });
+    </script>
+  </body>
+</html>

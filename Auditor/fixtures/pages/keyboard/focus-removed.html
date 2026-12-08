@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : focus retiré</title>
+  </head>
+  <body>
+    <main>
+      <h1>Un bouton qui retire son focus</h1>
+      <a id="debut" href="/debut">Début</a>
+      <button id="fuyant" type="button">Fuyant</button>
+      <a id="fin" href="/fin">Fin</a>
+    </main>
+    <script>
+      document.getElementById("fuyant").addEventListener("focus", (event) => event.target.blur());
+    </script>
+  </body>
+</html>

@@ -1,5 +1,9 @@
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fixtureUrl, newGuardedContext } from '@a11y-auditor/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { EXIT_CODE, runCli, type CliDeps } from './cli.ts';
 
 /** Sorties capturées et contexte de test (garde-fou réseau du harnais), dont on compte les fermetures. */
@@ -41,14 +45,15 @@ describe('runCli : audit d’une page', () => {
     // Étape 1.7 : html-checks couvre 8.1 ; dom-inventory propose « non applicable » pour les cadres
     // (2.1, 2.2) et les tableaux (5.1 à 5.8), absents de la page.
     // Étape 1.8 : nu-html trouve trois alternatives manquantes, invalides en HTML (8.2 non conforme).
+    // Étape 2.2 : keyboard couvre 12.9, sans piège sur cette page (aucun problème détecté : 25 → 26).
     expect(out.stdout).toContain(
-      'Non conformes : 2   À vérifier : 0   Aucun problème détecté : 25   Non applicables : 10   Non évalués : 69',
+      'Non conformes : 2   À vérifier : 0   Aucun problème détecté : 26   Non applicables : 10   Non évalués : 68',
     );
     expect(out.stdout).toContain('Non conformes : 1.1 (6 constats), 8.2 (3 constats)');
     expect(out.stdout).toContain('À vérifier : aucun');
     expect(out.stdout).toContain('Constats non rattachés : 0');
     expect(out.stdout).toMatch(
-      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\)/,
+      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\)/,
     );
     expect(state).toEqual({ opened: 1, closed: 1 });
   });
@@ -63,6 +68,60 @@ describe('runCli : audit d’une page', () => {
     expect(out.stdout.endsWith('\n')).toBe(true);
     expect(out.stdout).toContain('\n  "format"');
     expect(state).toEqual({ opened: 1, closed: 1 });
+  });
+});
+
+/** Dossier temporaire du système, supprimé à la fin du test. */
+async function temporaryDir(): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), 'a11y-cli-'));
+  onTestFinished(() => rm(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+describe('runCli : --out (captures, étape 2.2)', () => {
+  it('capture du piège écrite dans le dossier, créé s’il n’existe pas ; référence relative', async () => {
+    const out = join(await temporaryDir(), 'captures');
+    const { out: io, run } = harness();
+    const code = await run(fixtureUrl('keyboard/trap.html'), '--json', '--out', out);
+    expect(code).toBe(EXIT_CODE.ok);
+    const png = await readFile(join(out, 'keyboard', 'piege.png'));
+    expect(Array.from(png.subarray(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
+    expect(io.stdout).toContain('"ref": "keyboard/piege.png"');
+  });
+
+  it('dossier existant et vide : accepté', async () => {
+    const out = await temporaryDir();
+    const { run } = harness();
+    expect(await run(fixtureUrl('keyboard/trap.html'), `--out=${out}`)).toBe(EXIT_CODE.ok);
+    expect(await readdir(out)).toEqual(['keyboard']);
+  });
+
+  it('dossier non vide : code 2, aucun navigateur, rien d’écrit', async () => {
+    const out = await temporaryDir();
+    await writeFile(join(out, 'ancien.txt'), 'x');
+    const { out: io, state, run } = harness();
+    expect(await run(fixtureUrl('keyboard/trap.html'), '--out', out)).toBe(EXIT_CODE.usage);
+    expect(io.stderr).toContain(`Le dossier de sortie n'est pas vide : ${out}`);
+    expect(state.opened).toBe(0);
+    expect(await readdir(out)).toEqual(['ancien.txt']);
+  });
+
+  it('--out désigne un fichier : code 2, aucun navigateur', async () => {
+    const file = join(await temporaryDir(), 'fichier.txt');
+    await writeFile(file, 'x');
+    const { out: io, state, run } = harness();
+    expect(await run(fixtureUrl('keyboard/trap.html'), '--out', file)).toBe(EXIT_CODE.usage);
+    expect(io.stderr).toContain(`Le chemin de sortie n'est pas un dossier : ${file}`);
+    expect(state.opened).toBe(0);
+  });
+
+  it('sans --out : aucun dossier créé', async () => {
+    const parent = await temporaryDir();
+    await mkdir(join(parent, 'temoin'));
+    const { run } = harness();
+    expect(await run(fixtureUrl('keyboard/trap.html'))).toBe(EXIT_CODE.ok);
+    expect(await readdir(parent)).toEqual(['temoin']);
+    expect(existsSync(join(process.cwd(), 'keyboard'))).toBe(false);
   });
 });
 
@@ -93,6 +152,7 @@ describe('runCli : usage et erreurs imprévues', () => {
     expect(await run('--help')).toBe(EXIT_CODE.ok);
     expect(out.stdout).toContain('a11y-audit <url>');
     expect(out.stdout).toContain('--json');
+    expect(out.stdout).toContain('--out <dossier>');
     expect(state.opened).toBe(0);
   });
 

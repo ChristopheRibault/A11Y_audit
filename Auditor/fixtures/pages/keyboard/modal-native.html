@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : modale native</title>
+  </head>
+  <body>
+    <main>
+      <h1>Modale native ouverte au chargement</h1>
+      <a id="avant" href="/avant">Avant</a>
+      <dialog id="dialogue" aria-labelledby="titre-dialogue">
+        <h2 id="titre-dialogue">Information</h2>
+        <button id="ok" type="button">D’accord</button>
+        <button id="fermer" type="button">Fermer</button>
+      </dialog>
+      <a id="apres" href="/apres">Après</a>
+    </main>
+    <script>
+      const dialog = document.getElementById("dialogue");
+      document.getElementById("fermer").addEventListener("click", () => dialog.close());
+      dialog.showModal();
+    </script>
+  </body>
+</html>

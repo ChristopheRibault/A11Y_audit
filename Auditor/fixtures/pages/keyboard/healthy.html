@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : page saine</title>
+  </head>
+  <body>
+    <header><a id="accueil" href="/">Accueil</a></header>
+    <main>
+      <h1>Page saine au clavier</h1>
+      <button id="bouton" type="button">Bouton</button>
+      <!-- Non attendus : masqué, désactivé, tabindex négatif, champ caché -->
+      <button id="masque" type="button" hidden>Masqué</button>
+      <button id="desactive" type="button" disabled>Désactivé</button>
+      <span id="hors" tabindex="-1">Hors tabulation</span>
+      <div id="zone" tabindex="0">Zone focalisable</div>
+      <form action="/envoi">
+        <input type="hidden" name="jeton" value="x">
+        <label for="nom">Nom</label>
+        <input id="nom" type="text">
+        <fieldset>
+          <legend>Choix</legend>
+          <!-- Groupe radio : un seul arrêt de tabulation, sur le bouton coché -->
+          <input id="r1" type="radio" name="choix" value="1"><label for="r1">Un</label>
+          <input id="r2" type="radio" name="choix" value="2" checked><label for="r2">Deux</label>
+        </fieldset>
+        <fieldset disabled>
+          <legend>Désactivé</legend>
+          <input id="dans-desactive" type="text" aria-label="Désactivé par le groupe">
+        </fieldset>
+        <label for="liste">Liste</label>
+        <select id="liste"><option>A</option><option>B</option></select>
+        <label for="texte">Texte</label>
+        <textarea id="texte"></textarea>
+      </form>
+      <details id="details">
+        <summary id="resume">Plus de détails</summary>
+        <a id="cache" href="/cache">Lien replié</a>
+      </details>
+      <div inert><a id="inerte" href="/inerte">Lien inerte</a></div>
+      <ombre-bouton id="hote"></ombre-bouton>
+      <a id="fin" href="/fin">Fin</a>
+    </main>
+    <script>
+      customElements.define(
+        "ombre-bouton",
+        class extends HTMLElement {
+          constructor() {
+            super();
+            this.attachShadow({ mode: "open" }).innerHTML =
+              "<button id=\"ombre\" type=\"button\">Dans l’ombre</button>";
+          }
+        },
+      );
+    </script>
+  </body>
+</html>

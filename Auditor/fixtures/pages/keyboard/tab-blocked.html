@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Clavier : Tab bloqué sur tout le document</title>
+  </head>
+  <body>
+    <main>
+      <h1>Tab bloqué sur tout le document</h1>
+      <a id="premier" href="/premier">Premier</a>
+      <button id="second" type="button">Second</button>
+    </main>
+    <script>
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Tab") event.preventDefault();
+      });
+    </script>
+  </body>
+</html>

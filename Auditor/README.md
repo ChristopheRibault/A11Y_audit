@@ -32,17 +32,17 @@ pnpm install
 
 ## Commandes
 
-| Commande                | Rôle                                                                                                              |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `pnpm test`             | Tous les tests (Vitest) : unitaires et intégration                                                                |
-| `pnpm test:unit`        | Tests unitaires seuls (sans navigateur, instantanés)                                                              |
-| `pnpm test:int`         | Tests d'intégration seuls (navigateur Chromium, pages de `fixtures/`)                                             |
-| `pnpm test:watch`       | Tests en mode surveillance                                                                                        |
-| `pnpm typecheck`        | Vérification des types (TypeScript strict)                                                                        |
-| `pnpm lint`             | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                |
-| `pnpm a11y-audit <url>` | Pré-audit d'une page : résumé en français ; `--json` pour le rapport complet, `--help` pour l'aide                |
-| `pnpm format`           | Formatage automatique (Prettier)                                                                                  |
-| `pnpm check`            | Typage, lint et tests à la suite : à lancer avant chaque commit. C'est aussi ce que lance l'intégration continue. |
+| Commande                | Rôle                                                                                                                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm test`             | Tous les tests (Vitest) : unitaires et intégration                                                                                                                                     |
+| `pnpm test:unit`        | Tests unitaires seuls (sans navigateur, instantanés)                                                                                                                                   |
+| `pnpm test:int`         | Tests d'intégration seuls (navigateur Chromium, pages de `fixtures/`)                                                                                                                  |
+| `pnpm test:watch`       | Tests en mode surveillance                                                                                                                                                             |
+| `pnpm typecheck`        | Vérification des types (TypeScript strict)                                                                                                                                             |
+| `pnpm lint`             | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                                                                                     |
+| `pnpm a11y-audit <url>` | Pré-audit d'une page : résumé en français ; `--json` pour le rapport complet, `--out <dossier>` pour enregistrer les captures de preuve (dossier absent ou vide), `--help` pour l'aide |
+| `pnpm format`           | Formatage automatique (Prettier)                                                                                                                                                       |
+| `pnpm check`            | Typage, lint et tests à la suite : à lancer avant chaque commit. C'est aussi ce que lance l'intégration continue.                                                                      |
 
 ## Structure
 
@@ -56,7 +56,8 @@ Auditor/
 │           ├── artifacts/     Entrepôt des fichiers de preuve (captures) : mémoire ou dossier local
 │           ├── aggregate/     Agrégateur : exécutions des détecteurs → verdicts proposés par critère
 │           ├── collect/       Collecteur : ouverture d'une page et instantané (DOM, capture…)
-│           ├── detectors/     Détecteurs statiques : axe (axe-core et sa correspondance RGAA),
+│           ├── detectors/     Détecteurs dynamiques : keyboard (parcours au clavier, 12.9 et 7.3) ;
+│           │                  statiques : axe (axe-core et sa correspondance RGAA),
 │           │                  html-checks (contrôles maison), nu-html (Nu Html Checker),
 │           │                  dom-inventory (« non applicable »)
 │           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
