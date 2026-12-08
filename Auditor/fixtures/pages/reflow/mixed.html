@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Reflow : plusieurs causes</title>
+    <style>
+      body { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <a id="evitement" href="#contenu" style="position:absolute; left:-9999px">Aller au contenu</a>
+    <main id="contenu">
+      <div id="cadre" style="width:960px"><p>La redistribution du contenu permet de lire la page dans une fenêtre étroite sans faire défiler horizontalement. La redistribution du contenu permet de lire la page dans une fenêtre étroite sans faire défiler horizontalement. La redistribution du contenu permet de lire la page dans une fenêtre étroite sans faire défiler horizontalement. </p></div>
+      <table id="horaires" style="width:900px">
+        <caption>Horaires</caption>
+        <tr><th scope="col">Ligne</th><th scope="col">Départ</th><th scope="col">Arrivée</th></tr>
+        <tr><td>A</td><td>8 h 00</td><td>9 h 00</td></tr>
+      </table>
+      <div id="conteneur" style="overflow-x:auto">
+        <div id="defilant" style="width:900px">Contenu défilant</div>
+      </div>
+    </main>
+    <div id="bandeau" style="position:fixed; bottom:0; left:0; right:0; background:#eee">
+      <p id="texte-bandeau" style="width:700px">Ce site utilise des cookies.</p>
+    </div>
+  </body>
+</html>

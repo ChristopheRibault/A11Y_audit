@@ -177,7 +177,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | 10.8 | Contenus cachés ignorés par les technologies d’assistance (si c’est voulu) | 1.3.2 | 🟡 | ◐ | ○ | — | — | — | — |  |
 | 10.9 | Information non donnée uniquement par la forme, la taille ou la position | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
 | 10.10 | Idem 10.9, mise en œuvre pertinente | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
-| 10.11 | Contenus sans défilement horizontal à 320 px (vertical à 256 px de haut) | 1.4.10 | 🟢 | — | ● | — | — | — | — | POC : mesure à 320 px de large ; exceptions possibles (tableaux, images, code…). |
+| 10.11 | Contenus sans défilement horizontal à 320 px (vertical à 256 px de haut) | 1.4.10 | 🟢 | — | ● | — | — | — | — | Détecteur `reflow` (2.4) : fenêtre réduite à 320 × 256 sans rechargement (agrandissement à 400 %), défilement horizontal mesuré, éléments responsables désignés ; hors exceptions → non conforme ; tableau, image, vidéo, contenu intégré, code → à vérifier ; fenêtre qui coupe (`overflow-x: hidden`) → à vérifier. 10.11.2 (lecture verticale) non mesuré. |
 | 10.12 | Espacement du texte redéfinissable sans perte | 1.4.12 | 🟡 | ◐ | ○ | — | — | — | — |  |
 | 10.13 | Contenus additionnels au survol/focus contrôlables | 1.4.13 | 🔴 | — | ○ | — | — | — | — |  |
 | 10.14 | Contenus additionnels en CSS seul accessibles au clavier et au pointeur | 2.1.1 | 🔴 | — | ○ | — | — | — | — |  |

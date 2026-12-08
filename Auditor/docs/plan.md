@@ -87,7 +87,7 @@ Fait le 8 décembre 2026 (accueil « Before » et « After » de la démo W3C BA
 - [x] **2.3 Lien d'évitement (12.7)** (spec : `docs/specs/2.3-lien-evitement.md`)
   Présence parmi les premiers éléments atteints, cible existante, focus déplacé.
 
-- [ ] **2.4 Reflow à 320 px (10.11)**
+- [x] **2.4 Reflow à 320 px (10.11)** (spec : `docs/specs/2.4-reflow-320.md`)
   Défilement horizontal mesuré ; exceptions (tableau de données, image, code) signalées en `review`.
 
 - [ ] **2.5 Focus visible (10.7)** *(nouveau)*

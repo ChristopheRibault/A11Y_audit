@@ -47,14 +47,15 @@ describe('runCli : audit d’une page', () => {
     // Étape 1.8 : nu-html trouve trois alternatives manquantes, invalides en HTML (8.2 non conforme).
     // Étape 2.2 : keyboard couvre 12.9, sans piège sur cette page (aucun problème détecté : 25 → 26).
     // Étape 2.3 : skip-link ne trouve aucun lien d'évitement (12.7 : aucun problème → à vérifier).
+    // Étape 2.4 : reflow couvre 10.11, sans débordement à 320 px (non évalués : 68 → 67).
     expect(out.stdout).toContain(
-      'Non conformes : 2   À vérifier : 1   Aucun problème détecté : 25   Non applicables : 10   Non évalués : 68',
+      'Non conformes : 2   À vérifier : 1   Aucun problème détecté : 26   Non applicables : 10   Non évalués : 67',
     );
     expect(out.stdout).toContain('Non conformes : 1.1 (6 constats), 8.2 (3 constats)');
     expect(out.stdout).toContain('À vérifier : 12.7 (1 constat)');
     expect(out.stdout).toContain('Constats non rattachés : 0');
     expect(out.stdout).toMatch(
-      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\) ; skip-link 1\.0\.0, réussi \(\d+ ms\)/,
+      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\) ; skip-link 1\.0\.0, réussi \(\d+ ms\) ; reflow 1\.0\.0, réussi \(\d+ ms\)/,
     );
     expect(state).toEqual({ opened: 1, closed: 1 });
   });

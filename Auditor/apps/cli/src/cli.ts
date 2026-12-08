@@ -8,6 +8,7 @@ import {
   createDomInventoryDetector,
   createHtmlChecksDetector,
   createKeyboardDetector,
+  createReflowDetector,
   createSkipLinkDetector,
   createNuHtmlDetector,
   engine,
@@ -102,6 +103,7 @@ async function audit(
       createDomInventoryDetector(),
       createKeyboardDetector(),
       createSkipLinkDetector(),
+      createReflowDetector(),
     ],
     referential,
     // Sans --out : entrepôt en mémoire de l'orchestrateur (captures perdues, références citées).
