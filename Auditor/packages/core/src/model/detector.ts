@@ -1,5 +1,6 @@
 import type { Page } from 'playwright-core';
 import { z } from 'zod';
+import type { PageSnapshot } from '../collect/types.ts';
 import { criterionIdSchema, findingSchema, type CriterionId } from './finding.ts';
 
 export const detectorKindSchema = z.enum(['static', 'dynamic', 'ai']);
@@ -39,12 +40,14 @@ export const detectorRunSchema = z.discriminatedUnion('outcome', [
 ]);
 export type DetectorRun = z.infer<typeof detectorRunSchema>;
 
-/** Ce que reçoit un détecteur. Complété par les étapes suivantes : instantané (1.7), client LLM (3.1). */
+/** Ce que reçoit un détecteur. Complété par les étapes suivantes : client LLM (3.1). */
 export interface DetectorContext {
   /** URL finale de la page auditée (après redirections). */
   url: string;
   /** Page vivante, chargée par le collecteur. Un détecteur statique ne la modifie pas. */
   page: Page;
+  /** Instantané relevé par le collecteur (doctype, DOM rendu, titre…). */
+  snapshot: PageSnapshot;
 }
 
 export interface Detector {

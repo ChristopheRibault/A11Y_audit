@@ -1,5 +1,6 @@
 import type { Page } from 'playwright';
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { PageSnapshot } from '../collect/index.ts';
 import invalidRuns from './__fixtures__/detector-runs.invalid.json' with { type: 'json' };
 import validRuns from './__fixtures__/detector-runs.valid.json' with { type: 'json' };
 import {
@@ -70,10 +71,11 @@ describe('Detector : un détecteur factice respecte le contrat', () => {
   };
 
   it('produit un résultat conforme au schéma', async () => {
-    // Détecteur factice : il n'utilise pas la page vivante, un objet vide suffit.
+    // Détecteur factice : il n'utilise ni la page vivante ni l'instantané, des objets vides suffisent.
     const result = await fakeDetector.run({
       url: 'http://localhost/fixture.html',
       page: {} as Page,
+      snapshot: {} as PageSnapshot,
     });
     expect(detectorResultSchema.parse(result)).toEqual(result);
   });
@@ -98,7 +100,12 @@ describe('types déduits', () => {
     expectTypeOf<Detector['run']>().parameter(0).toEqualTypeOf<DetectorContext>();
   });
 
-  it('DetectorContext fournit l’URL finale et la page vivante', () => {
-    expectTypeOf<DetectorContext>().toEqualTypeOf<{ url: string; page: Page }>();
+  // Étape 1.7 : l'instantané du collecteur s'ajoute au contexte.
+  it('DetectorContext fournit l’URL finale, la page vivante et l’instantané', () => {
+    expectTypeOf<DetectorContext>().toEqualTypeOf<{
+      url: string;
+      page: Page;
+      snapshot: PageSnapshot;
+    }>();
   });
 });

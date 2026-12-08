@@ -115,7 +115,7 @@ export async function auditPage(
 
   const { snapshot, page } = collected;
   try {
-    const ctx: DetectorContext = { url: snapshot.finalUrl, page };
+    const ctx: DetectorContext = { url: snapshot.finalUrl, page, snapshot };
     const runs: DetectorRun[] = [];
     // L'un après l'autre, volontairement : les détecteurs partagent la même page (spec 1.5, choix 2).
     for (const detector of options.detectors) {

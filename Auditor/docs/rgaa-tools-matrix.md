@@ -143,7 +143,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| 8.1 | Type de document défini (doctype) | 4.1.1 | 🟢 | — | ● | — | ● | ? | — | Contrôle maison du POC (POC/src/detect.ts) ; axe ne le vérifie pas. |
+| 8.1 | Type de document défini (doctype) | 4.1.1 | 🟢 | — | ● | — | ● | ? | — | Détecteur `html-checks` (1.7) : doctype absent ou mal placé (certain), inhabituel (à vérifier) ; axe ne le vérifie pas. |
 | 8.2 | Code source valide | 4.1.1 | 🟢 | ◐ | — | — | ● | ? | ? | Nu HTML Checker est la référence ; lire les cas particuliers du RGAA. |
 | 8.3 | Langue par défaut présente | 3.1.1 | 🟢 | ● | — | — | — | ? | ? |  |
 | 8.4 | Code de langue par défaut pertinent | 3.1.1 | 🟡 | ● | — | ◐ | ◐ | ? | ? | Comparer la langue détectée du texte à l’attribut lang (IA ou bibliothèque de détection). |
@@ -186,7 +186,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| 11.1 | Champ de formulaire avec étiquette | 1.3.1 · 2.4.6 · 3.3.2 · 4.1.2 | 🟢 | ● | ◐ | — | — | ? | ? | POC : un placeholder seul est signalé « à vérifier » ; axe l’accepte comme nom accessible. |
+| 11.1 | Champ de formulaire avec étiquette | 1.3.1 · 2.4.6 · 3.3.2 · 4.1.2 | 🟢 | ● | ◐ | — | — | ? | ? | Détecteur `html-checks` (1.7) : un placeholder seul est non conforme (test 11.1.1) ; axe l’accepte comme nom accessible. |
 | 11.2 | Étiquette de champ pertinente | 2.4.6 · 2.5.3 · 3.3.2 | 🟡 | ◐ | — | ● | — | ? | — |  |
 | 11.3 | Étiquettes cohérentes pour des champs de même fonction | 3.2.4 | 🟡 | — | ○ | ◐ | — | ? | — | Nécessite plusieurs pages (agrégation d’un échantillon). |
 | 11.4 | Étiquette et champ accolés | 3.3.2 | 🟡 | — | ○ | ◐ v | — | — | — |  |

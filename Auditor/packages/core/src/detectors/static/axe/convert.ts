@@ -1,10 +1,6 @@
 import type { AxeResults, NodeResult, Result } from 'axe-core';
-import {
-  MAX_EXCERPT_LENGTH,
-  type DetectorResult,
-  type Finding,
-  type Level,
-} from '../../../model/index.ts';
+import type { DetectorResult, Finding, Level } from '../../../model/index.ts';
+import { truncateExcerpt } from '../../excerpt.ts';
 import type { AxeRuleMapping } from './mapping.ts';
 
 export const AXE_DETECTOR_ID = 'axe';
@@ -36,10 +32,6 @@ function selectorOf(node: NodeResult): string {
   return node.target.flat().join(' >> ');
 }
 
-function truncate(text: string, max: number): string {
-  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
-}
-
 function convertRule(rule: Result, level: Level, options: ConvertOptions): Finding[] {
   const kept = rule.nodes.slice(0, options.maxNodesPerRule);
   const message =
@@ -62,7 +54,7 @@ function convertRule(rule: Result, level: Level, options: ConvertOptions): Findi
         {
           kind: 'element',
           selector: selectorOf(node),
-          html: truncate(node.html, MAX_EXCERPT_LENGTH),
+          html: truncateExcerpt(node.html),
         },
       ],
     })),

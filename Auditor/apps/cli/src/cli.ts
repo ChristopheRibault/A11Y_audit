@@ -3,6 +3,8 @@ import {
   buildJsonReport,
   createAuditContext,
   createAxeDetector,
+  createDomInventoryDetector,
+  createHtmlChecksDetector,
   engine,
   loadRgaaReferential,
 } from '@a11y-auditor/core';
@@ -68,7 +70,10 @@ function messageOf(error: unknown): string {
 
 async function audit(url: string, json: boolean, context: BrowserContext, io: CliIo) {
   const referential = loadRgaaReferential('4.1.2');
-  const result = await auditPage(context, url, { detectors: [createAxeDetector()], referential });
+  const result = await auditPage(context, url, {
+    detectors: [createAxeDetector(), createHtmlChecksDetector(), createDomInventoryDetector()],
+    referential,
+  });
   const report = buildJsonReport(result, { engine, referential });
 
   if (json) io.stdout(`${JSON.stringify(report, null, 2)}\n`);

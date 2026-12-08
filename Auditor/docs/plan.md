@@ -62,7 +62,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Vérifier les identifiants de règles contre la version installée ; rattacher les 46 règles restantes (voir la matrice) ; décider du sort des règles `best-practice`.
   Tests : une fixture par règle (ou par groupe de règles), et un test qui échoue si une règle de la version installée n'est ni rattachée ni explicitement ignorée.
 
-- [ ] **1.7 Contrôles maison statiques**
+- [x] **1.7 Contrôles maison statiques**
   Doctype (8.1), champ avec placeholder seul (11.1), puis autres contrôles déterministes repérés en route.
   Inventaire du DOM (images, cadres, médias, formulaires, tableaux…) : seule source des propositions « non applicable » (décidé en 1.4 : les règles axe `inapplicable` ne suffisent pas seules, ex. vidéo intégrée par `iframe`).
   Tests : fixtures positives et négatives.

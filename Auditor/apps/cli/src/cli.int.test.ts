@@ -38,13 +38,17 @@ describe('runCli : audit d’une page', () => {
     expect(out.stdout).toContain(fixtureUrl('axe/images.html'));
     expect(out.stdout).toContain('« axe : images sans alternative »');
     expect(out.stdout).toContain('pas un audit officiel');
-    expect(out.stdout).toMatch(
-      /Non conformes : 1 {3}À vérifier : 0 {3}Aucun problème détecté : 31/,
+    // Étape 1.7 : html-checks couvre 8.1 ; dom-inventory propose « non applicable » pour les cadres
+    // (2.1, 2.2) et les tableaux (5.1 à 5.8), absents de la page.
+    expect(out.stdout).toContain(
+      'Non conformes : 1   À vérifier : 0   Aucun problème détecté : 26   Non applicables : 10   Non évalués : 69',
     );
     expect(out.stdout).toContain('Non conformes : 1.1 (6 constats)');
     expect(out.stdout).toContain('À vérifier : aucun');
     expect(out.stdout).toContain('Constats non rattachés : 0');
-    expect(out.stdout).toMatch(/Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\)/);
+    expect(out.stdout).toMatch(
+      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\)/,
+    );
     expect(state).toEqual({ opened: 1, closed: 1 });
   });
 

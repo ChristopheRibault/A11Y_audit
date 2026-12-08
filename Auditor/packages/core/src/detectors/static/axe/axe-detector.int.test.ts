@@ -2,6 +2,7 @@ import axe from 'axe-core';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import type { CriterionId, Finding, Level } from '../../../model/index.ts';
+import { useDetectorContext } from '../../../test-support/browser/detector-context.ts';
 import { useFixture } from '../../../test-support/browser/open-fixture.ts';
 import { createAxeDetector } from './axe-detector.ts';
 import { AXE_IGNORED_RULES, AXE_RULE_CRITERIA } from './mapping.ts';
@@ -22,9 +23,10 @@ const all = (ruleIds: string[], criterion: CriterionId, level: Level): Expected[
 // Créé à chaque usage : une erreur de création fait échouer le test, pas le chargement du fichier.
 const detector = () => createAxeDetector();
 
+// Étape 1.7 : le contexte du détecteur porte l'instantané ; la fixture est donc collectée.
 async function audit(path: string) {
-  const fixture = await useFixture(path);
-  const result = await detector().run({ url: fixture.url, page: fixture.page });
+  const fixture = await useDetectorContext(path);
+  const result = await detector().run(fixture.ctx);
   return { fixture, result };
 }
 
@@ -338,10 +340,10 @@ describe('détecteur axe : exécution', () => {
   });
 
   it('ne modifie pas la page et ne laisse aucune page ouverte en plus', async () => {
-    const { page } = await useFixture('axe/structure.html');
+    const { page, ctx } = await useDetectorContext('axe/structure.html');
     const urlBefore = page.url();
     const domBefore = await page.content();
-    await detector().run({ url: urlBefore, page });
+    await detector().run(ctx);
     expect(page.url()).toBe(urlBefore);
     expect(await page.content()).toBe(domBefore);
     expect(page.context().pages()).toEqual([page]);
@@ -353,8 +355,8 @@ describe('détecteur axe : exécution', () => {
   });
 
   it('page fermée : run est rejeté', async () => {
-    const { page, url } = await useFixture('axe/healthy.html');
+    const { page, ctx } = await useDetectorContext('axe/healthy.html');
     await page.close();
-    await expect(detector().run({ url, page })).rejects.toThrow();
+    await expect(detector().run(ctx)).rejects.toThrow();
   });
 });

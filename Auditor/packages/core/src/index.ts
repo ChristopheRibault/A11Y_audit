@@ -9,6 +9,8 @@ export const engine = {
 export * from './aggregate/index.ts';
 export * from './collect/index.ts';
 export * from './detectors/static/axe/index.ts';
+export * from './detectors/static/dom-inventory/index.ts';
+export * from './detectors/static/html-checks/index.ts';
 export * from './model/index.ts';
 export * from './orchestrate/index.ts';
 export * from './referential/index.ts';

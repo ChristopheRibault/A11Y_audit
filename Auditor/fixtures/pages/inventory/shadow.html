@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Inventaire : un tableau dans une racine fantôme</title>
+  </head>
+  <body>
+    <main>
+      <h1>un tableau dans une racine fantôme</h1>
+      <div id="hote"></div>
+      <script>
+        document.getElementById("hote").attachShadow({ mode: "open" }).innerHTML =
+          "<table><tr><td>Cellule</td></tr></table>";
+      </script>
+    </main>
+  </body>
+</html>

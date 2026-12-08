@@ -98,7 +98,8 @@ describe('auditPage : exécution réussie', () => {
     expect(runOf(result, 'factice').criteria).toEqual(['1.1', '8.5']);
   });
 
-  it('le détecteur reçoit l’URL finale (après redirection) et la page vivante', async () => {
+  // Étape 1.7 : le contexte porte aussi l'instantané du collecteur.
+  it('le détecteur reçoit l’URL finale (après redirection), la page vivante et l’instantané', async () => {
     const { detector, calls } = fakeDetector('factice', async ({ page }) => {
       expect(await page.title()).toBe('axe : page saine');
       return EMPTY_RESULT;
@@ -107,6 +108,11 @@ describe('auditPage : exécution réussie', () => {
     expect(succeededAudit(result).runs[0]?.outcome).toBe('succeeded');
     expect(calls).toHaveLength(1);
     expect(calls[0]?.url).toBe(fixtureUrl(HEALTHY));
+    expect(calls[0]?.snapshot).toBe(succeededAudit(result).snapshot);
+    expect(calls[0]?.snapshot).toMatchObject({
+      finalUrl: fixtureUrl(HEALTHY),
+      title: 'axe : page saine',
+    });
   });
 
   it('les détecteurs s’exécutent l’un après l’autre, dans l’ordre reçu', async () => {

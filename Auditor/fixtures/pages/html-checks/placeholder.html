@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Contrôles maison : champs et placeholder</title>
+  </head>
+  <body>
+    <main>
+      <h1>Champs avec placeholder</h1>
+      <form action="#">
+        <p id="texte-nom">Nom</p>
+
+        <!-- Étiquetés : non signalés -->
+        <label for="label-for">Courriel</label>
+        <input id="label-for" type="email" placeholder="nom@exemple.fr">
+        <label>Ville <input id="label-englobant" type="text" placeholder="Paris"></label>
+        <input id="aria-label" type="text" aria-label="Pays" placeholder="France">
+        <input id="aria-labelledby" type="text" aria-labelledby="texte-nom" placeholder="Dupont">
+        <input id="titre" type="text" title="Code postal" placeholder="75001">
+
+        <!-- Placeholder seul : signalés -->
+        <input id="placeholder-seul" type="text" placeholder="Rechercher">
+        <input id="placeholder-seul-email" type="email" placeholder="Votre courriel">
+        <textarea id="placeholder-seul-textarea" placeholder="Votre message"></textarea>
+        <input id="labelledby-casse" type="text" aria-labelledby="id-absent" placeholder="Prénom">
+        <label for="label-vide"> </label>
+        <input id="label-vide" type="text" placeholder="Téléphone">
+        <input id="aria-label-vide" type="text" aria-label="  " placeholder="Société">
+        <div><input type="text" placeholder="Sans id 1"></div>
+        <div><input type="text" placeholder="Sans id 2"></div>
+        <!-- Id en double : le sélecteur #id ne serait pas unique -->
+        <input id="double" type="text" placeholder="Doublon 1">
+        <input id="double" type="text" placeholder="Doublon 2">
+
+        <!-- Hors du contrôle : non signalés -->
+        <input id="placeholder-cache" type="text" placeholder="Caché" style="display: none">
+        <input id="placeholder-blanc" type="text" placeholder="   ">
+        <input id="soumettre" type="submit" value="Envoyer" placeholder="Envoyer">
+        <input id="cache" type="hidden" placeholder="Jeton">
+      </form>
+    </main>
+  </body>
+</html>
