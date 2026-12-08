@@ -90,7 +90,7 @@ Fait le 8 décembre 2026 (accueil « Before » et « After » de la démo W3C BA
 - [x] **2.4 Reflow à 320 px (10.11)** (spec : `docs/specs/2.4-reflow-320.md`)
   Défilement horizontal mesuré ; exceptions (tableau de données, image, code) signalées en `review`.
 
-- [ ] **2.5 Focus visible (10.7)** *(nouveau)*
+- [x] **2.5 Focus visible (10.7)** *(nouveau)* (spec : `docs/specs/2.5-focus-visible.md`)
   Comparaison des styles ou captures avant/après focus ; toujours `review`.
 
 - [ ] **2.6 Zoom texte 200 % (10.4) et espacement du texte (10.12)** *(nouveau)*

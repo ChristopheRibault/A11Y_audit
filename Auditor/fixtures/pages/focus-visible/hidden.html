@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : liens invisibles au focus</title>
+    <style>
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <a id="evitement" class="sr-only" href="#contenu">Aller au contenu</a>
+    <a id="hors-ecran" href="/plan" style="position: absolute; left: -9999px">Plan du site</a>
+    <a id="etroit" href="/etroit" style="display: inline-block; width: 1px; height: 20px; overflow: hidden">Étroit</a>
+    <a id="plat" href="/plat" style="display: inline-block; width: 20px; height: 1px; overflow: hidden">Plat</a>
+    <a id="haut" href="/haut" style="position: absolute; top: -9999px">Au-dessus</a>
+    <a id="bas" href="/bas" style="position: fixed; top: 2000px">Sous la fenêtre</a>
+    <a id="droite" href="/droite" style="position: fixed; left: 2000px">À droite</a>
+    <main id="contenu">
+      <a id="l1" href="/un">Un</a>
+    </main>
+  </body>
+</html>

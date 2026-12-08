@@ -9,6 +9,7 @@ export const engine = {
 export * from './aggregate/index.ts';
 export * from './artifacts/index.ts';
 export * from './collect/index.ts';
+export * from './detectors/dynamic/focus-visible/index.ts';
 export * from './detectors/dynamic/keyboard/index.ts';
 export * from './detectors/dynamic/reflow/index.ts';
 export * from './detectors/dynamic/skip-link/index.ts';

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : contenu du cadre qui retient le focus</title>
+  </head>
+  <body>
+    <a id="piege" href="/piege">Piège</a>
+    <script>
+      document.getElementById('piege').addEventListener('keydown', (event) => {
+        if (event.key === 'Tab') event.preventDefault();
+      });
+    </script>
+  </body>
+</html>

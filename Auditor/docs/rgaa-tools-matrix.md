@@ -32,7 +32,7 @@ Document de travail du projet : pour chacun des 106 critères du RGAA 4.1, quels
 | Colonne | Outil | Rôle dans le projet |
 |---|---|---|
 | **axe** | axe-core (via `@axe-core/playwright`) | Moteur de règles WCAG exécuté sur la page rendue. Déjà branché. Les identifiants de règles sont listés plus bas. |
-| **Playwright** | Navigateur piloté : collecte du DOM, contrôles maison, sondes dynamiques | Mesures que seul un navigateur permet : clavier, focus, fenêtre de 320 px, zoom, états. Déjà branché pour 8.1, 11.1 (partiel), 7.3 (partiel), 10.11, 12.7, 12.9. |
+| **Playwright** | Navigateur piloté : collecte du DOM, contrôles maison, sondes dynamiques | Mesures que seul un navigateur permet : clavier, focus, fenêtre de 320 px, zoom, états. Déjà branché pour 8.1, 11.1 (partiel), 7.3 (partiel), 10.7, 10.11, 12.7, 12.9. |
 | **IA** | LLM (Anthropic, Mistral, etc.) | Jugement de pertinence sur des extraits de page ; avec vision, sur des captures. Déjà branché pour 1.3, 6.1, 8.6, 11.2 (texte seulement). |
 | **Nu HTML** | Nu Html Checker (validateur W3C) | Validité du code source (8.1, 8.2) et erreurs de structure. Pas encore branché. |
 | **Asqatasun** | Moteur libre d’audit RGAA (tests RGAA natifs) | Utilisé par l’observatoire de l’accessibilité numérique, qui annonce couvrir 45 % du RGAA (117 tests sur 257). Bon candidat comme second avis RGAA. Pas encore branché. |
@@ -97,7 +97,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | 4.1 | Média temporel : transcription ou audiodescription si nécessaire | 1.2.1 · 1.2.3 | 🔴 | — | — | — | — | ? | — |  |
 | 4.2 | Transcription / audiodescription pertinente | 1.2.1 · 1.2.3 | 🔴 | — | — | — | — | — | — |  |
-| 4.3 | Média synchronisé : sous-titres synchronisés si nécessaire | 1.2.2 | 🟡 | ◐ | ○ | — | — | ? | ? | Détecte une piste <track>, pas la qualité ni la synchronisation. |
+| 4.3 | Média synchronisé : sous-titres synchronisés si nécessaire | 1.2.2 | 🟡 | ◐ | ○ | — | — | ? | ? | Détecte une piste \<track>, pas la qualité ni la synchronisation. |
 | 4.4 | Sous-titres pertinents | 1.2.2 | 🔴 | — | — | — | — | — | — |  |
 | 4.5 | Audiodescription synchronisée si nécessaire | 1.2.5 | 🔴 | — | — | — | — | — | — |  |
 | 4.6 | Audiodescription pertinente | 1.2.5 | 🔴 | — | — | — | — | — | — |  |
@@ -173,7 +173,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | 10.4 | Texte lisible à 200 % de taille de caractères | 1.4.4 | 🟡 | ◐ | ○ | — | — | — | ? | Simuler avec une fenêtre de 640 px ; la vérification finale reste manuelle. |
 | 10.5 | Déclarations CSS de couleurs de fond et de police correctes | 1.4.3 | 🟡 | — | ○ | — | — | ? | — |  |
 | 10.6 | Liens non évidents visibles par rapport au texte environnant | 1.4.1 | 🟡 | ◐ | — | — | — | — | ? |  |
-| 10.7 | Prise de focus visible | 2.4.7 · 1.4.1 | 🟡 | — | ○ | ◐ v | — | — | — | Heuristique (styles ou capture avant/après focus) : toujours « à vérifier ». |
+| 10.7 | Prise de focus visible | 2.4.7 · 1.4.1 | 🟡 | — | ○ | ◐ v | — | — | — | Détecteur `focus-visible` (2.5) : parcours au clavier, zone de l'élément (agrandie de 32 px) capturée avec et sans focus, comparée octet pour octet ; captures identiques ou élément invisible au focus → « à vérifier » (toujours `review`). Contraste de l'indicateur non mesuré. |
 | 10.8 | Contenus cachés ignorés par les technologies d’assistance (si c’est voulu) | 1.3.2 | 🟡 | ◐ | ○ | — | — | — | — |  |
 | 10.9 | Information non donnée uniquement par la forme, la taille ou la position | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
 | 10.10 | Idem 10.9, mise en œuvre pertinente | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |

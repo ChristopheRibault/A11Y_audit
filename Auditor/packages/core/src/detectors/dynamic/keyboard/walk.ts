@@ -133,17 +133,18 @@ export async function walkKeyboard(page: Page, options: WalkOptions = {}): Promi
   const presses: KeyPress[] = [];
   let end: WalkEnd = { kind: 'limit' };
 
+  // Séquentiel par nature (S9382 sans objet) : chaque appui dépend de l'état laissé par le précédent.
   while (presses.length < limit) {
-    await page.keyboard.press('Tab');
-    const press = await focusStep(page);
+    await page.keyboard.press('Tab'); // NOSONAR
+    const press = await focusStep(page); // NOSONAR
     presses.push(press);
     const decision = advance(state, press.active);
     if (decision === undefined) continue;
     if (decision.kind === 'stuck' || decision.kind === 'loop')
-      await options.onTrap?.(decision.kind);
+      await options.onTrap?.(decision.kind); // NOSONAR
     end =
       decision.kind === 'stuck'
-        ? { ...decision, ...(await tryExits(page, decision.at)) }
+        ? { ...decision, ...(await tryExits(page, decision.at)) } // NOSONAR
         : decision;
     break;
   }

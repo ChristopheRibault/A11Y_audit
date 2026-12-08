@@ -120,13 +120,14 @@ export async function probeSkipLink(page: Page): Promise<SkipLinkProbe> {
   await installFocusToolIn(page);
   const reached: FocusTarget[] = [];
   const candidates: SkipLinkCandidate[] = [];
+  // Séquentiel par nature (S9382 sans objet) : chaque appui dépend de l'état laissé par le précédent.
   for (let press = 0; press < SKIP_LINK_WINDOW; press++) {
-    await page.keyboard.press('Tab');
-    const { active } = await focusStep(page);
+    await page.keyboard.press('Tab'); // NOSONAR
+    const { active } = await focusStep(page); // NOSONAR
     if (active === 'body' || reached.some((t) => t.uid === active.uid)) continue;
     reached.push(active);
     // Relevé pendant que le lien a le focus reçu par Tab : conditions réelles de :focus.
-    const inspection = await page.evaluate(inspectLink, active.uid);
+    const inspection = await page.evaluate(inspectLink, active.uid); // NOSONAR
     if (inspection !== null) {
       const target = inspection.target === null ? null : truncated(inspection.target);
       candidates.push({ link: active, ...inspection, target });

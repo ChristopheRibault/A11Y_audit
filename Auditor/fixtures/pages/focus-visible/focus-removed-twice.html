@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : deux liens de suite qui retirent le focus</title>
+    <style>
+      #l4:focus { outline: none; }
+    </style>
+  </head>
+  <body>
+    <a id="l1" href="/un">Un</a>
+    <a id="l2" href="/deux" onfocus="this.blur()">Deux</a>
+    <a id="l3" href="/trois" onfocus="this.blur()">Trois</a>
+    <a id="l4" href="/quatre">Quatre</a>
+    <a id="l5" href="/cinq">Cinq</a>
+  </body>
+</html>

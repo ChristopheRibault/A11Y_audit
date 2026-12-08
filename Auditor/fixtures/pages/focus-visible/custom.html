@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : styles de focus de l'auteur</title>
+    <style>
+      #fond:focus { outline: none; background: #ff0; }
+      #souligne { text-decoration: none; }
+      #souligne:focus { outline: none; text-decoration: underline; }
+      #ombre { transition: box-shadow 0.5s ease 1s; }
+      #ombre:focus { outline: none; box-shadow: 0 0 0 3px #c00; }
+      .carte { padding: 20px; }
+      .carte:focus-within { outline: 3px solid #060; }
+      #carte-lien:focus { outline: none; }
+    </style>
+  </head>
+  <body>
+    <a id="fond" href="/fond">Fond</a>
+    <a id="souligne" href="/souligne">Souligné</a>
+    <button id="ombre" type="button">Ombre</button>
+    <div class="carte">
+      <a id="carte-lien" href="/carte">Carte</a>
+    </div>
+  </body>
+</html>

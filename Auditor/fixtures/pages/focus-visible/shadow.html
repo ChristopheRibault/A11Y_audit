@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : bouton sans style dans une racine fantôme</title>
+  </head>
+  <body>
+    <a id="avant" href="/avant">Avant</a>
+    <div id="hote"></div>
+    <a id="apres" href="/apres">Après</a>
+    <script>
+      document.getElementById('hote').attachShadow({ mode: 'open' }).innerHTML =
+        '<style>button:focus { outline: none; }</style><button id="interne" type="button">Interne</button>';
+    </script>
+  </body>
+</html>

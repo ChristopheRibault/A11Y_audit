@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : un nouveau cadre à chaque cadre atteint</title>
+  </head>
+  <body>
+    <a id="debut" href="/debut">Début</a>
+    <script>
+      let count = 0;
+      // Chaque lien de cadre qui reçoit le focus fait naître un nouveau cadre à la fin, trois cadres
+      // étant créés d'avance (chargés avant d'être atteints) : le parcours ne revient jamais au début.
+      window.addFrame = () => {
+        count += 1;
+        const frame = document.createElement('iframe');
+        frame.title = `Cadre ${count}`;
+        frame.src = 'endless-frames-content.html';
+        document.body.append(frame);
+      };
+      window.addFrame();
+      window.addFrame();
+      window.addFrame();
+    </script>
+  </body>
+</html>
