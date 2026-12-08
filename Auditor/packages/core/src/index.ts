@@ -5,3 +5,11 @@ export const engine = {
   name: pkg.name,
   version: pkg.version,
 } as const;
+
+export * from './aggregate/index.ts';
+export * from './collect/index.ts';
+export * from './detectors/static/axe/index.ts';
+export * from './model/index.ts';
+export * from './orchestrate/index.ts';
+export * from './referential/index.ts';
+export * from './report/index.ts';

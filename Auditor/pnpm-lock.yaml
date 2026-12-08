@@ -210,6 +210,15 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4))
 
+  apps/cli:
+    dependencies:
+      '@a11y-auditor/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      playwright:
+        specifier: 1.65.2
+        version: 1.65.2
+
   packages/core:
     dependencies:
       '@axe-core/playwright':

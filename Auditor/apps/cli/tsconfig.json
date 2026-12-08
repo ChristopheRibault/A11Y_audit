@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // DOM : les sources de core vérifiées avec la CLI contiennent du code exécuté dans la page.
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": ["src", "vitest.config.ts", "vitest.integration.config.ts"]
+}

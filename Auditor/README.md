@@ -13,7 +13,7 @@ Le projet de l'outil de pré-audit RGAA. Présentation générale, avertissement
 
   Inutile d'installer pnpm globalement : Corepack utilise automatiquement la bonne version dans ce projet.
 
-- **Chromium** pour les tests d'intégration, à la version fixée par Playwright (une fois, puis à chaque mise à jour de Playwright) :
+- **Chromium** pour les tests d'intégration et la ligne de commande, à la version fixée par Playwright (une fois, puis à chaque mise à jour de Playwright) :
 
   ```sh
   pnpm setup:browsers
@@ -30,21 +30,24 @@ pnpm install
 
 ## Commandes
 
-| Commande          | Rôle                                                                                                              |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `pnpm test`       | Tous les tests (Vitest) : unitaires et intégration                                                                |
-| `pnpm test:unit`  | Tests unitaires seuls (sans navigateur, instantanés)                                                              |
-| `pnpm test:int`   | Tests d'intégration seuls (navigateur Chromium, pages de `fixtures/`)                                             |
-| `pnpm test:watch` | Tests en mode surveillance                                                                                        |
-| `pnpm typecheck`  | Vérification des types (TypeScript strict)                                                                        |
-| `pnpm lint`       | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                |
-| `pnpm format`     | Formatage automatique (Prettier)                                                                                  |
-| `pnpm check`      | Typage, lint et tests à la suite : à lancer avant chaque commit. C'est aussi ce que lance l'intégration continue. |
+| Commande                | Rôle                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `pnpm test`             | Tous les tests (Vitest) : unitaires et intégration                                                                |
+| `pnpm test:unit`        | Tests unitaires seuls (sans navigateur, instantanés)                                                              |
+| `pnpm test:int`         | Tests d'intégration seuls (navigateur Chromium, pages de `fixtures/`)                                             |
+| `pnpm test:watch`       | Tests en mode surveillance                                                                                        |
+| `pnpm typecheck`        | Vérification des types (TypeScript strict)                                                                        |
+| `pnpm lint`             | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                |
+| `pnpm a11y-audit <url>` | Pré-audit d'une page : résumé en français ; `--json` pour le rapport complet, `--help` pour l'aide                |
+| `pnpm format`           | Formatage automatique (Prettier)                                                                                  |
+| `pnpm check`            | Typage, lint et tests à la suite : à lancer avant chaque commit. C'est aussi ce que lance l'intégration continue. |
 
 ## Structure
 
 ```
 Auditor/
+├── apps/
+│   └── cli/               Ligne de commande a11y-audit
 ├── packages/
 │   └── core/              Moteur d'audit
 │       └── src/
@@ -52,7 +55,9 @@ Auditor/
 │           ├── collect/       Collecteur : ouverture d'une page et instantané (DOM, capture…)
 │           ├── detectors/     Détecteurs (static/axe : axe-core et sa correspondance RGAA)
 │           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
+│           ├── orchestrate/   Orchestrateur : collecte, détecteurs isolés, agrégation d'une page
 │           ├── referential/   Référentiel RGAA 4.1.2 officiel et son chargement
+│           ├── report/        Rapport JSON d'une page (format versionné)
 │           └── test-support/  Outils de test (harnais navigateur : serveur des fixtures, openFixture)
 ├── fixtures/
 │   └── pages/             Pages HTML servies en local aux tests d'intégration (un dossier par famille)

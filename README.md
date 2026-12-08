@@ -14,7 +14,7 @@ Publics visés :
 
 ## État d'avancement
 
-**En développement, pas encore utilisable.** Les fondations sont en place (modèle de données, référentiel officiel RGAA 4.1.2, intégration continue) ; la première version utilisable de bout en bout (analyse d'une page avec axe-core, résultat JSON en ligne de commande) est l'objectif de la phase 1.
+**En développement.** Une première version fonctionne de bout en bout en ligne de commande : `pnpm a11y-audit <url>` analyse une page avec axe-core et propose un statut pour chacun des 106 critères (résumé en français, ou rapport complet avec `--json`). Seuls 19 critères sont couverts pour l'instant ; les autres restent « non évalués ». Voir le [README d'Auditor](Auditor/README.md) pour l'installation.
 
 Le plan de travail et l'avancement détaillé sont dans [`Auditor/docs/plan.md`](Auditor/docs/plan.md).
 

@@ -16,7 +16,8 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r typecheck",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "check": "pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "a11y-audit": "node apps/cli/src/main.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

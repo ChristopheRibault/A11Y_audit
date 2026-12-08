@@ -53,7 +53,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Constats + couverture déclarée + exécutions des détecteurs → un verdict proposé par critère (règles 2, 4, 7 et 8 de l'architecture).
   Tests unitaires purs : critère sans détecteur → `non_evalue` ; détecteur en échec → `non_evalue` ; `certain` → `non_conforme` ; `review`/`ai` → `a_verifier` ; couvert sans constat → `aucun_probleme_detecte` ; élément concerné absent de la page → `non_applicable` (décidé, règles exactes à fixer dans la spec).
 
-- [ ] **1.5 Orchestrateur et CLI minimale**
+- [x] **1.5 Orchestrateur et CLI minimale**
   Collecte, lancement isolé des détecteurs (un échec n'arrête pas les autres, il est enregistré), agrégation ; `a11y-audit <url> --json`. Création de `apps/cli`.
   Tests : orchestrateur avec détecteurs factices (dont un qui plante) ; CLI sur une fixture.
   **→ Premier résultat utilisable de bout en bout.**

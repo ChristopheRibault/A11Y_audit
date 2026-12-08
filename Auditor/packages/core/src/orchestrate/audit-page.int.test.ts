@@ -1,0 +1,263 @@
+import type { BrowserContext } from 'playwright';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import { createAxeDetector } from '../detectors/static/axe/axe-detector.ts';
+import type { Detector, DetectorContext, DetectorResult, DetectorRun } from '../model/index.ts';
+import { loadRgaaReferential } from '../referential/index.ts';
+import { fixtureUrl, newGuardedContext } from '../test-support/browser/open-fixture.ts';
+import { auditPage, type AuditPageOptions, type PageAudit } from './audit-page.ts';
+
+const referential = loadRgaaReferential('4.1.2');
+const HEALTHY = 'axe/healthy.html';
+const EMPTY_RESULT: DetectorResult = { findings: [], notApplicable: [], warnings: [] };
+
+async function guardedContext(): Promise<BrowserContext> {
+  const { context } = await newGuardedContext();
+  onTestFinished(() => context.close());
+  return context;
+}
+
+/** Détecteur factice : enregistre les contextes reçus et exécute `behaviour`. */
+function fakeDetector(
+  id: string,
+  behaviour: (ctx: DetectorContext) => Promise<DetectorResult> = () =>
+    Promise.resolve(EMPTY_RESULT),
+  criteria: Detector['criteria'] = ['8.3'],
+) {
+  const calls: DetectorContext[] = [];
+  const detector: Detector = {
+    id,
+    version: '1.0.0',
+    kind: 'static',
+    criteria,
+    run(ctx) {
+      calls.push(ctx);
+      return behaviour(ctx);
+    },
+  };
+  return { detector, calls };
+}
+
+async function audit(
+  path: string,
+  detectors: readonly Detector[],
+  options: Partial<AuditPageOptions> = {},
+): Promise<{ context: BrowserContext; result: PageAudit }> {
+  const context = await guardedContext();
+  const result = await auditPage(context, fixtureUrl(path), {
+    detectors,
+    referential,
+    collect: { settleMs: 0 },
+    ...options,
+  });
+  return { context, result };
+}
+
+function succeededAudit(result: PageAudit): Extract<PageAudit, { ok: true }> {
+  if (!result.ok) throw new Error(`Audit en échec : ${result.error.message}`);
+  return result;
+}
+
+function runOf(result: PageAudit, detector: string): DetectorRun {
+  const run = succeededAudit(result).runs.find((r) => r.detector === detector);
+  if (run === undefined) throw new Error(`Aucune exécution pour ${detector}`);
+  return run;
+}
+
+describe('auditPage : exécution réussie', () => {
+  it('collecte, exécute le détecteur et agrège', async () => {
+    const { detector } = fakeDetector('factice');
+    const { result } = await audit(HEALTHY, [detector]);
+    const audited = succeededAudit(result);
+    expect(audited.snapshot.title).toBe('axe : page saine');
+    expect(audited.runs).toHaveLength(1);
+    expect(audited.runs[0]).toMatchObject({
+      detector: 'factice',
+      detectorVersion: '1.0.0',
+      criteria: ['8.3'],
+      outcome: 'succeeded',
+      result: EMPTY_RESULT,
+    });
+    expect(audited.aggregation.verdicts).toHaveLength(106);
+    expect(audited.aggregation.verdicts.find((v) => v.criterion === '8.3')?.proposedStatus).toBe(
+      'aucun_probleme_detecte',
+    );
+  });
+
+  it('startedAt au format ISO, durationMs entier positif ou nul', async () => {
+    const { detector } = fakeDetector('factice');
+    const { result } = await audit(HEALTHY, [detector]);
+    const run = runOf(result, 'factice');
+    expect(new Date(run.startedAt).toISOString()).toBe(run.startedAt);
+    expect(Number.isInteger(run.durationMs)).toBe(true);
+    expect(run.durationMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('la couverture enregistrée est celle du détecteur au moment de l’exécution', async () => {
+    const { detector } = fakeDetector('factice', undefined, ['1.1', '8.5']);
+    const { result } = await audit(HEALTHY, [detector]);
+    expect(runOf(result, 'factice').criteria).toEqual(['1.1', '8.5']);
+  });
+
+  it('le détecteur reçoit l’URL finale (après redirection) et la page vivante', async () => {
+    const { detector, calls } = fakeDetector('factice', async ({ page }) => {
+      expect(await page.title()).toBe('axe : page saine');
+      return EMPTY_RESULT;
+    });
+    const { result } = await audit(`__test/redirect?to=/${HEALTHY}`, [detector]);
+    expect(succeededAudit(result).runs[0]?.outcome).toBe('succeeded');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.url).toBe(fixtureUrl(HEALTHY));
+  });
+
+  it('les détecteurs s’exécutent l’un après l’autre, dans l’ordre reçu', async () => {
+    const order: string[] = [];
+    const slow = fakeDetector('lent', async () => {
+      order.push('lent:début');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      order.push('lent:fin');
+      return EMPTY_RESULT;
+    });
+    const fast = fakeDetector('rapide', () => {
+      order.push('rapide');
+      return Promise.resolve(EMPTY_RESULT);
+    });
+    const { result } = await audit(HEALTHY, [slow.detector, fast.detector]);
+    expect(succeededAudit(result).runs.map((r) => r.detector)).toEqual(['lent', 'rapide']);
+    expect(order).toEqual(['lent:début', 'lent:fin', 'rapide']);
+  });
+
+  it('page fermée à la fin, contexte encore ouvert', async () => {
+    const { detector, calls } = fakeDetector('factice');
+    const { context } = await audit(HEALTHY, [detector]);
+    expect(calls[0]?.page.isClosed()).toBe(true);
+    expect(context.pages()).toEqual([]);
+    const page = await context.newPage();
+    await page.close();
+  });
+
+  it('avec le vrai détecteur axe : 1.1 non conforme sur la page « images »', async () => {
+    const { result } = await audit('axe/images.html', [createAxeDetector()]);
+    const audited = succeededAudit(result);
+    expect(audited.runs[0]).toMatchObject({ detector: 'axe', outcome: 'succeeded' });
+    expect(audited.aggregation.verdicts.find((v) => v.criterion === '1.1')?.proposedStatus).toBe(
+      'non_conforme',
+    );
+  });
+});
+
+describe('auditPage : isolation des détecteurs', () => {
+  it('un détecteur qui plante est enregistré en échec ; les suivants s’exécutent', async () => {
+    const first = fakeDetector('premier', undefined, ['8.3']);
+    const crashing = fakeDetector('plante', () => Promise.reject(new Error('Panne simulée')), [
+      '8.5',
+    ]);
+    const last = fakeDetector('dernier', undefined, ['8.1']);
+    const { result } = await audit(HEALTHY, [first.detector, crashing.detector, last.detector]);
+    const audited = succeededAudit(result);
+
+    expect(audited.runs.map((r) => [r.detector, r.outcome])).toEqual([
+      ['premier', 'succeeded'],
+      ['plante', 'failed'],
+      ['dernier', 'succeeded'],
+    ]);
+    expect(runOf(result, 'plante')).toMatchObject({
+      outcome: 'failed',
+      error: { message: 'Panne simulée' },
+      criteria: ['8.5'],
+    });
+    expect(last.calls).toHaveLength(1);
+    expect(audited.aggregation.verdicts.find((v) => v.criterion === '8.5')?.proposedStatus).toBe(
+      'non_evalue',
+    );
+  });
+
+  it('un détecteur qui lève une erreur de façon synchrone est aussi isolé', async () => {
+    const throwing: Detector = {
+      id: 'synchrone',
+      version: '1.0.0',
+      kind: 'static',
+      criteria: ['8.5'],
+      run() {
+        throw new Error('Erreur synchrone');
+      },
+    };
+    const { result } = await audit(HEALTHY, [throwing]);
+    expect(runOf(result, 'synchrone')).toMatchObject({
+      outcome: 'failed',
+      error: { message: 'Erreur synchrone' },
+    });
+  });
+
+  it('un détecteur qui ne répond pas est arrêté par le délai', async () => {
+    const hanging = fakeDetector('bloque', () => new Promise<DetectorResult>(() => {}));
+    const after = fakeDetector('apres');
+    const { result } = await audit(HEALTHY, [hanging.detector, after.detector], {
+      detectorTimeoutMs: 200,
+    });
+    const run = runOf(result, 'bloque');
+    expect(run.outcome).toBe('failed');
+    expect(run.outcome === 'failed' ? run.error.message : '').toMatch(/^Délai dépassé/);
+    expect(runOf(result, 'apres').outcome).toBe('succeeded');
+  });
+
+  it('un résultat invalide est enregistré en échec et n’atteint pas l’agrégation', async () => {
+    const invalid = fakeDetector(
+      'invalide',
+      () =>
+        Promise.resolve({
+          findings: [
+            {
+              criterion: '1.1',
+              detector: 'invalide',
+              ruleId: 'sans-preuve',
+              level: 'certain',
+              message: 'Constat sans preuve',
+              evidence: [],
+            },
+          ],
+          notApplicable: [],
+          warnings: [],
+        } as DetectorResult),
+      ['1.1'],
+    );
+    const { result } = await audit(HEALTHY, [invalid.detector]);
+    const run = runOf(result, 'invalide');
+    expect(run.outcome).toBe('failed');
+    expect(run.outcome === 'failed' ? run.error.message : '').toMatch(/^Résultat invalide/);
+    const verdict = succeededAudit(result).aggregation.verdicts.find((v) => v.criterion === '1.1');
+    expect(verdict?.findings).toEqual([]);
+    expect(verdict?.proposedStatus).toBe('non_evalue');
+  });
+
+  it('page fermée même quand un détecteur plante', async () => {
+    const crashing = fakeDetector('plante', () => Promise.reject(new Error('Panne simulée')));
+    const { context } = await audit(HEALTHY, [crashing.detector]);
+    expect(context.pages()).toEqual([]);
+  });
+});
+
+describe('auditPage : erreurs', () => {
+  it('collecte en échec (404) : ok false, aucun détecteur appelé', async () => {
+    const { detector, calls } = fakeDetector('factice');
+    const { context, result } = await audit('axe/absente.html', [detector]);
+    expect(result).toMatchObject({
+      ok: false,
+      requestedUrl: fixtureUrl('axe/absente.html'),
+      error: { kind: 'http_status', status: 404 },
+    });
+    expect(Object.keys(result)).toEqual(['ok', 'requestedUrl', 'error']);
+    expect(calls).toEqual([]);
+    expect(context.pages()).toEqual([]);
+  });
+
+  it('deux détecteurs de même id : erreur, aucune page ouverte', async () => {
+    const context = await guardedContext();
+    const a = fakeDetector('double');
+    const b = fakeDetector('double');
+    await expect(
+      auditPage(context, fixtureUrl(HEALTHY), { detectors: [a.detector, b.detector], referential }),
+    ).rejects.toThrow(/double/);
+    expect(context.pages()).toEqual([]);
+    expect(a.calls).toEqual([]);
+  });
+});
