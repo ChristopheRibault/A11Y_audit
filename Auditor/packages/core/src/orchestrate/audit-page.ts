@@ -2,7 +2,14 @@ import type { BrowserContext } from 'playwright-core';
 import { z } from 'zod';
 import { aggregatePage, type PageAggregation } from '../aggregate/index.ts';
 import {
+  createMemoryArtifactStore,
+  isArtifactKeySegment,
+  scopeArtifactStore,
+  type ArtifactStore,
+} from '../artifacts/index.ts';
+import {
   collectPage,
+  loadPage,
   type CollectError,
   type CollectOptions,
   type PageSnapshot,
@@ -19,13 +26,15 @@ import type { RgaaReferential } from '../referential/index.ts';
 const DEFAULT_DETECTOR_TIMEOUT_MS = 60_000;
 
 export interface AuditPageOptions {
-  /** Détecteurs, dans l'ordre d'exécution. */
+  /** Détecteurs : statiques d'abord, puis dynamiques, puis IA ; dans l'ordre reçu au sein d'un type. */
   detectors: readonly Detector[];
   referential: RgaaReferential;
   /** Délais de chargement de la page (collecteur). */
   collect?: CollectOptions;
   /** Délai maximal par détecteur, en millisecondes. Défaut : 60 000. */
   detectorTimeoutMs?: number;
+  /** Entrepôt des fichiers de preuve. Défaut : entrepôt en mémoire, propre à l'audit. */
+  artifacts?: ArtifactStore;
 }
 
 export type PageAudit =
@@ -34,12 +43,25 @@ export type PageAudit =
 
 type Settled = { ok: true; result: DetectorResult } | { ok: false; message: string };
 
-function assertUniqueIds(detectors: readonly Detector[]): void {
+const KIND_ORDER: Record<Detector['kind'], number> = { static: 0, dynamic: 1, ai: 2 };
+
+/** Ids uniques, et utilisables comme préfixe des fichiers de preuve (`<id>/…`). */
+function assertValidIds(detectors: readonly Detector[]): void {
   const seen = new Set<string>();
   for (const { id } of detectors) {
+    if (!isArtifactKeySegment(id)) {
+      throw new Error(
+        `Identifiant de détecteur invalide : « ${id} » (attendu : minuscules, chiffres, « . », « _ », « - »).`,
+      );
+    }
     if (seen.has(id)) throw new Error(`Deux détecteurs portent le même identifiant : « ${id} ».`);
     seen.add(id);
   }
+}
+
+/** Ordre d'exécution : par type (tri stable : l'ordre reçu est gardé au sein d'un type). */
+function executionOrder(detectors: readonly Detector[]): Detector[] {
+  return [...detectors].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
 }
 
 function messageOf(error: unknown): string {
@@ -77,15 +99,35 @@ async function settle(
   }
 }
 
+/**
+ * Détecteur dynamique : page neuve du même contexte, chargée à l'URL finale, fermée après lui quelle que
+ * soit l'issue (ce qui arrête aussi un détecteur qui continuerait après son délai).
+ */
+async function settleOnCleanPage(
+  context: BrowserContext,
+  detector: Detector,
+  ctx: DetectorContext,
+  options: { collect?: CollectOptions; timeoutMs: number },
+): Promise<Settled> {
+  const page = await context.newPage();
+  try {
+    const loaded = await loadPage(page, ctx.url, options.collect);
+    if (!loaded.ok)
+      return { ok: false, message: `Page propre impossible : ${loaded.error.message}` };
+    return await settle(detector, { ...ctx, page }, options.timeoutMs);
+  } finally {
+    await page.close();
+  }
+}
+
 /** Exécute un détecteur et enregistre son exécution (couverture recopiée au moment de l'exécution). */
 async function runDetector(
   detector: Detector,
-  ctx: DetectorContext,
-  timeoutMs: number,
+  execute: () => Promise<Settled>,
 ): Promise<DetectorRun> {
   const startedAt = new Date().toISOString();
   const start = performance.now();
-  const settled = await settle(detector, ctx, timeoutMs);
+  const settled = await execute();
   const base = {
     detector: detector.id,
     detectorVersion: detector.version,
@@ -100,26 +142,38 @@ async function runDetector(
 
 /**
  * Audite une page : collecte, exécution isolée de chaque détecteur (un échec est enregistré
- * et n'arrête pas les suivants), puis agrégation. La page est toujours fermée ; le contexte reste ouvert.
+ * et n'arrête pas les suivants), puis agrégation. Les statiques partagent la page du collecteur ;
+ * chaque dynamique a sa page neuve. Toutes les pages sont fermées ; le contexte reste ouvert.
  */
 export async function auditPage(
   context: BrowserContext,
   url: string,
   options: AuditPageOptions,
 ): Promise<PageAudit> {
-  assertUniqueIds(options.detectors);
-  const { detectorTimeoutMs = DEFAULT_DETECTOR_TIMEOUT_MS } = options;
+  assertValidIds(options.detectors);
+  const { detectorTimeoutMs: timeoutMs = DEFAULT_DETECTOR_TIMEOUT_MS } = options;
+  const artifacts = options.artifacts ?? createMemoryArtifactStore();
 
   const collected = await collectPage(context, url, options.collect);
   if (!collected.ok) return { ok: false, requestedUrl: url, error: collected.error };
 
   const { snapshot, page } = collected;
   try {
-    const ctx: DetectorContext = { url: snapshot.finalUrl, page, snapshot };
     const runs: DetectorRun[] = [];
-    // L'un après l'autre, volontairement : les détecteurs partagent la même page (spec 1.5, choix 2).
-    for (const detector of options.detectors) {
-      runs.push(await runDetector(detector, ctx, detectorTimeoutMs)); // NOSONAR : séquentiel voulu
+    // L'un après l'autre, volontairement : les statiques partagent la même page (spec 1.5, choix 2),
+    // et les dynamiques agissent sur le navigateur (focus, taille de fenêtre).
+    for (const detector of executionOrder(options.detectors)) {
+      const ctx: DetectorContext = {
+        url: snapshot.finalUrl,
+        page,
+        snapshot,
+        artifacts: scopeArtifactStore(artifacts, detector.id),
+      };
+      const execute =
+        detector.kind === 'dynamic'
+          ? () => settleOnCleanPage(context, detector, ctx, { collect: options.collect, timeoutMs })
+          : () => settle(detector, ctx, timeoutMs);
+      runs.push(await runDetector(detector, execute)); // NOSONAR : séquentiel voulu
     }
     return { ok: true, snapshot, runs, aggregation: aggregatePage(runs, options.referential) };
   } finally {

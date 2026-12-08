@@ -1,5 +1,6 @@
 import type { Page } from 'playwright-core';
 import { z } from 'zod';
+import type { ArtifactStore } from '../artifacts/artifact-store.ts';
 import type { PageSnapshot } from '../collect/types.ts';
 import { criterionIdSchema, findingSchema, type CriterionId } from './finding.ts';
 
@@ -44,10 +45,15 @@ export type DetectorRun = z.infer<typeof detectorRunSchema>;
 export interface DetectorContext {
   /** URL finale de la page auditée (après redirections). */
   url: string;
-  /** Page vivante, chargée par le collecteur. Un détecteur statique ne la modifie pas. */
+  /**
+   * Page vivante. Détecteur statique : la page du collecteur, qu'il ne modifie pas.
+   * Détecteur dynamique : une page neuve, rechargée à l'URL finale, à lui seul (fermée après lui).
+   */
   page: Page;
   /** Instantané relevé par le collecteur (doctype, DOM rendu, titre…). */
   snapshot: PageSnapshot;
+  /** Fichiers de preuve du détecteur (captures), clés préfixées par son id. */
+  artifacts: ArtifactStore;
 }
 
 export interface Detector {

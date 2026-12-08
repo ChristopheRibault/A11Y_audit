@@ -69,10 +69,13 @@ const TEST_ROUTE_PREFIX = '/__test/';
  * Routes réservées aux tests, pour simuler ce qu'une fixture statique ne sait pas produire :
  * - `/__test/status/<code>` : réponse vide avec ce statut ;
  * - `/__test/delay/<ms>/<chemin>` : la fixture `<chemin>`, servie après `<ms>` millisecondes ;
- * - `/__test/redirect?to=<chemin local>` : redirection 302 (cible locale uniquement).
+ * - `/__test/redirect?to=<chemin local>` : redirection 302 (cible locale uniquement) ;
+ * - `/__test/once/<id>/<chemin>` : la fixture `<chemin>` à la première requête GET pour `<id>`, 503 ensuite
+ *   (page qui se charge une fois puis plus : collecte réussie, rechargement en échec).
  */
 async function handleTestRoute(
   rootDir: string,
+  servedOnce: Set<string>,
   rawUrl: string,
   req: IncomingMessage,
   res: ServerResponse,
@@ -92,6 +95,17 @@ async function handleTestRoute(
     return;
   }
 
+  const once = /^\/__test\/once\/([\w-]+)(\/.*)$/.exec(pathname);
+  if (once?.[1] !== undefined && once[2] !== undefined) {
+    if (servedOnce.has(once[1])) {
+      sendStatus(res, 503, 'Déjà servie');
+      return;
+    }
+    if (req.method === 'GET') servedOnce.add(once[1]);
+    await serveFile(rootDir, once[2], req, res);
+    return;
+  }
+
   if (pathname === '/__test/redirect') {
     const target = new URLSearchParams(query).get('to') ?? '';
     const isLocalPath =
@@ -108,7 +122,12 @@ async function handleTestRoute(
   sendStatus(res, 404, 'Route de test inconnue');
 }
 
-async function handle(rootDir: string, req: IncomingMessage, res: ServerResponse): Promise<void> {
+async function handle(
+  rootDir: string,
+  servedOnce: Set<string>,
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
     sendStatus(res, 405, 'Méthode non autorisée');
@@ -116,7 +135,7 @@ async function handle(rootDir: string, req: IncomingMessage, res: ServerResponse
   }
   const rawUrl = req.url ?? '/';
   if (rawUrl.startsWith(TEST_ROUTE_PREFIX)) {
-    await handleTestRoute(rootDir, rawUrl, req, res);
+    await handleTestRoute(rootDir, servedOnce, rawUrl, req, res);
     return;
   }
   await serveFile(rootDir, rawUrl, req, res);
@@ -125,8 +144,11 @@ async function handle(rootDir: string, req: IncomingMessage, res: ServerResponse
 /** Démarre un serveur HTTP statique sur 127.0.0.1, port choisi par le système, qui sert `rootDir`. */
 export async function startFixtureServer(rootDir: string): Promise<FixtureServer> {
   const root = resolve(rootDir);
+  const servedOnce = new Set<string>();
   const server = createServer((req, res) => {
-    handle(root, req, res).catch(() => sendStatus(res, 500, 'Erreur du serveur de fixtures'));
+    handle(root, servedOnce, req, res).catch(() =>
+      sendStatus(res, 500, 'Erreur du serveur de fixtures'),
+    );
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const { port } = server.address() as AddressInfo;

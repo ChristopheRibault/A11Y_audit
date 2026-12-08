@@ -53,13 +53,15 @@ Auditor/
 ├── packages/
 │   └── core/              Moteur d'audit
 │       └── src/
+│           ├── artifacts/     Entrepôt des fichiers de preuve (captures) : mémoire ou dossier local
 │           ├── aggregate/     Agrégateur : exécutions des détecteurs → verdicts proposés par critère
 │           ├── collect/       Collecteur : ouverture d'une page et instantané (DOM, capture…)
 │           ├── detectors/     Détecteurs statiques : axe (axe-core et sa correspondance RGAA),
 │           │                  html-checks (contrôles maison), nu-html (Nu Html Checker),
 │           │                  dom-inventory (« non applicable »)
 │           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
-│           ├── orchestrate/   Orchestrateur : collecte, détecteurs isolés, agrégation d'une page
+│           ├── orchestrate/   Orchestrateur : collecte, détecteurs isolés (statiques puis dynamiques,
+│           │                  page neuve pour chaque dynamique), agrégation d'une page
 │           ├── referential/   Référentiel RGAA 4.1.2 officiel et son chargement
 │           ├── report/        Rapport JSON d'une page (format versionné)
 │           └── test-support/  Outils de test (harnais navigateur : serveur des fixtures, openFixture,

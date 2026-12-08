@@ -37,6 +37,49 @@ function extractPageInfo(): Pick<PageSnapshot, 'doctype' | 'lang' | 'title'> {
 type Loaded =
   { ok: true; status: number; contentType: string | null } | { ok: false; error: CollectError };
 
+/** Résultat du chargement d'une page. */
+export type LoadPageResult =
+  | { ok: true; status: number; contentType: string | null; warnings: string[] }
+  | { ok: false; error: CollectError };
+
+function invalidUrl(url: string): { ok: false; error: CollectError } {
+  return {
+    ok: false,
+    error: {
+      kind: 'invalid_url',
+      message: `Adresse invalide ou non prise en charge (http ou https attendu) : « ${url} ».`,
+    },
+  };
+}
+
+/**
+ * Charge `url` dans `page` comme le collecteur : événement `load` (statut HTTP et type vérifiés),
+ * puis attente facultative de l'inactivité réseau (`settleMs`, avertissement si elle n'est pas atteinte).
+ * La page n'est jamais fermée : elle appartient à l'appelant.
+ */
+export async function loadPage(
+  page: Page,
+  url: string,
+  options: CollectOptions = {},
+): Promise<LoadPageResult> {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, settleMs = DEFAULT_SETTLE_MS } = options;
+  const target = parseAuditUrl(url);
+  if (target === undefined) return invalidUrl(url);
+
+  const loaded = await load(page, target.href, timeoutMs);
+  if (!loaded.ok) return loaded;
+
+  const warnings: string[] = [];
+  if (settleMs > 0) {
+    await page.waitForLoadState('networkidle', { timeout: settleMs }).catch(() => {
+      warnings.push(
+        `Inactivité réseau non atteinte après ${settleMs} ms : du contenu chargé ensuite peut manquer.`,
+      );
+    });
+  }
+  return { ...loaded, warnings };
+}
+
 async function load(page: Page, url: string, timeoutMs: number): Promise<Loaded> {
   let response;
   try {
@@ -89,33 +132,14 @@ export async function collectPage(
 ): Promise<CollectResult> {
   const startedAt = performance.now();
   const collectedAt = new Date().toISOString();
-  const { timeoutMs = DEFAULT_TIMEOUT_MS, settleMs = DEFAULT_SETTLE_MS } = options;
-
-  const target = parseAuditUrl(url);
-  if (target === undefined) {
-    return {
-      ok: false,
-      error: {
-        kind: 'invalid_url',
-        message: `Adresse invalide ou non prise en charge (http ou https attendu) : « ${url} ».`,
-      },
-    };
-  }
+  // Adresse vérifiée avant d'ouvrir une page (aucune page ouverte pour une adresse refusée).
+  if (parseAuditUrl(url) === undefined) return invalidUrl(url);
 
   const page = await context.newPage();
   let keepOpen = false;
   try {
-    const loaded = await load(page, target.href, timeoutMs);
+    const loaded = await loadPage(page, url, options);
     if (!loaded.ok) return loaded;
-
-    const warnings: string[] = [];
-    if (settleMs > 0) {
-      await page.waitForLoadState('networkidle', { timeout: settleMs }).catch(() => {
-        warnings.push(
-          `Inactivité réseau non atteinte après ${settleMs} ms : du contenu chargé ensuite peut manquer.`,
-        );
-      });
-    }
 
     const info = await page.evaluate(extractPageInfo);
     const dom = await page.content();
@@ -137,7 +161,7 @@ export async function collectPage(
       },
       collectedAt,
       durationMs: Math.round(performance.now() - startedAt),
-      warnings,
+      warnings: loaded.warnings,
     };
     keepOpen = true;
     return { ok: true, snapshot, page };

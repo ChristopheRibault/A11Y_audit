@@ -7,6 +7,7 @@ export const engine = {
 } as const;
 
 export * from './aggregate/index.ts';
+export * from './artifacts/index.ts';
 export * from './collect/index.ts';
 export * from './detectors/static/axe/index.ts';
 export * from './detectors/static/dom-inventory/index.ts';

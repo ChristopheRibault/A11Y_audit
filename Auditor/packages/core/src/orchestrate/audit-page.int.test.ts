@@ -1,6 +1,7 @@
 import type { BrowserContext } from 'playwright';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { createAxeDetector } from '../detectors/static/axe/axe-detector.ts';
+import { createMemoryArtifactStore } from '../artifacts/index.ts';
 import type { Detector, DetectorContext, DetectorResult, DetectorRun } from '../model/index.ts';
 import { loadRgaaReferential } from '../referential/index.ts';
 import { fixtureUrl, newGuardedContext } from '../test-support/browser/open-fixture.ts';
@@ -22,12 +23,13 @@ function fakeDetector(
   behaviour: (ctx: DetectorContext) => Promise<DetectorResult> = () =>
     Promise.resolve(EMPTY_RESULT),
   criteria: Detector['criteria'] = ['8.3'],
+  kind: Detector['kind'] = 'static',
 ) {
   const calls: DetectorContext[] = [];
   const detector: Detector = {
     id,
     version: '1.0.0',
-    kind: 'static',
+    kind,
     criteria,
     run(ctx) {
       calls.push(ctx);
@@ -242,7 +244,219 @@ describe('auditPage : isolation des détecteurs', () => {
   });
 });
 
+/** Détecteur dynamique factice. */
+function fakeDynamic(
+  id: string,
+  behaviour?: (ctx: DetectorContext) => Promise<DetectorResult>,
+  criteria: Detector['criteria'] = ['12.9'],
+) {
+  return fakeDetector(id, behaviour, criteria, 'dynamic');
+}
+
+const STATE = 'orchestrate/state.html';
+
+describe('auditPage : détecteurs dynamiques (étape 2.1)', () => {
+  it('les statiques d’abord, puis les dynamiques, chacun dans l’ordre reçu', async () => {
+    const order: string[] = [];
+    const track = (id: string) => () => {
+      order.push(id);
+      return Promise.resolve(EMPTY_RESULT);
+    };
+    const { result } = await audit(HEALTHY, [
+      fakeDynamic('dyn1', track('dyn1')).detector,
+      fakeDetector('stat1', track('stat1')).detector,
+      fakeDynamic('dyn2', track('dyn2')).detector,
+      fakeDetector('stat2', track('stat2')).detector,
+    ]);
+    expect(order).toEqual(['stat1', 'stat2', 'dyn1', 'dyn2']);
+    expect(succeededAudit(result).runs.map((r) => r.detector)).toEqual([
+      'stat1',
+      'stat2',
+      'dyn1',
+      'dyn2',
+    ]);
+  });
+
+  it('un statique reçoit la page du collecteur ; un dynamique, une autre page, chargée à l’URL finale', async () => {
+    const seen: { url: string; readyState: string }[] = [];
+    const stat1 = fakeDetector('stat1');
+    const stat2 = fakeDetector('stat2');
+    const dyn = fakeDynamic('dyn', async ({ page }) => {
+      seen.push({ url: page.url(), readyState: await page.evaluate(() => document.readyState) });
+      return EMPTY_RESULT;
+    });
+    const { result } = await audit(`__test/redirect?to=/${HEALTHY}`, [
+      dyn.detector,
+      stat1.detector,
+      stat2.detector,
+    ]);
+    expect(stat1.calls[0]?.page).toBe(stat2.calls[0]?.page);
+    expect(dyn.calls[0]?.page).not.toBe(stat1.calls[0]?.page);
+    expect(seen).toEqual([{ url: fixtureUrl(HEALTHY), readyState: 'complete' }]);
+    expect(dyn.calls[0]?.url).toBe(fixtureUrl(HEALTHY));
+    expect(dyn.calls[0]?.snapshot).toBe(succeededAudit(result).snapshot);
+  });
+
+  it('page propre : ce qu’un dynamique fait à sa page ne se voit pas dans la page du suivant', async () => {
+    const messy = fakeDynamic('desordre', async ({ page }) => {
+      await page.focus('#champ');
+      await page.evaluate(() => {
+        window.scrollTo(0, 2000);
+        document.getElementById('fin')?.remove();
+      });
+      await page.setViewportSize({ width: 320, height: 480 });
+      return EMPTY_RESULT;
+    });
+    const states: unknown[] = [];
+    const observer = fakeDynamic('observateur', async ({ page }) => {
+      states.push({
+        viewport: page.viewportSize(),
+        ...(await page.evaluate(() => ({
+          focus: document.activeElement?.localName,
+          scrollY: window.scrollY,
+          fin: document.getElementById('fin') !== null,
+        }))),
+      });
+      return EMPTY_RESULT;
+    });
+    await audit(STATE, [messy.detector, observer.detector]);
+    expect(states).toEqual([
+      { viewport: { width: 1280, height: 800 }, focus: 'body', scrollY: 0, fin: true },
+    ]);
+  });
+
+  it('la page d’un dynamique est fermée après lui : réussite, plantage, délai dépassé', async () => {
+    const ok = fakeDynamic('reussit');
+    const crash = fakeDynamic('plante', () => Promise.reject(new Error('Panne simulée')));
+    const hang = fakeDynamic('bloque', () => new Promise<DetectorResult>(() => {}));
+    // Le témoin, exécuté ensuite, relève pendant l'audit si les pages des précédents sont fermées.
+    let closedBefore: boolean[] = [];
+    const witness = fakeDynamic('temoin', ({ page }) => {
+      closedBefore = [ok, crash, hang].map(({ calls }) => calls[0]?.page.isClosed() ?? false);
+      expect(page.isClosed()).toBe(false);
+      return Promise.resolve(EMPTY_RESULT);
+    });
+    const { context, result } = await audit(
+      HEALTHY,
+      [ok.detector, crash.detector, hang.detector, witness.detector],
+      { detectorTimeoutMs: 300 },
+    );
+    expect(succeededAudit(result).runs.map((r) => r.outcome)).toEqual([
+      'succeeded',
+      'failed',
+      'failed',
+      'succeeded',
+    ]);
+    expect(closedBefore).toEqual([true, true, true]);
+    expect(context.pages()).toEqual([]);
+  });
+
+  it('page propre impossible : exécution en échec, les détecteurs suivants s’exécutent', async () => {
+    const stat = fakeDetector('stat');
+    const first = fakeDynamic('dyn1');
+    const second = fakeDynamic('dyn2');
+    const id = `once-${crypto.randomUUID()}`;
+    const { context, result } = await audit(`__test/once/${id}/${HEALTHY}`, [
+      first.detector,
+      second.detector,
+      stat.detector,
+    ]);
+    expect(runOf(result, 'stat').outcome).toBe('succeeded');
+    for (const detector of ['dyn1', 'dyn2']) {
+      const run = runOf(result, detector);
+      expect(run.outcome).toBe('failed');
+      expect(run.outcome === 'failed' ? run.error.message : '').toBe(
+        'Page propre impossible : La page a répondu par une erreur HTTP 503.',
+      );
+    }
+    // Le détecteur n'est pas appelé sans page propre.
+    expect(first.calls).toEqual([]);
+    expect(second.calls).toEqual([]);
+    expect(context.pages()).toEqual([]);
+  });
+});
+
+describe('auditPage : fichiers de preuve (étape 2.1)', () => {
+  it('une capture enregistrée par un dynamique est citée en preuve et retrouvée dans l’entrepôt', async () => {
+    const artifacts = createMemoryArtifactStore();
+    let png = new Uint8Array();
+    const capturing = fakeDynamic('capture', async ({ page, artifacts: store }) => {
+      png = new Uint8Array(await page.screenshot());
+      const ref = await store.put('piege.png', png);
+      return {
+        findings: [
+          {
+            criterion: '12.9',
+            detector: 'capture',
+            ruleId: 'piege',
+            level: 'certain',
+            message: 'Piège simulé',
+            evidence: [
+              { kind: 'element', selector: '#champ' },
+              { kind: 'screenshot', ref },
+            ],
+          },
+        ],
+        notApplicable: [],
+        warnings: [],
+      };
+    });
+    const { result } = await audit(STATE, [capturing.detector], { artifacts });
+    const verdict = succeededAudit(result).aggregation.verdicts.find((v) => v.criterion === '12.9');
+    expect(verdict?.findings[0]?.evidence[1]).toEqual({
+      kind: 'screenshot',
+      ref: 'capture/piege.png',
+    });
+    expect(png.length).toBeGreaterThan(0);
+    expect(await artifacts.get('capture/piege.png')).toEqual(png);
+  });
+
+  it('chaque détecteur, statique ou dynamique, écrit sous son id : pas de collision', async () => {
+    const artifacts = createMemoryArtifactStore();
+    const write =
+      (value: number) =>
+      async ({ artifacts: store }: DetectorContext) => {
+        await store.put('a.bin', new Uint8Array([value]));
+        return EMPTY_RESULT;
+      };
+    const { result } = await audit(
+      HEALTHY,
+      [fakeDetector('stat', write(1)).detector, fakeDynamic('dyn', write(2)).detector],
+      { artifacts },
+    );
+    expect(succeededAudit(result).runs.map((r) => r.outcome)).toEqual(['succeeded', 'succeeded']);
+    expect(await artifacts.get('stat/a.bin')).toEqual(new Uint8Array([1]));
+    expect(await artifacts.get('dyn/a.bin')).toEqual(new Uint8Array([2]));
+  });
+
+  it('sans entrepôt fourni : un détecteur peut quand même enregistrer et relire (mémoire)', async () => {
+    const roundTrip = fakeDetector('aller-retour', async ({ artifacts: store }) => {
+      const ref = await store.put('x.bin', new Uint8Array([3]));
+      expect(await store.get(ref)).toEqual(new Uint8Array([3]));
+      return EMPTY_RESULT;
+    });
+    const { result } = await audit(HEALTHY, [roundTrip.detector]);
+    expect(runOf(result, 'aller-retour').outcome).toBe('succeeded');
+  });
+});
+
 describe('auditPage : erreurs', () => {
+  it('id de détecteur hors du format des clés de fichiers : erreur, aucune page ouverte', async () => {
+    const context = await guardedContext();
+    const good = fakeDetector('valide');
+    const bad = fakeDetector('Mon Détecteur');
+    await expect(
+      auditPage(context, fixtureUrl(HEALTHY), {
+        detectors: [good.detector, bad.detector],
+        referential,
+      }),
+    ).rejects.toThrow(/Mon Détecteur/);
+    expect(context.pages()).toEqual([]);
+    // Refus avant la collecte : même le détecteur valide placé avant n'a pas été exécuté.
+    expect(good.calls).toEqual([]);
+    expect(bad.calls).toEqual([]);
+  });
+
   it('collecte en échec (404) : ok false, aucun détecteur appelé', async () => {
     const { detector, calls } = fakeDetector('factice');
     const { context, result } = await audit('axe/absente.html', [detector]);

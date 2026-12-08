@@ -164,6 +164,26 @@ describe('serveur de fixtures : routes de test /__test/', () => {
     expect(res.status).toBe(404);
   });
 
+  it('/__test/once/<id>/<chemin> : la fixture la première fois, 503 ensuite', async () => {
+    const first = await rawRequest(server.baseUrl, '/__test/once/essai-1/harness/title.html');
+    expect(first.status).toBe(200);
+    expect(first.body).toContain('Page de test — accentuée');
+    const second = await rawRequest(server.baseUrl, '/__test/once/essai-1/harness/title.html');
+    expect(second.status).toBe(503);
+  });
+
+  it('/__test/once : chaque id a sa propre première fois', async () => {
+    await rawRequest(server.baseUrl, '/__test/once/essai-2/harness/title.html');
+    const other = await rawRequest(server.baseUrl, '/__test/once/essai-3/harness/title.html');
+    expect(other.status).toBe(200);
+  });
+
+  it('/__test/once ne permet pas la traversée de dossier', async () => {
+    const res = await rawRequest(server.baseUrl, '/__test/once/essai-4/../../package.json');
+    expect(res.status).toBe(404);
+    expect(res.body).not.toContain('a11y-auditor');
+  });
+
   it('/__test/redirect?to=<chemin local> → 302 vers ce chemin', async () => {
     const res = await rawRequest(server.baseUrl, '/__test/redirect?to=/harness/title.html');
     expect(res.status).toBe(302);

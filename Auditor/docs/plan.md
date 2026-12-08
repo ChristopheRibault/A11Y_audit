@@ -76,7 +76,7 @@ Fait le 8 décembre 2026 (accueil « Before » et « After » de la démo W3C BA
 
 ## Phase 2 : tests dynamiques
 
-- [ ] **2.1 Socle des détecteurs dynamiques**
+- [x] **2.1 Socle des détecteurs dynamiques** (spec : `docs/specs/2.1-socle-dynamique.md`)
   Accès à la page vivante, ordre (statique avant dynamique), remise à zéro de l'état entre sondes, captures de preuve via un `ArtifactStore` local.
   Tests : un détecteur dynamique factice reçoit une page propre ; sa capture est enregistrée.
 

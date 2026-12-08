@@ -1,8 +1,17 @@
 import type { Page } from 'playwright';
 import { onTestFinished } from 'vitest';
+import type { ArtifactStore } from '../../artifacts/index.ts';
 import { collectPage, type PageSnapshot } from '../../collect/index.ts';
 import type { DetectorContext } from '../../model/index.ts';
 import { fixtureUrl, newGuardedContext } from './open-fixture.ts';
+
+/** Entrepôt qui refuse tout : les détecteurs statiques testés ici n'enregistrent pas de fichier. */
+const noArtifacts: ArtifactStore = {
+  put: (key) =>
+    Promise.reject(new Error(`Aucun entrepôt de fichiers dans ce test (clé « ${key} »).`)),
+  get: (ref) =>
+    Promise.reject(new Error(`Aucun entrepôt de fichiers dans ce test (référence « ${ref} »).`)),
+};
 
 export interface CollectedFixture {
   /** Contexte tel que le reçoit un détecteur : URL finale, page vivante, instantané du collecteur. */
@@ -24,7 +33,7 @@ export async function useDetectorContext(path: string): Promise<CollectedFixture
   if (!collected.ok) throw new Error(`Collecte de ${path} impossible : ${collected.error.message}`);
   const { snapshot, page } = collected;
   return {
-    ctx: { url: snapshot.finalUrl, page, snapshot },
+    ctx: { url: snapshot.finalUrl, page, snapshot, artifacts: noArtifacts },
     page,
     snapshot,
     blockedRequests,
