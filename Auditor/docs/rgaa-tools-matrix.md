@@ -210,7 +210,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | 12.4 | Plan du site atteignable de manière identique | 2.4.5 · 3.2.3 | 🟡 | — | ○ | — | — | — | — |  |
 | 12.5 | Moteur de recherche atteignable de manière identique | 3.2.3 | 🟡 | — | ○ | — | — | — | — |  |
 | 12.6 | Zones de regroupement (en-tête, nav, contenu, pied…) atteignables ou évitables | 1.3.1 · 2.4.1 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
-| 12.7 | Lien d’évitement ou d’accès rapide au contenu principal | 2.4.1 | 🟡 | ◐ | ● | — | — | ? | ? | POC : cherche un lien d’ancre parmi les 5 premiers éléments atteints et l’active. |
+| 12.7 | Lien d’évitement ou d’accès rapide au contenu principal | 2.4.1 | 🟡 | ◐ | ● | — | — | ? | ? | Détecteur `skip-link` (2.3) : lien d’ancre parmi les 5 premiers éléments atteints à Tab ; cible absente ou Tab qui ne part pas de la cible après activation → non conforme ; absent, invisible au focus, cible hors de `main` → à vérifier. La règle axe `bypass` passe avec un simple titre ou `main` : seule, elle ne suffit pas au 12.7. 12.7.2 sur l’ensemble des pages : phase 4. |
 | 12.8 | Ordre de tabulation cohérent | 2.4.3 | 🟡 | ◐ | ○ | — | — | — | ? | axe détecte les tabindex positifs ; l’ordre visuel/logique reste manuel. |
 | 12.9 | Pas de piège au clavier | 2.1.2 | 🟡 | — | ● | — | — | — | — | Détecteur `keyboard` (2.2), couvre le critère : piège sans sortie (ni Maj+Tab ni Échap) → non conforme ; sortie par Maj+Tab ou Échap, boucle de focus → à vérifier ; modale ouverte au chargement → seul son contenu est parcouru (avertissement). |
 | 12.10 | Raccourcis clavier à touche unique contrôlables | 2.1.4 | 🔴 | — | ○ | — | — | — | — |  |

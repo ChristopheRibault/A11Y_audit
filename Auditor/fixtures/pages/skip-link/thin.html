@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Lien d'évitement : 1 pixel de large au focus</title>
+    <style>
+      .skip { display: inline-block; width: 1px; overflow: hidden; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <a id="evitement" class="skip" href="#contenu">Aller au contenu</a>
+    <header>
+      <nav aria-label="Principale">
+        <a id="n1" href="/un">Un</a>
+        <a id="n2" href="/deux">Deux</a>
+      </nav>
+    </header>
+    <main id="contenu">
+      <h1>Contenu principal</h1>
+      <a id="m1" href="/article">Article</a>
+    </main>
+  </body>
+</html>

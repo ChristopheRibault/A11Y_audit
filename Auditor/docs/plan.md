@@ -84,7 +84,7 @@ Fait le 8 décembre 2026 (accueil « Before » et « After » de la démo W3C BA
   Séparer le parcours (navigateur) de l'analyse (pure, testée sur parcours enregistrés).
   Fixtures : piège, boucle de focus, page saine, **modale légitime** (faux positif connu du POC).
 
-- [ ] **2.3 Lien d'évitement (12.7)**
+- [x] **2.3 Lien d'évitement (12.7)** (spec : `docs/specs/2.3-lien-evitement.md`)
   Présence parmi les premiers éléments atteints, cible existante, focus déplacé.
 
 - [ ] **2.4 Reflow à 320 px (10.11)**

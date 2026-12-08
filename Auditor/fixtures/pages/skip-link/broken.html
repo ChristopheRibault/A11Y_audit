@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Lien d'évitement : neutralisé par un script</title>
+  </head>
+  <body>
+    <a id="evitement" href="#contenu">Aller au contenu</a>
+    <header>
+      <nav aria-label="Principale">
+        <a id="n1" href="/un">Un</a>
+        <a id="n2" href="/deux">Deux</a>
+      </nav>
+    </header>
+    <main id="contenu">
+      <h1>Contenu principal</h1>
+      <a id="m1" href="/article">Article</a>
+    </main>
+    <script>
+      document.getElementById("evitement").addEventListener("click", (event) => event.preventDefault());
+    </script>
+  </body>
+</html>

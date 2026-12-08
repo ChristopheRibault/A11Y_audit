@@ -8,6 +8,7 @@ import {
   createDomInventoryDetector,
   createHtmlChecksDetector,
   createKeyboardDetector,
+  createSkipLinkDetector,
   createNuHtmlDetector,
   engine,
   loadRgaaReferential,
@@ -100,6 +101,7 @@ async function audit(
       createNuHtmlDetector(),
       createDomInventoryDetector(),
       createKeyboardDetector(),
+      createSkipLinkDetector(),
     ],
     referential,
     // Sans --out : entrepôt en mémoire de l'orchestrateur (captures perdues, références citées).

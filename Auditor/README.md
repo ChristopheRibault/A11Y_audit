@@ -56,7 +56,8 @@ Auditor/
 │           ├── artifacts/     Entrepôt des fichiers de preuve (captures) : mémoire ou dossier local
 │           ├── aggregate/     Agrégateur : exécutions des détecteurs → verdicts proposés par critère
 │           ├── collect/       Collecteur : ouverture d'une page et instantané (DOM, capture…)
-│           ├── detectors/     Détecteurs dynamiques : keyboard (parcours au clavier, 12.9 et 7.3) ;
+│           ├── detectors/     Détecteurs dynamiques : keyboard (parcours au clavier, 12.9 et 7.3),
+│           │                  skip-link (lien d'évitement, 12.7), focus-tool (outil de page commun) ;
 │           │                  statiques : axe (axe-core et sa correspondance RGAA),
 │           │                  html-checks (contrôles maison), nu-html (Nu Html Checker),
 │           │                  dom-inventory (« non applicable »)

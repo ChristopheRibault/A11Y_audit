@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Lien d'évitement : liste d'accès rapides</title>
+  </head>
+  <body>
+    <ul id="acces-rapides">
+      <li><a id="vers-menu" href="#menu">Menu</a></li>
+      <li><a id="vers-contenu" href="#contenu">Contenu</a></li>
+      <li><a id="vers-recherche" href="#recherche">Recherche</a></li>
+    </ul>
+    <nav id="menu" aria-label="Principale"><a id="n1" href="/un">Un</a></nav>
+    <form id="recherche" role="search" action="/recherche">
+      <label for="q">Rechercher</label>
+      <input id="q" type="search">
+    </form>
+    <main id="contenu">
+      <h1>Contenu principal</h1>
+      <a id="m1" href="/article">Article</a>
+    </main>
+  </body>
+</html>
