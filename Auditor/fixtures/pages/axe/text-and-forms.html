@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : textes et formulaires</title>
+    <style>
+      body { color: #000; background: #fff; }
+      .lien-fondu { color: #111; text-decoration: none; }
+      .faux-titre { font-weight: bold; font-size: 1.6em; }
+      .defilement { height: 40px; width: 200px; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Textes et formulaires</h1>
+      <!-- link-in-text-block (10.6.1) : lien de même couleur, non souligné -->
+      <p>Un paragraphe avec un <a id="lien-fondu" class="lien-fondu" href="#haut">lien invisible</a> au milieu du texte.</p>
+      <!-- avoid-inline-spacing (10.12.1) -->
+      <p id="espacement-bloque" style="letter-spacing: 1px !important">Espacement imposé.</p>
+      <!-- p-as-heading (9.1.3, expérimentale) : paragraphe stylé comme un titre -->
+      <p id="faux-titre" class="faux-titre">Nos services</p>
+      <p>Premier paragraphe de la section.</p>
+      <p>Second paragraphe de la section.</p>
+      <!-- label-content-name-mismatch (6.1.5) : nom accessible sans le texte visible -->
+      <button id="nom-different" type="button" aria-label="Fermer">Envoyer</button>
+      <!-- form-field-multiple-labels (11.2.1) -->
+      <label for="deux-etiquettes">Prénom</label>
+      <label for="deux-etiquettes">Nom</label>
+      <input id="deux-etiquettes" type="text">
+      <!-- label-title-only : ignorée (le RGAA accepte title comme étiquette) -->
+      <input id="titre-seul" type="text" title="Recherche">
+      <!-- image-redundant-alt (1.3, bp) -->
+      <p><img id="alt-redondant" src="assets/pixel.svg" alt="Contact"> Contact</p>
+      <!-- server-side-image-map (1.1.4) -->
+      <a href="#haut"><img id="carte-serveur" src="assets/pixel.svg" alt="Carte" ismap></a>
+      <!-- scrollable-region-focusable (7.3.2) -->
+      <div id="zone-defilante" class="defilement">
+        <p>Texte long qui déborde de la zone et oblige à faire défiler son contenu pour le lire en entier.</p>
+        <p>Suite du texte long qui déborde.</p>
+      </div>
+      <!-- focus-order-semantics (12.8.1, expérimentale) : élément focalisable sans rôle -->
+      <div id="focalisable-sans-role" tabindex="0">Focalisable sans rôle</div>
+    </main>
+  </body>
+</html>

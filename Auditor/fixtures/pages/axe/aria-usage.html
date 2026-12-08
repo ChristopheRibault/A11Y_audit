@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : usage d'ARIA</title>
+  </head>
+  <body>
+    <main>
+      <h1>Usages ARIA incorrects</h1>
+      <!-- aria-conditional-attr (7.1.1) : aria-checked sur une case native -->
+      <label>Case <input id="case-aria-checked" type="checkbox" aria-checked="true"></label>
+      <!-- aria-deprecated-role (7.1.1) -->
+      <div id="role-deprecie" role="directory">Répertoire</div>
+      <!-- aria-prohibited-attr (7.1.1) : aria-label interdit sur un élément générique -->
+      <span id="label-interdit" aria-label="Nom">Texte</span>
+      <!-- aria-braille-equivalent (7.1) : étiquette braille sans nom accessible -->
+      <button id="braille-sans-nom" type="button" aria-braillelabel="ok"></button>
+      <!-- aria-allowed-role (7.1, bp) -->
+      <input id="role-non-autorise" type="text" role="button" aria-label="Champ">
+      <!-- aria-text (7.1, bp) : élément focalisable dans role="text" -->
+      <span role="text"><a id="lien-dans-text" href="#haut">Lien</a></span>
+      <!-- nested-interactive (7.1.1) -->
+      <div id="interactif-imbrique" role="button" tabindex="0">Bouton <a href="#haut">avec lien</a></div>
+      <!-- presentation-role-conflict (1.2, bp) : image décorative focalisable -->
+      <img id="decoration-exposee" src="assets/pixel.svg" alt="" role="presentation" tabindex="0">
+      <!-- aria-required-children (9.3.1) -->
+      <div id="liste-sans-elements" role="list"><div>Pas un élément de liste</div></div>
+      <!-- aria-required-parent (9.3.1) -->
+      <div id="option-orpheline" role="option">Option sans liste</div>
+    </main>
+  </body>
+</html>

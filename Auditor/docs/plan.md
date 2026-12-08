@@ -58,7 +58,7 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Tests : orchestrateur avec détecteurs factices (dont un qui plante) ; CLI sur une fixture.
   **→ Premier résultat utilisable de bout en bout.**
 
-- [ ] **1.6 Cartographie axe-core complète**
+- [x] **1.6 Cartographie axe-core complète**
   Vérifier les identifiants de règles contre la version installée ; rattacher les 46 règles restantes (voir la matrice) ; décider du sort des règles `best-practice`.
   Tests : une fixture par règle (ou par groupe de règles), et un test qui échoue si une règle de la version installée n'est ni rattachée ni explicitement ignorée.
 

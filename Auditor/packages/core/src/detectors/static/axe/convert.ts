@@ -18,6 +18,8 @@ export interface ConvertOptions {
   maxNodesPerRule: number;
   /** Version d'axe-core attendue (celle du détecteur). */
   expectedVersion: string;
+  /** Règles dont les résultats « incomplete » deviennent des avertissements : règle → message. */
+  incompleteAsWarning: Readonly<Record<string, string>>;
 }
 
 /** Cible d'une règle absente de la table : le critère `?` rend le travail de cartographie visible. */
@@ -67,9 +69,15 @@ function convertRule(rule: Result, level: Level, options: ConvertOptions): Findi
   );
 }
 
+/** Avertissement pour un « incomplete » qui veut dire « pas pu regarder » : message et tous les sélecteurs. */
+function incompleteWarning(rule: Result, message: string): string[] {
+  return rule.nodes.length === 0 ? [] : [`${message} : ${rule.nodes.map(selectorOf).join(', ')}`];
+}
+
 /**
  * Résultats bruts d'axe-core → constats. Pure : même entrée, même sortie.
  * `violations` puis `incomplete`, dans l'ordre d'axe ; un constat par élément et par critère rattaché.
+ * Les « incomplete » des règles de `incompleteAsWarning` deviennent des avertissements.
  */
 export function axeResultsToDetectorResult(
   results: AxeRawResults,
@@ -77,10 +85,15 @@ export function axeResultsToDetectorResult(
 ): DetectorResult {
   const findings = [
     ...results.violations.flatMap((rule) => convertRule(rule, violationLevel(rule), options)),
-    ...results.incomplete.flatMap((rule) => convertRule(rule, 'review', options)),
+    ...results.incomplete
+      .filter((rule) => !(rule.id in options.incompleteAsWarning))
+      .flatMap((rule) => convertRule(rule, 'review', options)),
   ];
 
-  const warnings: string[] = [];
+  const warnings: string[] = results.incomplete.flatMap((rule) => {
+    const message = options.incompleteAsWarning[rule.id];
+    return message === undefined ? [] : incompleteWarning(rule, message);
+  });
   const executed = results.testEngine.version;
   if (executed !== options.expectedVersion) {
     warnings.push(

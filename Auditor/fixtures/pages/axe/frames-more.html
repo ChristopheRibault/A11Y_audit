@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : autres cadres</title>
+  </head>
+  <body>
+    <main>
+      <h1>Cadres</h1>
+      <!-- frame-title-unique (2.2.1) : deux cadres de même titre, contenus différents -->
+      <iframe title="Contenu" src="frame-content.html"></iframe>
+      <iframe title="Contenu" src="frame-link.html"></iframe>
+      <!-- frame-focusable-content (7.3.2) : cadre retiré de la tabulation, avec un lien -->
+      <iframe id="cadre-non-focalisable" title="Cadre avec lien" tabindex="-1" src="frame-link.html"></iframe>
+    </main>
+  </body>
+</html>

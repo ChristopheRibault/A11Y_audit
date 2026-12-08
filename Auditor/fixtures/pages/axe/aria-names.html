@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : noms des composants ARIA</title>
+  </head>
+  <body>
+    <main>
+      <h1>Composants ARIA sans nom</h1>
+      <!-- aria-command-name (11.9.1) -->
+      <div id="commande-sans-nom" role="button" tabindex="0"></div>
+      <!-- aria-input-field-name (11.1.1) -->
+      <div id="champ-aria-sans-nom" role="textbox" contenteditable="true"></div>
+      <!-- aria-meter-name (11.1.1) -->
+      <div id="jauge-sans-nom" role="meter" aria-valuenow="5" aria-valuemin="0" aria-valuemax="10"></div>
+      <!-- aria-progressbar-name (11.1.1) -->
+      <div id="progression-sans-nom" role="progressbar" aria-valuenow="50"></div>
+      <!-- aria-toggle-field-name (7.1.1) -->
+      <div id="case-aria-sans-nom" role="checkbox" aria-checked="false" tabindex="0"></div>
+      <!-- aria-tooltip-name (7.1) -->
+      <div id="infobulle-sans-nom" role="tooltip"></div>
+      <!-- aria-treeitem-name (7.1) -->
+      <div role="tree" aria-label="Arborescence"><div id="noeud-sans-nom" role="treeitem"></div></div>
+      <!-- aria-dialog-name (7.1) -->
+      <div id="dialogue-sans-nom" role="dialog">Contenu du dialogue</div>
+      <!-- aria-tab-name (7.1.1) -->
+      <div role="tablist" aria-label="Onglets"><div id="onglet-sans-nom" role="tab" aria-selected="true"></div></div>
+      <!-- summary-name (7.1) -->
+      <details><summary id="resume-sans-nom"></summary>Contenu replié</details>
+    </main>
+  </body>
+</html>

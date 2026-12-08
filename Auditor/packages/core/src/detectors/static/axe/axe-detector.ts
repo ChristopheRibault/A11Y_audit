@@ -2,7 +2,7 @@ import axe from 'axe-core';
 import type { CriterionId, Detector } from '../../../model/index.ts';
 import { compareCriterionIds } from '../../../referential/index.ts';
 import { AXE_DETECTOR_ID, axeResultsToDetectorResult } from './convert.ts';
-import { AXE_RULE_CRITERIA, type AxeRuleMapping } from './mapping.ts';
+import { AXE_INCOMPLETE_AS_WARNING, AXE_RULE_CRITERIA, type AxeRuleMapping } from './mapping.ts';
 import { runAxe } from './run-axe.ts';
 
 const DEFAULT_MAX_NODES_PER_RULE = 10;
@@ -14,10 +14,12 @@ export interface AxeDetectorOptions {
   mapping?: AxeRuleMapping;
 }
 
-/** Critères couverts par une table : sans doublon ni `?`, dans l'ordre du référentiel. */
+/** Critères couverts par une table : cibles non indicatives, sans doublon ni `?`, dans l'ordre du référentiel. */
 function coveredCriteria(mapping: AxeRuleMapping): CriterionId[] {
   const criteria = new Set(
-    Object.values(mapping).flatMap((targets) => targets.map((target) => target.criterion)),
+    Object.values(mapping).flatMap((targets) =>
+      targets.filter((target) => target.indicative !== true).map((target) => target.criterion),
+    ),
   );
   criteria.delete('?');
   return [...criteria].sort(compareCriterionIds);
@@ -37,6 +39,7 @@ export function createAxeDetector(options: AxeDetectorOptions = {}): Detector {
         mapping,
         maxNodesPerRule,
         expectedVersion: axe.version,
+        incompleteAsWarning: AXE_INCOMPLETE_AS_WARNING,
       });
     },
   };

@@ -68,7 +68,7 @@ function recordCoverage(acc: Accumulator, run: DetectorRun): void {
   }
 }
 
-/** Étape 2 : un constat va sous son critère, ou dans `unmapped` s'il n'a pas de critère exploitable. */
+/** Étape 2 : un constat va sous son critère (couvert ou non), ou dans `unmapped` s'il n'a pas de critère exploitable. */
 function recordFinding(acc: Accumulator, run: SucceededRun, finding: Finding): void {
   const verdict = acc.verdicts.get(finding.criterion);
   if (verdict === undefined) {
@@ -80,11 +80,7 @@ function recordFinding(acc: Accumulator, run: SucceededRun, finding: Finding): v
     }
     return;
   }
-  if (!run.criteria.includes(finding.criterion)) {
-    acc.warnings.add(
-      `Constat du détecteur « ${run.detector} » sur le critère ${finding.criterion}, hors de sa couverture déclarée.`,
-    );
-  }
+  // Un constat hors de la couverture déclarée compte normalement (cible indicative d'une règle, 1.6).
   verdict.findings.push(finding);
 }
 

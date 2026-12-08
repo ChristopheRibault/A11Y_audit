@@ -130,7 +130,7 @@ describe('formatSummary', () => {
 
   it('avertissements de la collecte, des détecteurs et de l’agrégation, à la fin', () => {
     const text = formatSummary(
-      report([axeRun([finding('8.5', 'document-title')], ['version inattendue'])], {
+      report([axeRun([finding('14.1', 'document-title')], ['version inattendue'])], {
         warnings: ['inactivité réseau non atteinte'],
       }),
     );
@@ -141,7 +141,7 @@ describe('formatSummary', () => {
           'Avertissements :',
           '  - collecte : inactivité réseau non atteinte',
           '  - axe : version inattendue',
-          '  - agrégation : Constat du détecteur « axe » sur le critère 8.5, hors de sa couverture déclarée.',
+          '  - agrégation : Constat du détecteur « axe » sur le critère 14.1, absent du référentiel RGAA 4.1.2 : classé non rattaché.',
           '',
         ].join('\n'),
       ),

@@ -39,7 +39,7 @@ describe('runCli : audit d’une page', () => {
     expect(out.stdout).toContain('« axe : images sans alternative »');
     expect(out.stdout).toContain('pas un audit officiel');
     expect(out.stdout).toMatch(
-      /Non conformes : 1 {3}À vérifier : 0 {3}Aucun problème détecté : 18/,
+      /Non conformes : 1 {3}À vérifier : 0 {3}Aucun problème détecté : 31/,
     );
     expect(out.stdout).toContain('Non conformes : 1.1 (6 constats)');
     expect(out.stdout).toContain('À vérifier : aucun');

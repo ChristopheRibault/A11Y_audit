@@ -14,7 +14,7 @@ Publics visés :
 
 ## État d'avancement
 
-**En développement.** Une première version fonctionne de bout en bout en ligne de commande : `pnpm a11y-audit <url>` analyse une page avec axe-core et propose un statut pour chacun des 106 critères (résumé en français, ou rapport complet avec `--json`). Seuls 19 critères sont couverts pour l'instant ; les autres restent « non évalués ». Voir le [README d'Auditor](Auditor/README.md) pour l'installation.
+**En développement.** Une première version fonctionne de bout en bout en ligne de commande : `pnpm a11y-audit <url>` analyse une page avec axe-core et propose un statut pour chacun des 106 critères (résumé en français, ou rapport complet avec `--json`). Toutes les règles d'axe-core sont rattachées : 32 critères sont couverts pour l'instant (5 autres reçoivent des constats indicatifs) ; les autres restent « non évalués ». Voir le [README d'Auditor](Auditor/README.md) pour l'installation.
 
 Le plan de travail et l'avancement détaillé sont dans [`Auditor/docs/plan.md`](Auditor/docs/plan.md).
 

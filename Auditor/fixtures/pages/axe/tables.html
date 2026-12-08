@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : tableaux</title>
+  </head>
+  <body>
+    <main>
+      <h1>Tableaux mal construits</h1>
+      <!-- table-duplicate-name (5.2.1, bp) : résumé identique au titre -->
+      <table id="resume-identique" summary="Ventes">
+        <caption>Ventes</caption>
+        <tr><th scope="col">Mois</th><th scope="col">Total</th></tr>
+        <tr><td>Janvier</td><td>10</td></tr>
+      </table>
+      <!-- td-headers-attr (5.7.4) : headers vers un id inexistant -->
+      <table>
+        <caption>Cellules et en-têtes</caption>
+        <tr><th id="h-mois">Mois</th><th id="h-total">Total</th></tr>
+        <tr><td headers="h-mois">Février</td><td id="headers-absent" headers="h-inexistant">20</td></tr>
+      </table>
+      <!-- th-has-data-cells (5.7.1), empty-table-header (5.6, bp) -->
+      <table>
+        <caption>En-têtes sans données</caption>
+        <tr><th>Nom</th><th id="entete-sans-donnees">Âge</th><th id="entete-vide"></th></tr>
+        <tr><td>Alice</td></tr>
+      </table>
+      <!-- scope-attr-valid (5.7, bp) : scope sur une cellule de données -->
+      <table>
+        <caption>Portée invalide</caption>
+        <tr><th scope="col">Mois</th><th scope="col">Total</th></tr>
+        <tr><td id="scope-sur-td" scope="row">Mars</td><td>30</td></tr>
+      </table>
+      <!-- table-fake-caption (5.4.1, expérimentale) : première ligne utilisée comme titre -->
+      <table>
+        <tr><td id="faux-titre-tableau" colspan="3">Résultats trimestriels</td></tr>
+        <tr><th>T1</th><th>T2</th><th>T3</th></tr>
+        <tr><td>1</td><td>2</td><td>3</td></tr>
+      </table>
+      <!-- td-has-header (5.7.4, expérimentale) : grand tableau sans en-têtes -->
+      <table id="sans-entetes">
+        <tr><td>a1</td><td>b1</td><td>c1</td><td>d1</td></tr>
+        <tr><td>a2</td><td>b2</td><td>c2</td><td>d2</td></tr>
+        <tr><td>a3</td><td>b3</td><td>c3</td><td>d3</td></tr>
+        <tr><td>a4</td><td>b4</td><td>c4</td><td>d4</td></tr>
+      </table>
+    </main>
+  </body>
+</html>

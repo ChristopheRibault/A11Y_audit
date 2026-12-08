@@ -114,7 +114,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | 5.1 | Tableau de données complexe : résumé présent | 1.3.1 | 🟡 | — | ○ | ◐ | — | ? | — | Distinguer tableau de données / de mise en forme demande du jugement (5.x). |
-| 5.2 | Résumé de tableau pertinent | 1.3.1 | 🟡 | — | — | ● | — | ? | — |  |
+| 5.2 | Résumé de tableau pertinent | 1.3.1 | 🟡 | ◐ | — | ● | — | ? | — |  |
 | 5.3 | Tableau de mise en forme : contenu linéarisé compréhensible | 1.3.2 | 🔴 | — | — | ◐ | — | — | — |  |
 | 5.4 | Titre de tableau correctement associé au tableau | 1.3.1 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
 | 5.5 | Titre de tableau pertinent | 1.3.1 | 🟡 | — | — | ● | — | ? | — |  |
@@ -174,11 +174,11 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | 10.5 | Déclarations CSS de couleurs de fond et de police correctes | 1.4.3 | 🟡 | — | ○ | — | — | ? | — |  |
 | 10.6 | Liens non évidents visibles par rapport au texte environnant | 1.4.1 | 🟡 | ◐ | — | — | — | — | ? |  |
 | 10.7 | Prise de focus visible | 2.4.7 · 1.4.1 | 🟡 | — | ○ | ◐ v | — | — | — | Heuristique (styles ou capture avant/après focus) : toujours « à vérifier ». |
-| 10.8 | Contenus cachés ignorés par les technologies d’assistance (si c’est voulu) | 1.3.2 | 🟡 | — | ○ | — | — | — | — |  |
+| 10.8 | Contenus cachés ignorés par les technologies d’assistance (si c’est voulu) | 1.3.2 | 🟡 | ◐ | ○ | — | — | — | — |  |
 | 10.9 | Information non donnée uniquement par la forme, la taille ou la position | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
 | 10.10 | Idem 10.9, mise en œuvre pertinente | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
 | 10.11 | Contenus sans défilement horizontal à 320 px (vertical à 256 px de haut) | 1.4.10 | 🟢 | — | ● | — | — | — | — | POC : mesure à 320 px de large ; exceptions possibles (tableaux, images, code…). |
-| 10.12 | Espacement du texte redéfinissable sans perte | 1.4.12 | 🟡 | — | ○ | — | — | — | — |  |
+| 10.12 | Espacement du texte redéfinissable sans perte | 1.4.12 | 🟡 | ◐ | ○ | — | — | — | — |  |
 | 10.13 | Contenus additionnels au survol/focus contrôlables | 1.4.13 | 🔴 | — | ○ | — | — | — | — |  |
 | 10.14 | Contenus additionnels en CSS seul accessibles au clavier et au pointeur | 2.1.1 | 🔴 | — | ○ | — | — | — | — |  |
 
@@ -187,7 +187,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | 11.1 | Champ de formulaire avec étiquette | 1.3.1 · 2.4.6 · 3.3.2 · 4.1.2 | 🟢 | ● | ◐ | — | — | ? | ? | POC : un placeholder seul est signalé « à vérifier » ; axe l’accepte comme nom accessible. |
-| 11.2 | Étiquette de champ pertinente | 2.4.6 · 2.5.3 · 3.3.2 | 🟡 | — | — | ● | — | ? | — |  |
+| 11.2 | Étiquette de champ pertinente | 2.4.6 · 2.5.3 · 3.3.2 | 🟡 | ◐ | — | ● | — | ? | — |  |
 | 11.3 | Étiquettes cohérentes pour des champs de même fonction | 3.2.4 | 🟡 | — | ○ | ◐ | — | ? | — | Nécessite plusieurs pages (agrégation d’un échantillon). |
 | 11.4 | Étiquette et champ accolés | 3.3.2 | 🟡 | — | ○ | ◐ v | — | — | — |  |
 | 11.5 | Champs de même nature regroupés si nécessaire | 1.3.1 | 🟡 | — | ○ | ◐ | — | ? | — |  |
@@ -235,54 +235,59 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 
 ## Règles axe-core par critère
 
-Table de travail pour la correspondance axe-core → RGAA (dans le POC : `AXE_TO_RGAA`, `POC/src/rgaa.ts`). Une règle peut apparaître sous plusieurs critères (ex. `region`, `bypass`) : la correspondance cible est « règle → liste de critères ». Les règles en **gras** sont déjà rattachées dans le POC ; les autres sont disponibles dans axe-core mais **pas encore rattachées** : leurs constats remontent aujourd’hui avec le critère `?`.
+Correspondance en place depuis l'étape 1.6 (axe-core 4.14.1). La source de vérité est `AXE_RULE_CRITERIA` (`packages/core/src/detectors/static/axe/mapping.ts`) ; ce tableau la résume. Chacune des 105 règles installées est **rattachée** (92), **ignorée** pour une raison écrite (12) ou traitée en **avertissement** (`frame-tested`) ; un test échoue si une montée de version d'axe ajoute une règle sans décision. *(i)* : cible **indicative** (la règle ne vérifie qu'un détail du critère : ses constats comptent, mais le critère n'est pas réputé couvert). *(exp.)* : règle expérimentale activée explicitement (constats toujours « à vérifier »).
 
 | Critère | Règles axe-core |
 |---|---|
-| 1.1 | **image-alt**, **input-image-alt**, **role-img-alt**, **svg-img-alt**, **area-alt**, **object-alt** |
-| 1.2 | presentation-role-conflict |
-| 1.3 | image-redundant-alt |
-| 2.1 | **frame-title** |
+| 1.1 | image-alt, role-img-alt, area-alt, input-image-alt, server-side-image-map, svg-img-alt, object-alt |
+| 1.2 *(i)* | presentation-role-conflict |
+| 1.3 *(i)* | image-redundant-alt |
+| 2.1 | frame-title |
 | 2.2 | frame-title-unique |
-| 3.2 | **color-contrast** |
-| 4.3 | **video-caption** |
+| 3.2 | color-contrast |
+| 4.3 | video-caption |
 | 4.10 | no-autoplay-audio |
-| 5.4 | table-fake-caption |
-| 5.6 | th-has-data-cells, empty-table-header |
-| 5.7 | td-headers-attr, scope-attr-valid, td-has-header |
-| 6.1 | identical-links-same-purpose |
-| 6.2 | **link-name** |
-| 7.1 | **aria-allowed-attr**, aria-allowed-role, aria-hidden-body, **aria-hidden-focus**, **aria-required-attr**, aria-required-children, aria-required-parent, **aria-roles**, **aria-valid-attr**, **aria-valid-attr-value**, aria-command-name, aria-dialog-name, aria-input-field-name, aria-toggle-field-name, aria-tooltip-name, aria-treeitem-name, nested-interactive |
-| 7.3 | scrollable-region-focusable |
-| 8.2 | **duplicate-id**, duplicate-id-active, **duplicate-id-aria** |
-| 8.3 | **html-has-lang** |
-| 8.4 | **html-lang-valid**, **html-xml-lang-mismatch** |
-| 8.5 | **document-title** |
-| 8.8 | **valid-lang** |
-| 9.1 | **heading-order**, **empty-heading**, **page-has-heading-one**, p-as-heading |
-| 9.2 | **landmark-one-main**, **region**, landmark-banner-is-top-level, landmark-contentinfo-is-top-level, landmark-main-is-top-level, landmark-complementary-is-top-level, landmark-no-duplicate-banner, landmark-no-duplicate-contentinfo, landmark-no-duplicate-main, landmark-unique |
-| 9.3 | list, listitem, definition-list, dlitem |
-| 10.4 | meta-viewport |
+| 5.2 | table-duplicate-name |
+| 5.4 | table-fake-caption *(exp.)* |
+| 5.6 | empty-table-header |
+| 5.7 | th-has-data-cells, td-headers-attr, td-has-header *(exp.)*, scope-attr-valid |
+| 6.1 *(i)* | label-content-name-mismatch |
+| 6.2 | link-name |
+| 7.1 | aria-allowed-attr, aria-conditional-attr, aria-deprecated-role, aria-prohibited-attr, aria-required-attr, aria-roles, aria-tab-name, aria-toggle-field-name, aria-valid-attr, aria-valid-attr-value, nested-interactive, aria-braille-equivalent, aria-tooltip-name, summary-name, aria-allowed-role, aria-dialog-name, aria-text, aria-treeitem-name |
+| 7.3 | frame-focusable-content, scrollable-region-focusable |
+| 8.2 | duplicate-id-aria |
+| 8.3 | html-has-lang, html-xml-lang-mismatch |
+| 8.4 | html-lang-valid |
+| 8.5 | document-title |
+| 8.8 | valid-lang |
+| 9.1 | heading-order, empty-heading, page-has-heading-one, p-as-heading *(exp.)* |
+| 9.2 | landmark-one-main, region, landmark-banner-is-top-level, landmark-contentinfo-is-top-level, landmark-main-is-top-level, landmark-no-duplicate-banner, landmark-no-duplicate-contentinfo, landmark-no-duplicate-main, landmark-unique |
+| 9.3 | list, listitem, aria-required-children, aria-required-parent, definition-list, dlitem |
+| 10.4 | meta-viewport, meta-viewport-large |
 | 10.6 | link-in-text-block |
-| 11.1 | **label**, **select-name**, form-field-multiple-labels, label-title-only |
-| 11.9 | **button-name**, **input-button-name** |
-| 11.13 | **autocomplete-valid** |
-| 12.6 | **bypass**, **region**, landmark-* |
-| 12.7 | **bypass**, **skip-link** |
-| 12.8 | **tabindex** |
-| 13.1 | meta-refresh, meta-refresh-no-exceptions |
+| 10.8 | aria-hidden-body, aria-hidden-focus |
+| 10.12 | avoid-inline-spacing |
+| 11.1 | label, select-name, aria-input-field-name, aria-meter-name, aria-progressbar-name |
+| 11.2 *(i)* | form-field-multiple-labels |
+| 11.9 | button-name, input-button-name, aria-command-name |
+| 11.13 | autocomplete-valid |
+| 12.7 | bypass, skip-link |
+| 12.8 | tabindex, focus-order-semantics *(exp.)* |
+| 13.1 | meta-refresh |
 | 13.8 | blink, marquee |
-| 13.9 | css-orientation-lock |
+| 13.9 *(i)* | css-orientation-lock *(exp.)* |
 
-Pour vérifier ces identifiants contre la version d’axe-core réellement installée :
+**Ignorées** (désactivées à l'exécution) : aria-roledescription, audio-caption, duplicate-id, duplicate-id-active, landmark-complementary-is-top-level (dépréciées) ; color-contrast-enhanced, identical-links-same-purpose, meta-refresh-no-exceptions (AAA) ; target-size (WCAG 2.2) ; hidden-content (informative) ; accesskeys (aucun critère) ; label-title-only (le RGAA accepte `title` comme étiquette).
+
+**Avertissements** : un « incomplete » de `frame-tested` (cadre non analysé) ou de `css-orientation-lock` (feuilles de style illisibles) devient un avertissement du détecteur, pas un constat.
+
+Bilan : **32 critères couverts** par axe, plus 5 critères indicatifs (1.2, 1.3, 6.1, 11.2, 13.9). Couvert ne veut pas dire vérifié en entier : « aucun problème détecté » n'est jamais « conforme ».
+
+Pour lister les règles de la version d'axe-core installée :
 
 ```bash
 node -e "const a=require('axe-core');console.log(a.getRules().map(r=>r.ruleId+'  ['+r.tags.join(', ')+']').join('\n'))"
 ```
-
-### Gains rapides
-
-46 règles axe-core listées ci-dessus ne sont pas encore rattachées à un critère. Les rattacher ne demande aucun nouveau code de détection : seulement une ligne par règle. À faire en priorité, avec une fixture de test pour chacune.
 
 ## Comment utiliser ce document
 
@@ -294,7 +299,7 @@ node -e "const a=require('axe-core');console.log(a.getRules().map(r=>r.ruleId+' 
 
 ## Pistes de priorisation
 
-- **Gains rapides** : rattacher les règles axe-core restantes (section ci-dessus) ; brancher Nu HTML Checker pour 8.2.
+- **Gains rapides** : brancher Nu HTML Checker pour 8.2 (règles axe-core toutes rattachées depuis l'étape 1.6).
 - **Sondes Playwright à fort rendement** : 10.4 (zoom), 10.7 (focus visible), 10.12 (espacement du texte), 13.9 (orientation), 13.2 (nouvelle fenêtre), 4.10 (son automatique).
 - **Fonctionnalité transverse** : l’échantillon multi-pages (indispensable pour 11.3 et 12.1 à 12.5, et pour le taux de conformité global).
 - **Second avis** : tester Asqatasun sur les mêmes fixtures pour transformer les `?` en `●`/`—`.

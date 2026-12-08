@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : zones</title>
+  </head>
+  <body>
+    <!-- landmark-no-duplicate-banner : deux en-têtes de page -->
+    <header><p>En-tête 1</p></header>
+    <header><p>En-tête 2</p></header>
+    <!-- landmark-unique : deux navigations sans nom distinct -->
+    <nav><a href="#haut">Accueil</a></nav>
+    <nav><a href="#haut">Plan</a></nav>
+    <main>
+      <h1>Zones mal construites</h1>
+      <!-- landmark-banner-is-top-level, landmark-contentinfo-is-top-level -->
+      <div id="banniere-imbriquee" role="banner">Bannière dans le contenu</div>
+      <div id="pied-imbrique" role="contentinfo">Pied dans le contenu</div>
+    </main>
+    <aside>
+      <!-- landmark-main-is-top-level, landmark-no-duplicate-main -->
+      <main id="principal-imbrique"><p>Second contenu principal</p></main>
+    </aside>
+    <!-- landmark-no-duplicate-contentinfo : deux pieds de page -->
+    <footer><p>Pied 1</p></footer>
+    <footer><p>Pied 2</p></footer>
+  </body>
+</html>

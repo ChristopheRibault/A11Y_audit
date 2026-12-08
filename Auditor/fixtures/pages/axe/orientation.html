@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>axe : orientation bloquée</title>
+    <style>
+      /* css-orientation-lock (13.9.1, expérimentale) : contenu pivoté en mode portrait */
+      @media screen and (orientation: portrait) {
+        html { transform: rotate(-90deg); }
+      }
+      @media screen and (orientation: landscape) {
+        html { transform: rotate(-90deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Orientation bloquée</h1>
+    </main>
+  </body>
+</html>

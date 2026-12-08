@@ -39,6 +39,7 @@ function convert(
     mapping,
     maxNodesPerRule: 10,
     expectedVersion: VERSION,
+    incompleteAsWarning: {},
     ...options,
   });
 }
@@ -280,5 +281,67 @@ describe('axeResultsToDetectorResult : ensemble du résultat', () => {
     for (const finding of all) {
       expect(findingSchema.parse(finding)).toEqual(finding);
     }
+  });
+});
+
+describe('axeResultsToDetectorResult : incomplete traités en avertissements', () => {
+  const asWarning = { 'frame-tested': 'Contenu d’un cadre non analysé par axe' };
+  const frameNode = (selector: string): NodeResult => ({ ...baseNode, target: [selector] });
+
+  it('un incomplete d’une telle règle donne un avertissement par règle, sans constat', () => {
+    const raw = results(
+      [],
+      [rule('frame-tested', { nodes: [frameNode('#cadre-a'), frameNode('#cadre-b')] })],
+    );
+    const { findings, warnings } = convert(raw, { incompleteAsWarning: asWarning });
+    expect(findings).toEqual([]);
+    expect(warnings).toEqual(['Contenu d’un cadre non analysé par axe : #cadre-a, #cadre-b']);
+  });
+
+  it('les niveaux de sélecteur d’un élément restent joints par « >> »', () => {
+    const raw = results(
+      [],
+      [rule('frame-tested', { nodes: [{ ...baseNode, target: [['#hote', '#cadre']] }] })],
+    );
+    const { warnings } = convert(raw, { incompleteAsWarning: asWarning });
+    expect(warnings).toEqual(['Contenu d’un cadre non analysé par axe : #hote >> #cadre']);
+  });
+
+  it('les autres incomplete restent des constats', () => {
+    const raw = results([], [rule('frame-tested'), rule('frame-title')]);
+    const { findings, warnings } = convert(raw, { incompleteAsWarning: asWarning });
+    expect(findings.map((f) => [f.ruleId, f.level])).toEqual([['frame-title', 'review']]);
+    expect(warnings).toHaveLength(1);
+  });
+
+  it('une violation d’une telle règle reste un constat', () => {
+    const custom: AxeRuleMapping = { ...mapping, 'frame-title': [{ criterion: '2.1' }] };
+    const raw = results([rule('frame-title')], [rule('frame-title')]);
+    const { findings, warnings } = convert(raw, {
+      mapping: custom,
+      incompleteAsWarning: { 'frame-title': 'Non déterminé' },
+    });
+    expect(findings.map((f) => [f.ruleId, f.level])).toEqual([['frame-title', 'certain']]);
+    expect(warnings).toEqual(['Non déterminé : .x']);
+  });
+
+  it('sans élément, pas d’avertissement', () => {
+    const raw = results([], [rule('frame-tested', { nodes: [] })]);
+    expect(convert(raw, { incompleteAsWarning: asWarning }).warnings).toEqual([]);
+  });
+});
+
+describe('axeResultsToDetectorResult : cibles indicatives', () => {
+  it('une cible indicative produit un constat comme les autres', () => {
+    const custom: AxeRuleMapping = {
+      'image-redundant-alt': [{ criterion: '1.3', test: '1.3.1', indicative: true }],
+    };
+    const { findings } = convert(results([], [rule('image-redundant-alt')]), { mapping: custom });
+    expect(only(findings)).toMatchObject({
+      criterion: '1.3',
+      test: '1.3.1',
+      ruleId: 'image-redundant-alt',
+      level: 'review',
+    });
   });
 });

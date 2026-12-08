@@ -49,6 +49,7 @@ describe('serveur de fixtures', () => {
     ['/harness/title.html', 'text/html; charset=utf-8'],
     ['/harness/assets/style.css', 'text/css; charset=utf-8'],
     ['/harness/assets/icon.svg', 'image/svg+xml'],
+    ['/axe/assets/son.wav', 'audio/wav'],
     ['/harness/assets/file.xyz', 'application/octet-stream'],
   ])('sert %s avec le type %s', async (path, contentType) => {
     const res = await rawRequest(server.baseUrl, path);

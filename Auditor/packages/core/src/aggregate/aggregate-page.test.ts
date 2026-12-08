@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createAxeDetector } from '../detectors/static/axe/axe-detector.ts';
 import { axeResultsToDetectorResult, type AxeRawResults } from '../detectors/static/axe/convert.ts';
 import imagesJson from '../detectors/static/axe/__fixtures__/images.json' with { type: 'json' };
-import { AXE_RULE_CRITERIA } from '../detectors/static/axe/mapping.ts';
+import { AXE_INCOMPLETE_AS_WARNING, AXE_RULE_CRITERIA } from '../detectors/static/axe/mapping.ts';
 import type { CriterionId, DetectorResult, DetectorRun, Finding, Level } from '../model/index.ts';
 import { loadRgaaReferential } from '../referential/index.ts';
 import { aggregatePage, type CriterionVerdict, type PageAggregation } from './aggregate-page.ts';
@@ -150,22 +150,20 @@ describe('aggregatePage : constats', () => {
     expect(verdict(aggregation, '1.1').findings).toEqual([a1, a2, b1]);
   });
 
-  it('constat hors de la couverture déclarée : compté, avec un avertissement', () => {
+  // Étape 1.6 : sans avertissement (une cible indicative produit des constats hors couverture).
+  it('constat hors de la couverture déclarée : compté, sans avertissement', () => {
     const run = succeeded('a', ['8.3'], { findings: [finding('8.5', 'certain')] });
     const aggregation = aggregate(run);
     expect(statusOf(aggregation, '8.5')).toBe('non_conforme');
-    expect(aggregation.warnings).toHaveLength(1);
-    expect(aggregation.warnings[0]).toContain('8.5');
-    expect(aggregation.warnings[0]).toContain('a');
+    expect(verdict(aggregation, '8.5').coveredBy).toEqual([]);
+    expect(aggregation.warnings).toEqual([]);
   });
 
-  it('plusieurs constats hors couverture sur le même critère : un seul avertissement', () => {
-    const run = succeeded('a', ['8.3'], {
-      findings: [finding('8.5', 'certain', 'r1'), finding('8.5', 'review', 'r2')],
-    });
+  it('constat « à vérifier » hors couverture : a_verifier, critère toujours non couvert', () => {
+    const run = succeeded('a', ['8.3'], { findings: [finding('1.3', 'review')] });
     const aggregation = aggregate(run);
-    expect(verdict(aggregation, '8.5').findings).toHaveLength(2);
-    expect(aggregation.warnings).toHaveLength(1);
+    expect(statusOf(aggregation, '1.3')).toBe('a_verifier');
+    expect(verdict(aggregation, '1.3').coveredBy).toEqual([]);
   });
 });
 
@@ -258,6 +256,16 @@ describe('aggregatePage : constats non rattachés', () => {
     expect(aggregation.warnings).toHaveLength(1);
     expect(aggregation.warnings[0]).toContain('14.1');
   });
+
+  // Étape 1.6 : remplace le test de dédoublonnage de l'avertissement « hors couverture », retiré.
+  it('plusieurs constats sur un même critère absent du référentiel : un seul avertissement', () => {
+    const run = succeeded('a', ['14.1'], {
+      findings: [finding('14.1', 'certain', 'r1'), finding('14.1', 'review', 'r2')],
+    });
+    const aggregation = aggregate(run);
+    expect(aggregation.unmapped).toHaveLength(2);
+    expect(aggregation.warnings).toHaveLength(1);
+  });
 });
 
 describe('aggregatePage : propriétés', () => {
@@ -280,12 +288,13 @@ describe('aggregatePage : propriétés', () => {
 });
 
 describe('aggregatePage : cas réaliste (détecteur axe, page « images »)', () => {
-  it('1.1 non_conforme, les 18 autres critères couverts sans problème détecté, le reste non évalué', () => {
+  it('1.1 non_conforme, les 31 autres critères couverts sans problème détecté, le reste non évalué', () => {
     const detector = createAxeDetector();
     const result = axeResultsToDetectorResult(imagesJson as AxeRawResults, {
       mapping: AXE_RULE_CRITERIA,
       maxNodesPerRule: 10,
       expectedVersion: detector.version,
+      incompleteAsWarning: AXE_INCOMPLETE_AS_WARNING,
     });
     const run: DetectorRun = {
       detector: detector.id,
@@ -305,8 +314,8 @@ describe('aggregatePage : cas réaliste (détecteur axe, page « images »)', ()
     expect(byStatus('aucun_probleme_detecte')).toEqual(
       detector.criteria.filter((c) => c !== '1.1'),
     );
-    expect(byStatus('aucun_probleme_detecte')).toHaveLength(18);
-    expect(byStatus('non_evalue')).toHaveLength(87);
+    expect(byStatus('aucun_probleme_detecte')).toHaveLength(31);
+    expect(byStatus('non_evalue')).toHaveLength(74);
     expect(aggregation.unmapped).toEqual([]);
     expect(aggregation.warnings).toEqual([]);
   });
