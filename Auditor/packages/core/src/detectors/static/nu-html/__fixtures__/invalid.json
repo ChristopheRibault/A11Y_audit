@@ -1,0 +1,66 @@
+{
+  "version": "26.11.28 (c15d66a)",
+  "messages": [
+    {
+      "type": "error",
+      "lastLine": 6,
+      "lastColumn": 19,
+      "firstColumn": 17,
+      "message": "CSS: “colr”: Property “colr” doesn't exist.",
+      "extract": "p { colr: red; }\n  ",
+      "hiliteStart": 10,
+      "hiliteLength": 3
+    },
+    {
+      "type": "error",
+      "lastLine": 14,
+      "lastColumn": 22,
+      "firstColumn": 7,
+      "message": "Duplicate ID “doublon”.",
+      "extract": "/p>\n      <p id=\"doublon\">Second",
+      "hiliteStart": 10,
+      "hiliteLength": 16
+    },
+    {
+      "type": "info",
+      "lastLine": 13,
+      "lastColumn": 22,
+      "firstColumn": 7,
+      "subType": "warning",
+      "message": "The first occurrence of ID “doublon” was here.",
+      "extract": "-->\n      <p id=\"doublon\">Premie",
+      "hiliteStart": 10,
+      "hiliteLength": 16
+    },
+    {
+      "type": "error",
+      "lastLine": 16,
+      "lastColumn": 15,
+      "firstColumn": 11,
+      "message": "Element “div” not allowed as child of element “ul” in this context. (Suppressing further errors from this subtree.)",
+      "extract": "      <ul><div>Pas un",
+      "hiliteStart": 10,
+      "hiliteLength": 5
+    },
+    {
+      "type": "error",
+      "lastLine": 18,
+      "lastColumn": 40,
+      "firstColumn": 29,
+      "message": "The element “a” with the attribute “href” must not appear as a descendant of the “button” element.",
+      "extract": "=\"button\"><a href=\"#\">Lien d",
+      "hiliteStart": 10,
+      "hiliteLength": 12
+    },
+    {
+      "type": "error",
+      "lastLine": 20,
+      "lastColumn": 24,
+      "firstColumn": 7,
+      "message": "The “font” element is obsolete. Use CSS instead.",
+      "extract": "-->\n      <font color=\"red\">Texte<",
+      "hiliteStart": 10,
+      "hiliteLength": 18
+    }
+  ]
+}

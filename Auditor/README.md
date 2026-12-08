@@ -19,6 +19,8 @@ Le projet de l'outil de pré-audit RGAA. Présentation générale, avertissement
   pnpm setup:browsers
   ```
 
+- **Java 11 ou plus** (commande `java`), pour le Nu Html Checker (validation du code, critère 8.2), exécuté en local et jamais via le service en ligne du W3C. Le validateur lui-même (`vnu.jar`) est fourni par la dépendance `vnu-jar` ; son script d'installation, qui téléchargerait un Java, est désactivé (`pnpm-workspace.yaml`). Sans Java, le critère 8.2 reste « non évalué » et les tests d'intégration du validateur échouent. Sur macOS : `brew install openjdk`.
+
 ## Installation
 
 Toutes les commandes se lancent depuis le dossier `Auditor/` :
@@ -54,7 +56,8 @@ Auditor/
 │           ├── aggregate/     Agrégateur : exécutions des détecteurs → verdicts proposés par critère
 │           ├── collect/       Collecteur : ouverture d'une page et instantané (DOM, capture…)
 │           ├── detectors/     Détecteurs statiques : axe (axe-core et sa correspondance RGAA),
-│           │                  html-checks (contrôles maison), dom-inventory (« non applicable »)
+│           │                  html-checks (contrôles maison), nu-html (Nu Html Checker),
+│           │                  dom-inventory (« non applicable »)
 │           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
 │           ├── orchestrate/   Orchestrateur : collecte, détecteurs isolés, agrégation d'une page
 │           ├── referential/   Référentiel RGAA 4.1.2 officiel et son chargement

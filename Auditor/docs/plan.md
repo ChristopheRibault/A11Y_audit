@@ -67,11 +67,12 @@ la règle « jamais conforme par défaut » sur une seule page ; l'agrégation c
   Inventaire du DOM (images, cadres, médias, formulaires, tableaux…) : seule source des propositions « non applicable » (décidé en 1.4 : les règles axe `inapplicable` ne suffisent pas seules, ex. vidéo intégrée par `iframe`).
   Tests : fixtures positives et négatives.
 
-- [ ] **1.8 Nu Html Checker (8.2)**
+- [x] **1.8 Nu Html Checker (8.2)**
   Adaptateur + correspondance message → critère. Exécution locale uniquement (décidé) : Java ou conteneur, à choisir dans la spec. Le service en ligne du W3C est exclu (il recevrait le HTML des sites audités).
   Tests : sorties du validateur enregistrées (unitaires) ; une fixture invalide (intégration, si le validateur local est disponible).
 
 **Jalon A** : `a11y-audit <url> --json` sur les fixtures et sur une page W3C « Before » ; comparer avec les défauts documentés par le W3C.
+Fait le 8 décembre 2026 (accueil « Before » et « After » de la démo W3C BAD) : « Before » → 1.1, 3.2, 6.2, 8.1, 8.3, 11.1 non conformes, 8.2, 9.1, 9.2 à vérifier ; « After » → aucun non conforme, 3.2 (contrastes non calculables), 8.2 (doctype HTML 4.01) et 9.2 (page sans zones) à vérifier. Retour : message distinct quand la page n'a pas de doctype (nu-html).
 
 ## Phase 2 : tests dynamiques
 

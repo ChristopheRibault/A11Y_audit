@@ -144,7 +144,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | 8.1 | Type de document défini (doctype) | 4.1.1 | 🟢 | — | ● | — | ● | ? | — | Détecteur `html-checks` (1.7) : doctype absent ou mal placé (certain), inhabituel (à vérifier) ; axe ne le vérifie pas. |
-| 8.2 | Code source valide | 4.1.1 | 🟢 | ◐ | — | — | ● | ? | ? | Nu HTML Checker est la référence ; lire les cas particuliers du RGAA. |
+| 8.2 | Code source valide | 4.1.1 | 🟢 | ◐ | — | — | ● | ? | ? | Détecteur `nu-html` (1.8) : Nu Html Checker local sur le DOM rendu ; erreurs CSS et de doctype écartées ; défauts réparés par le navigateur (attribut doublé…) non vus. |
 | 8.3 | Langue par défaut présente | 3.1.1 | 🟢 | ● | — | — | — | ? | ? |  |
 | 8.4 | Code de langue par défaut pertinent | 3.1.1 | 🟡 | ● | — | ◐ | ◐ | ? | ? | Comparer la langue détectée du texte à l’attribut lang (IA ou bibliothèque de détection). |
 | 8.5 | Titre de page présent | 2.4.2 | 🟢 | ● | — | — | — | ? | ? |  |

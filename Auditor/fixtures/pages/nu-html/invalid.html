@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Nu Html Checker : code invalide</title>
+    <style>
+      /* Erreur CSS : ignorée (le 8.2 porte sur le HTML) */
+      p { colr: red; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Code invalide</h1>
+      <!-- id en double : erreur -->
+      <p id="doublon">Premier</p>
+      <p id="doublon">Second</p>
+      <!-- div enfant de ul : erreur -->
+      <ul><div>Pas un élément de liste</div></ul>
+      <!-- lien dans un bouton : erreur -->
+      <button type="button"><a href="#">Lien dans un bouton</a></button>
+      <!-- élément obsolète : erreur -->
+      <font color="red">Texte</font>
+      <!-- attribut doublé : réparé par le navigateur, invisible dans le DOM rendu -->
+      <span title="un" title="deux">Attribut doublé</span>
+      <!-- div dans p : arbre réparé par le navigateur, invisible dans le DOM rendu -->
+      <p><div>Bloc dans un paragraphe</div></p>
+    </main>
+  </body>
+</html>

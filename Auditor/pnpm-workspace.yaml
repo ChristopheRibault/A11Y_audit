@@ -7,3 +7,8 @@ saveExact: true
 
 # Refuse d'installer avec un Node hors de "engines" (package.json racine).
 engineStrict: true
+
+# Scripts d'installation des dépendances : refusés sauf accord explicite.
+# vnu-jar : son postinstall télécharge un Java quand il n'en trouve pas ; Java est un prérequis (spec 1.8).
+allowBuilds:
+  vnu-jar: false

@@ -1,0 +1,36 @@
+{
+  "version": "26.11.28 (c15d66a)",
+  "messages": [
+    {
+      "type": "error",
+      "lastLine": 1,
+      "lastColumn": 90,
+      "firstColumn": 1,
+      "message": "Obsolete doctype. Expected “<!DOCTYPE html>”.",
+      "extract": "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\"><html ",
+      "hiliteStart": 0,
+      "hiliteLength": 90
+    },
+    {
+      "type": "error",
+      "lastLine": 8,
+      "lastColumn": 20,
+      "firstColumn": 5,
+      "message": "Duplicate ID “doublon”.",
+      "extract": "r</p>\n    <p id=\"doublon\">Second",
+      "hiliteStart": 10,
+      "hiliteLength": 16
+    },
+    {
+      "type": "info",
+      "lastLine": 7,
+      "lastColumn": 20,
+      "firstColumn": 5,
+      "subType": "warning",
+      "message": "The first occurrence of ID “doublon” was here.",
+      "extract": "1 -->\n    <p id=\"doublon\">Premie",
+      "hiliteStart": 10,
+      "hiliteLength": 16
+    }
+  ]
+}

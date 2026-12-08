@@ -1,0 +1,15 @@
+{
+  "version": "26.11.28 (c15d66a)",
+  "messages": [
+    {
+      "type": "error",
+      "lastLine": 1,
+      "lastColumn": 16,
+      "firstColumn": 1,
+      "message": "Start tag seen without seeing a doctype first. Expected “<!DOCTYPE html>”.",
+      "extract": "<html lang=\"fr\"><head>",
+      "hiliteStart": 0,
+      "hiliteLength": 16
+    }
+  ]
+}

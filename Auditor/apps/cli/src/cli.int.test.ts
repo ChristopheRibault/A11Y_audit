@@ -40,14 +40,15 @@ describe('runCli : audit d’une page', () => {
     expect(out.stdout).toContain('pas un audit officiel');
     // Étape 1.7 : html-checks couvre 8.1 ; dom-inventory propose « non applicable » pour les cadres
     // (2.1, 2.2) et les tableaux (5.1 à 5.8), absents de la page.
+    // Étape 1.8 : nu-html trouve trois alternatives manquantes, invalides en HTML (8.2 non conforme).
     expect(out.stdout).toContain(
-      'Non conformes : 1   À vérifier : 0   Aucun problème détecté : 26   Non applicables : 10   Non évalués : 69',
+      'Non conformes : 2   À vérifier : 0   Aucun problème détecté : 25   Non applicables : 10   Non évalués : 69',
     );
-    expect(out.stdout).toContain('Non conformes : 1.1 (6 constats)');
+    expect(out.stdout).toContain('Non conformes : 1.1 (6 constats), 8.2 (3 constats)');
     expect(out.stdout).toContain('À vérifier : aucun');
     expect(out.stdout).toContain('Constats non rattachés : 0');
     expect(out.stdout).toMatch(
-      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\)/,
+      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\)/,
     );
     expect(state).toEqual({ opened: 1, closed: 1 });
   });
