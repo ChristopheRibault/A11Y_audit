@@ -41,6 +41,8 @@ export interface FocusTool {
   describe(el: Element): FocusTarget;
   /** Élément enregistré sous ce `uid`. */
   elementOf(uid: number): Element | undefined;
+  /** Identifiant de l'élément (l'enregistre s'il est nouveau), sans le décrire. */
+  uidOf(el: Element): number;
 }
 
 /** Longueur d'extrait conservée dans la page, avant la troncature commune côté Node. */
@@ -212,6 +214,7 @@ function installFocusTool(rawHtmlLength: number): void {
     },
     describe,
     elementOf: (uid) => elements[uid],
+    uidOf,
   };
   (window as unknown as { __a11yFocus: FocusTool }).__a11yFocus = tool;
 }

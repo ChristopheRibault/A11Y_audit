@@ -49,6 +49,7 @@ describe('runCli : audit d’une page', () => {
     // Étape 2.3 : skip-link ne trouve aucun lien d'évitement (12.7 : aucun problème → à vérifier).
     // Étape 2.4 : reflow couvre 10.11, sans débordement à 320 px (non évalués : 68 → 67).
     // Étape 2.5 : focus-visible couvre 10.7 ; bouton image et zone de carte au style natif (67 → 66).
+    // Étape 2.6 : text-zoom et text-spacing (10.4, 10.12, déjà couverts par axe) : rien ne déborde.
     expect(out.stdout).toContain(
       'Non conformes : 2   À vérifier : 1   Aucun problème détecté : 27   Non applicables : 10   Non évalués : 66',
     );
@@ -56,7 +57,7 @@ describe('runCli : audit d’une page', () => {
     expect(out.stdout).toContain('À vérifier : 12.7 (1 constat)');
     expect(out.stdout).toContain('Constats non rattachés : 0');
     expect(out.stdout).toMatch(
-      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\) ; skip-link 1\.0\.0, réussi \(\d+ ms\) ; reflow 1\.0\.0, réussi \(\d+ ms\) ; focus-visible 1\.0\.0, réussi \(\d+ ms\)/,
+      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\) ; skip-link 1\.0\.0, réussi \(\d+ ms\) ; reflow 1\.0\.0, réussi \(\d+ ms\) ; focus-visible 1\.0\.0, réussi \(\d+ ms\) ; text-zoom 1\.0\.0, réussi \(\d+ ms\) ; text-spacing 1\.0\.0, réussi \(\d+ ms\)/,
     );
     expect(state).toEqual({ opened: 1, closed: 1 });
   });

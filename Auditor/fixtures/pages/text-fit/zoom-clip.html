@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Texte agrandi et espacé : navigation de hauteur fixe qui coupe à 640 px</title>
+    <style>
+      #menu { display: flex; flex-wrap: wrap; gap: 1em; height: 2.5em; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <nav id="menu" aria-label="Principale">
+      <a href="/rubrique-1">Rubrique numéro 1</a>
+      <a href="/rubrique-2">Rubrique numéro 2</a>
+      <a href="/rubrique-3">Rubrique numéro 3</a>
+      <a href="/rubrique-4">Rubrique numéro 4</a>
+      <a href="/rubrique-5">Rubrique numéro 5</a>
+      <a href="/rubrique-6">Rubrique numéro 6</a>
+    </nav>
+    <div id="galerie" style="height: 60px; overflow: hidden">
+      <img src="assets/vignette.svg" width="300" height="50" alt="Vignette 1"><img src="assets/vignette.svg" width="300" height="50" alt="Vignette 2"><img src="assets/vignette.svg" width="300" height="50" alt="Vignette 3">
+    </div>
+    <div id="large" style="width: 900px">La page reste lisible quand on agrandit le texte ou ses espacements. La page reste lisible quand on agrandit le texte ou ses espacements. </div>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Texte agrandi : bandeau réduit par un script à l'image qui suit le redimensionnement</title>
+  </head>
+  <body>
+    <div id="bandeau" style="width: 300px">Un texte assez long pour tenir sur deux lignes dans une boîte étroite.</div>
+    <script>
+      // Redimensionnement traité à l'image suivante (motif courant pour limiter les calculs).
+      window.addEventListener('resize', () => {
+        requestAnimationFrame(() => {
+          if (window.innerWidth < 700) {
+            document.getElementById('bandeau').style.cssText = 'width: 300px; height: 1.2em; overflow: hidden';
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -32,7 +32,7 @@ Document de travail du projet : pour chacun des 106 critères du RGAA 4.1, quels
 | Colonne | Outil | Rôle dans le projet |
 |---|---|---|
 | **axe** | axe-core (via `@axe-core/playwright`) | Moteur de règles WCAG exécuté sur la page rendue. Déjà branché. Les identifiants de règles sont listés plus bas. |
-| **Playwright** | Navigateur piloté : collecte du DOM, contrôles maison, sondes dynamiques | Mesures que seul un navigateur permet : clavier, focus, fenêtre de 320 px, zoom, états. Déjà branché pour 8.1, 11.1 (partiel), 7.3 (partiel), 10.7, 10.11, 12.7, 12.9. |
+| **Playwright** | Navigateur piloté : collecte du DOM, contrôles maison, sondes dynamiques | Mesures que seul un navigateur permet : clavier, focus, fenêtre de 320 px, zoom, états. Déjà branché pour 8.1, 11.1 (partiel), 7.3 (partiel), 10.4, 10.7, 10.11, 10.12, 12.7, 12.9. |
 | **IA** | LLM (Anthropic, Mistral, etc.) | Jugement de pertinence sur des extraits de page ; avec vision, sur des captures. Déjà branché pour 1.3, 6.1, 8.6, 11.2 (texte seulement). |
 | **Nu HTML** | Nu Html Checker (validateur W3C) | Validité du code source (8.1, 8.2) et erreurs de structure. Pas encore branché. |
 | **Asqatasun** | Moteur libre d’audit RGAA (tests RGAA natifs) | Utilisé par l’observatoire de l’accessibilité numérique, qui annonce couvrir 45 % du RGAA (117 tests sur 257). Bon candidat comme second avis RGAA. Pas encore branché. |
@@ -170,7 +170,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | 10.1 | Feuilles de styles utilisées pour la présentation | 1.3.1 · 1.3.2 | 🟡 | — | ○ | — | ◐ | ? | — |  |
 | 10.2 | Contenu visible présent quand les CSS sont désactivées | 1.3.2 | 🟡 | — | ○ | ◐ v | — | — | — |  |
 | 10.3 | Information compréhensible quand les CSS sont désactivées | 1.3.2 | 🔴 | — | ○ | ◐ v | — | — | — |  |
-| 10.4 | Texte lisible à 200 % de taille de caractères | 1.4.4 | 🟡 | ◐ | ○ | — | — | — | ? | Simuler avec une fenêtre de 640 px ; la vérification finale reste manuelle. |
+| 10.4 | Texte lisible à 200 % de taille de caractères | 1.4.4 | 🟡 | ◐ | ◐ v | — | — | — | ? | Règles axe `meta-viewport`, `meta-viewport-large` ; détecteur `text-zoom` (2.6) : fenêtre ramenée de 1280 à 640 px sans rechargement (zoom graphique de 200 %), boîtes de texte mesurées avant et après ; texte nouvellement coupé (`overflow: hidden`) ou qui déborde de sa boîte → « à vérifier » (toujours `review`). Zoom du texte seul non simulé ; la vérification finale reste manuelle. |
 | 10.5 | Déclarations CSS de couleurs de fond et de police correctes | 1.4.3 | 🟡 | — | ○ | — | — | ? | — |  |
 | 10.6 | Liens non évidents visibles par rapport au texte environnant | 1.4.1 | 🟡 | ◐ | — | — | — | — | ? |  |
 | 10.7 | Prise de focus visible | 2.4.7 · 1.4.1 | 🟡 | — | ○ | ◐ v | — | — | — | Détecteur `focus-visible` (2.5) : parcours au clavier, zone de l'élément (agrandie de 32 px) capturée avec et sans focus, comparée octet pour octet ; captures identiques ou élément invisible au focus → « à vérifier » (toujours `review`). Contraste de l'indicateur non mesuré. |
@@ -178,7 +178,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | 10.9 | Information non donnée uniquement par la forme, la taille ou la position | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
 | 10.10 | Idem 10.9, mise en œuvre pertinente | 1.3.3 · 1.4.1 | 🔴 | — | — | ◐ v | — | — | — |  |
 | 10.11 | Contenus sans défilement horizontal à 320 px (vertical à 256 px de haut) | 1.4.10 | 🟢 | — | ● | — | — | — | — | Détecteur `reflow` (2.4) : fenêtre réduite à 320 × 256 sans rechargement (agrandissement à 400 %), défilement horizontal mesuré, éléments responsables désignés ; hors exceptions → non conforme ; tableau, image, vidéo, contenu intégré, code → à vérifier ; fenêtre qui coupe (`overflow-x: hidden`) → à vérifier. 10.11.2 (lecture verticale) non mesuré. |
-| 10.12 | Espacement du texte redéfinissable sans perte | 1.4.12 | 🟡 | ◐ | ○ | — | — | — | — |  |
+| 10.12 | Espacement du texte redéfinissable sans perte | 1.4.12 | 🟡 | ◐ | ◐ v | — | — | — | — | Règle axe `avoid-inline-spacing` ; détecteur `text-spacing` (2.6) : feuille d'espacement du WCAG (interlignage 1,5, paragraphes 2, lettres 0,12, mots 0,16) ajoutée au document et aux racines fantômes, y compris sous CSP stricte ; texte nouvellement coupé ou qui déborde → « à vérifier » (toujours `review`). Chevauchement réel non mesuré. |
 | 10.13 | Contenus additionnels au survol/focus contrôlables | 1.4.13 | 🔴 | — | ○ | — | — | — | — |  |
 | 10.14 | Contenus additionnels en CSS seul accessibles au clavier et au pointeur | 2.1.1 | 🔴 | — | ○ | — | — | — | — |  |
 

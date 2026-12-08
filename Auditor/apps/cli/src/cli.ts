@@ -11,6 +11,8 @@ import {
   createFocusVisibleDetector,
   createReflowDetector,
   createSkipLinkDetector,
+  createTextSpacingDetector,
+  createTextZoomDetector,
   createNuHtmlDetector,
   engine,
   loadRgaaReferential,
@@ -106,6 +108,8 @@ async function audit(
       createSkipLinkDetector(),
       createReflowDetector(),
       createFocusVisibleDetector(),
+      createTextZoomDetector(),
+      createTextSpacingDetector(),
     ],
     referential,
     // Sans --out : entrepôt en mémoire de l'orchestrateur (captures perdues, références citées).

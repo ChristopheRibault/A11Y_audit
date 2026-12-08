@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Texte agrandi et espacé : boîte qui déborde à cause d'une racine fantôme</title>
+  </head>
+  <body>
+    <div id="enveloppe" style="height: 90px; width: 300px">
+      <p style="margin: 0">Introduction</p>
+      <div id="hote"></div>
+    </div>
+    <script>
+      document.getElementById('hote').attachShadow({ mode: 'open' }).innerHTML =
+        '<div id="boite" style="height: 40px; width: 300px">Un texte assez long pour tenir sur deux lignes dans une boîte étroite.</div>';
+    </script>
+  </body>
+</html>

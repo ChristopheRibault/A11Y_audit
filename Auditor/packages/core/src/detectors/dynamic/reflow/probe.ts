@@ -1,4 +1,5 @@
 import type { Page } from 'playwright-core';
+import { afterTwoFrames } from '../frames.ts';
 import { installFocusToolIn, truncated, type FocusTarget, type FocusTool } from '../focus-tool.ts';
 
 /** Fenêtre réduite : 1280 × 1024 agrandie à 400 % (spec 2.4 §3). */
@@ -175,18 +176,9 @@ const measureReflow = (max: number): Omit<ReflowProbe, 'viewport'> => {
 export async function probeReflow(page: Page): Promise<ReflowProbe> {
   await page.setViewportSize(REFLOW_VIEWPORT);
   await installFocusToolIn(page);
-  // Deux images d'animation : un script qui recalcule la mise en page à l'image suivant le
-  // « resize » passe avant la mesure (fixture resize-script.html, rouge sans attente).
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve();
-          });
-        });
-      }),
-  );
+  // Un script qui recalcule la mise en page à l'image suivant le « resize » passe avant la mesure
+  // (fixture resize-script.html, rouge sans attente).
+  await afterTwoFrames(page);
   const raw = await page.evaluate(measureReflow, MAX_REFLOW_OFFENDERS);
   return {
     viewport: { ...REFLOW_VIEWPORT },

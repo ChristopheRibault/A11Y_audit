@@ -13,6 +13,7 @@ export * from './detectors/dynamic/focus-visible/index.ts';
 export * from './detectors/dynamic/keyboard/index.ts';
 export * from './detectors/dynamic/reflow/index.ts';
 export * from './detectors/dynamic/skip-link/index.ts';
+export * from './detectors/dynamic/text-fit/index.ts';
 export * from './detectors/static/axe/index.ts';
 export * from './detectors/static/dom-inventory/index.ts';
 export * from './detectors/static/html-checks/index.ts';

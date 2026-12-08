@@ -59,7 +59,8 @@ Auditor/
 │           ├── detectors/     Détecteurs dynamiques : keyboard (parcours au clavier, 12.9 et 7.3),
 │           │                  skip-link (lien d'évitement, 12.7), reflow (défilement à 320 px, 10.11),
 │           │                  focus-visible (prise de focus visible, 10.7),
-│           │                  focus-tool (outil de page commun) ;
+│           │                  text-fit (texte à 200 %, 10.4, et espacement du texte, 10.12),
+│           │                  focus-tool et frames (outils de page communs) ;
 │           │                  statiques : axe (axe-core et sa correspondance RGAA),
 │           │                  html-checks (contrôles maison), nu-html (Nu Html Checker),
 │           │                  dom-inventory (« non applicable »)
