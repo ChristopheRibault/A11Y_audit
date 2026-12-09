@@ -11,3 +11,22 @@ describe('engine', () => {
     expect(engine.version).toBe(pkg.version);
   });
 });
+
+describe('API publique : passerelle LLM', () => {
+  it('exporte passerelle, budget, clients et erreurs', async () => {
+    const api = await import('./index.ts');
+    expect(Object.keys(api)).toEqual(
+      expect.arrayContaining([
+        'createLlmGateway',
+        'createLlmBudget',
+        'createLlmClient',
+        'createAnthropicClient',
+        'createOpenAiCompatibleClient',
+        'createFakeLlmClient',
+        'LlmError',
+        'LlmConfigError',
+        'UnknownModelPriceError',
+      ]),
+    );
+  });
+});

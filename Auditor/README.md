@@ -65,13 +65,15 @@ Auditor/
 │           │                  statiques : axe (axe-core et sa correspondance RGAA),
 │           │                  html-checks (contrôles maison), nu-html (Nu Html Checker),
 │           │                  dom-inventory (« non applicable »)
+│           ├── llm/           Passerelle LLM : clients Anthropic et compatible OpenAI, client factice,
+│           │                  réponse validée par Zod, nouvelles tentatives, plafond de coût
 │           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
 │           ├── orchestrate/   Orchestrateur : collecte, détecteurs isolés (statiques puis dynamiques,
 │           │                  page neuve pour chaque dynamique), agrégation d'une page
 │           ├── referential/   Référentiel RGAA 4.1.2 officiel et son chargement
 │           ├── report/        Rapport JSON d'une page (format versionné)
 │           └── test-support/  Outils de test (harnais navigateur : serveur des fixtures, openFixture,
-│                              useDetectorContext)
+│                              useDetectorContext ; serveur HTTP qui imite un fournisseur LLM)
 ├── fixtures/
 │   └── pages/             Pages HTML servies en local aux tests d'intégration (un dossier par famille)
 └── docs/

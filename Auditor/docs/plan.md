@@ -114,7 +114,7 @@ Fait le 9 décembre 2026 sur l'accueil de cnil.fr, service-public.fr et de la d�
 
 ## Phase 3 : jugement par IA
 
-- [ ] **3.1 Passerelle LLM**
+- [x] **3.1 Passerelle LLM** (spec : `docs/specs/3.1-passerelle-llm.md`)
   Interface `LlmClient`, fournisseurs Anthropic et compatible OpenAI, réponse validée par Zod, nouvelle tentative, plafond de coût, client factice pour les tests.
   Tests : uniquement avec le client factice (réponse valide, JSON invalide, délai dépassé, budget atteint).
 
