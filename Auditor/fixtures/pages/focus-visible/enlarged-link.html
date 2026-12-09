@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : liens étendus à toute la carte, contour autour de la carte</title>
+    <style>
+      .carte {
+        position: relative; width: 300px; height: 250px; margin: 40px;
+        display: flex; align-items: center; justify-content: center; border: 1px solid #ccc;
+      }
+      .carte a { outline: none; }
+      /* Le lien couvre toute la carte ; son indicateur de focus est dessiné autour de la carte. */
+      .carte a::before { content: ''; position: absolute; inset: 0; }
+      .carte a:focus-visible::before { outline: 3px solid #000; }
+      .carte.muette a:focus-visible::before { outline: none; }
+    </style>
+  </head>
+  <body>
+    <div class="carte"><h2><a id="logement" href="/logement">Logement</a></h2></div>
+    <div class="carte"><h2><a id="travail" href="/travail">Travail</a></h2></div>
+    <div class="carte muette"><h2><a id="sans" href="/sans">Sans indicateur</a></h2></div>
+  </body>
+</html>

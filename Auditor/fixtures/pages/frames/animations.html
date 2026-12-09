@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Attente des animations : transitions courte et longue, animation sans fin</title>
+    <style>
+      #fondu { transition: opacity 300ms linear; }
+      #lent { transition: opacity 10s linear; }
+      .eteint { opacity: 0; }
+      @keyframes tourne { to { transform: rotate(360deg); } }
+      #tourne { display: inline-block; animation: tourne 1s linear infinite; }
+    </style>
+  </head>
+  <body>
+    <p id="fondu">Transition de 300 ms.</p>
+    <p id="lent">Transition de 10 s.</p>
+    <p><span id="tourne">⟳</span> Animation sans fin.</p>
+  </body>
+</html>

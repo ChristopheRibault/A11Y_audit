@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Texte agrandi : carte de hauteur fixe et bandeau de largeur fixe dont seule l'image déborde à 640 px</title>
+    <style>
+      @media (max-width: 700px) {
+        #carte { height: 120px; }
+        #bandeau { width: 300px; overflow: hidden; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="carte">
+      <p>Actualité</p>
+      <img src="assets/vignette.svg" width="300" height="200" alt="">
+    </div>
+    <div id="bandeau">
+      <p>Partenaires</p>
+      <img src="assets/vignette.svg" width="500" height="50" alt="" style="display: block">
+    </div>
+  </body>
+</html>

@@ -27,16 +27,31 @@ export interface OverflowCandidate {
 
 type Axis = OverflowCandidate['axis'];
 
+export interface NewOverflowsOptions {
+  /** Retenir un débordement horizontal visible (défaut : oui ; le zoom passe `false`, spec 2.8 §3). */
+  horizontalVisible?: boolean;
+}
+
 /** Axe retenu : excédent de plus de 1 px après, pas avant, et boîte qui ne défile pas. */
-function isNewOnAxis(after: BoxMeasure, before: BoxMeasure | undefined, axis: Axis): boolean {
+function isNewOnAxis(
+  after: BoxMeasure,
+  before: BoxMeasure,
+  axis: Axis,
+  horizontalVisible: boolean,
+): boolean {
   const now = after[axis];
-  return now.mode !== 'scroll' && now.excess > 1 && !((before?.[axis].excess ?? 0) > 1);
+  if (!horizontalVisible && axis === 'horizontal' && now.mode === 'visible') return false;
+  return now.mode !== 'scroll' && now.excess > 1 && !(before[axis].excess > 1);
 }
 
 /** Débordement nouveau d'une boîte, sur l'axe du plus grand excédent (vertical à égalité). */
-function candidate(after: BoxMeasure, before: BoxMeasure | undefined): OverflowCandidate | null {
+function candidate(
+  after: BoxMeasure,
+  before: BoxMeasure,
+  horizontalVisible: boolean,
+): OverflowCandidate | null {
   const axes = (['vertical', 'horizontal'] as const).filter((axis) =>
-    isNewOnAxis(after, before, axis),
+    isNewOnAxis(after, before, axis, horizontalVisible),
   );
   const [first, second] = axes;
   if (first === undefined) return null;
@@ -50,10 +65,20 @@ function candidate(after: BoxMeasure, before: BoxMeasure | undefined): OverflowC
   };
 }
 
-/** Débordements nouveaux (spec 2.6 §4), dans l'ordre de `after`. Pure. */
-export function newOverflows(before: BoxMeasure[], after: BoxMeasure[]): OverflowCandidate[] {
+/**
+ * Débordements nouveaux (spec 2.6 §4, 2.8 §2 et §3), dans l'ordre de `after`. Un élément absent de
+ * `before` (apparu avec la transformation : mise en page de cette largeur) est ignoré. Pure.
+ */
+export function newOverflows(
+  before: BoxMeasure[],
+  after: BoxMeasure[],
+  { horizontalVisible = true }: NewOverflowsOptions = {},
+): OverflowCandidate[] {
   const previous = new Map(before.map((box) => [box.uid, box]));
-  const candidates = after.flatMap((box) => candidate(box, previous.get(box.uid)) ?? []);
+  const candidates = after.flatMap((box) => {
+    const old = previous.get(box.uid);
+    return old === undefined ? [] : (candidate(box, old, horizontalVisible) ?? []);
+  });
   const containerOf = new Map(after.map((box) => [box.uid, box.container]));
   const retained = new Set(candidates.map((c) => c.uid));
   /** Un élément retenu a-t-il `uid` parmi ses ancêtres mesurés ? */

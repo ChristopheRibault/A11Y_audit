@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : bandeau de cookies fixé qui recouvre le pied de page</title>
+    <style>
+      body { margin: 0; padding-top: 60px; }
+      header { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: #fff; }
+      /* Pastille du compteur posée sur l'icône du panier, dans le même en-tête fixé. */
+      #panier { position: absolute; left: 20px; top: 10px; width: 40px; height: 40px; }
+      #compteur {
+        position: absolute; left: 30px; top: 20px; width: 20px; height: 20px;
+        background: #c00; color: #fff; font-size: 12px; text-align: center; border-radius: 50%;
+      }
+      main { padding: 20px; }
+      #contenu { height: 2000px; }
+      footer { padding: 10px 20px; }
+      #cookies {
+        position: fixed; bottom: 0; left: 0; right: 0; height: 200px;
+        background: #eee; border-top: 1px solid #999;
+      }
+      #cookies p { position: absolute; inset: 0; margin: 0; padding: 20px; }
+      #cookies button { position: relative; margin: 140px 0 0 20px; }
+      #refuser:focus { outline: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a id="panier" href="/panier" aria-label="Panier (3 articles)">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="10" width="30" height="22" fill="#333"/></svg>
+      </a>
+      <span id="compteur">3</span>
+    </header>
+    <main>
+      <a id="haut1" href="/un">Un</a>
+      <a id="haut2" href="/deux">Deux</a>
+      <div id="contenu">Contenu de la page.</div>
+    </main>
+    <footer>
+      <a id="pied1" href="/mentions">Mentions légales</a>
+      <a id="pied2" href="/plan">Plan du site</a>
+    </footer>
+    <div id="cookies">
+      <p>Ce site utilise des cookies pour mesurer l'audience.</p>
+      <button id="accepter" type="button">Accepter</button>
+      <button id="refuser" type="button">Refuser</button>
+    </div>
+  </body>
+</html>

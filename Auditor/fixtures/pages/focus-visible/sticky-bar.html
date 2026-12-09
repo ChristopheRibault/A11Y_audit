@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : barre d'alerte collante qui chevauche le haut du contenu</title>
+    <style>
+      body { margin: 0; }
+      #alerte {
+        position: sticky; top: 0; z-index: 1; height: 80px; margin-bottom: -40px;
+        background: #ffd; border-bottom: 1px solid #990;
+      }
+      main { padding: 0 20px; }
+      #suivant { display: block; margin-top: 60px; }
+    </style>
+  </head>
+  <body>
+    <div id="alerte"><p>Alerte : perturbations sur le réseau.</p></div>
+    <main>
+      <a id="premier" href="/premier">Premier lien, sous la barre</a>
+      <a id="suivant" href="/suivant">Lien suivant, visible</a>
+    </main>
+  </body>
+</html>

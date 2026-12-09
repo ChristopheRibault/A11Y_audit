@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Texte agrandi : boîte réduite par une transition de 300 ms à 640 px, texte coupé</title>
+    <style>
+      #boite { height: 300px; overflow: hidden; transition: height 300ms linear; }
+      @media (max-width: 700px) {
+        #boite { height: 2em; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boite">
+      La page reste lisible quand on agrandit le texte ou ses espacements. La page reste lisible
+      quand on agrandit le texte ou ses espacements.
+    </div>
+  </body>
+</html>

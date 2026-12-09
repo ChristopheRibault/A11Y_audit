@@ -70,6 +70,27 @@ describe('probeTextZoom et probeTextSpacing : relevés réels des fixtures', () 
     { fixture: 'overflow-clip.html', zoom: NONE, spacing: [['#boite', 'vertical', 'clip']] },
     // Hauteur fixée à l'image qui suit le redimensionnement : mesurée après ce script.
     { fixture: 'resize-script.html', zoom: [['#bandeau', 'vertical', 'clip']], spacing: NONE },
+    // Spec 2.8 §2 : bouton icône et étiquette 1 × 1 px affichés seulement sous 700 px.
+    { fixture: 'breakpoint-only.html', zoom: NONE, spacing: NONE },
+    // Spec 2.8 §3 : #contenu déborde à l'horizontale sans couper, la page défile (10.11).
+    { fixture: 'page-scroll.html', zoom: NONE, spacing: NONE },
+    // Spec 2.8 §9 : menu replié par une transition (mesuré à son terme), entrées en visibility:
+    // hidden ; texte d'une étiquette sr-only rogné par sa boîte.
+    { fixture: 'hidden-menu.html', zoom: NONE, spacing: NONE },
+    // Seule l'image déborde de la carte et du bandeau : 10.4 et 10.12 portent sur le texte.
+    { fixture: 'image-overflow.html', zoom: NONE, spacing: NONE },
+    // Hauteur réduite par une transition de 300 ms : le texte n'est coupé qu'à son terme.
+    { fixture: 'transition.html', zoom: [['#boite', 'vertical', 'clip']], spacing: NONE },
+    { fixture: 'endless-animation.html', zoom: NONE, spacing: NONE },
+    {
+      // Débordements vers la gauche (droite à gauche) et vers le haut (colonne inversée).
+      fixture: 'reverse.html',
+      zoom: NONE,
+      spacing: [
+        ['#rtl', 'horizontal', 'clip'],
+        ['#colonne', 'vertical', 'clip'],
+      ],
+    },
   ])('$fixture', async ({ fixture, zoom: zoomed, spacing: spaced }) => {
     expect(summarize(await zoom(fixture))).toEqual(zoomed);
     expect(summarize(await spacing(fixture))).toEqual(spaced);

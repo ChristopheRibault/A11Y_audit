@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Texte espacé : débordements vers la gauche (droite à gauche) et vers le haut (colonne inversée)</title>
+    <style>
+      #rtl { width: 250px; overflow: hidden; white-space: nowrap; }
+      #colonne { display: flex; flex-direction: column-reverse; width: 300px; height: 80px; overflow: hidden; }
+      #colonne p { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <p>La page reste lisible quand on agrandit le texte.</p>
+    <div id="rtl" dir="rtl">Texte écrit de droite à gauche</div>
+    <div id="colonne">
+      <p>Dernier message</p>
+      <p>Message précédent</p>
+      <p>Premier message</p>
+    </div>
+  </body>
+</html>

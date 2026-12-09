@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Texte agrandi : menu replié par une transition dans un en-tête fixé à 640 px</title>
+    <style>
+      body { margin: 0; }
+      #entete { background: #fff; }
+      #panneau a { display: block; padding: 8px; }
+      /* Étiquette réservée aux lecteurs d'écran : ses mots, à la ligne dans 1 px, sortent de sa boîte. */
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      @media (max-width: 700px) {
+        /* Bordure haute épaisse : l'excédent se mesure depuis la boîte de remplissage. */
+        #entete { position: fixed; top: 0; left: 0; right: 0; height: 3em; border-top: 40px solid #036; }
+        /* Le panneau se replie : fondu de 300 ms, puis visibility: hidden. */
+        #panneau {
+          position: absolute; top: 3em; left: 0; right: 0; background: #fff;
+          opacity: 0; visibility: hidden; transition: opacity 300ms, visibility 300ms;
+        }
+        main { padding-top: calc(3em + 40px); }
+      }
+    </style>
+  </head>
+  <body>
+    <header id="entete">
+      <button id="ouvrir" type="button"><span class="sr-only">Menu de navigation principale du site</span>☰</button>
+      <strong>Mon site</strong>
+      <nav id="panneau" aria-label="Principale">
+        <a href="/particuliers">Particuliers</a>
+        <a href="/professionnels">Professionnels</a>
+        <a href="/presse">Presse</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <p>La page reste lisible quand on agrandit le texte ou ses espacements.</p>
+    </main>
+  </body>
+</html>

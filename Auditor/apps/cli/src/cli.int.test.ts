@@ -59,7 +59,7 @@ describe('runCli : audit d’une page', () => {
     expect(out.stdout).toContain('À vérifier : 12.7 (1 constat)');
     expect(out.stdout).toContain('Constats non rattachés : 0');
     expect(out.stdout).toMatch(
-      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\) ; skip-link 1\.0\.0, réussi \(\d+ ms\) ; reflow 1\.0\.0, réussi \(\d+ ms\) ; focus-visible 1\.0\.0, réussi \(\d+ ms\) ; text-zoom 1\.0\.0, réussi \(\d+ ms\) ; text-spacing 1\.0\.0, réussi \(\d+ ms\) ; new-window 1\.0\.0, réussi \(\d+ ms\) ; orientation 1\.0\.0, réussi \(\d+ ms\) ; autoplay 1\.0\.0, réussi \(\d+ ms\)/,
+      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\) ; skip-link 1\.0\.0, réussi \(\d+ ms\) ; reflow 1\.0\.0, réussi \(\d+ ms\) ; focus-visible 1\.1\.0, réussi \(\d+ ms\) ; text-zoom 1\.1\.0, réussi \(\d+ ms\) ; text-spacing 1\.1\.0, réussi \(\d+ ms\) ; new-window 1\.0\.0, réussi \(\d+ ms\) ; orientation 1\.0\.0, réussi \(\d+ ms\) ; autoplay 1\.0\.0, réussi \(\d+ ms\)/,
     );
     expect(state).toEqual({ opened: 1, closed: 1 });
   });

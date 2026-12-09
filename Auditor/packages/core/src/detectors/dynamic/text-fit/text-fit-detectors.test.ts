@@ -9,19 +9,19 @@ const identity = ({ id, version, kind, criteria }: ReturnType<typeof createTextZ
 });
 
 describe('détecteurs text-zoom et text-spacing : identité', () => {
-  it('text-zoom : version 1.0.0, dynamique, couvre 10.4', () => {
+  it('text-zoom : version 1.1.0, dynamique, couvre 10.4', () => {
     expect(identity(createTextZoomDetector())).toEqual({
       id: 'text-zoom',
-      version: '1.0.0',
+      version: '1.1.0',
       kind: 'dynamic',
       criteria: ['10.4'],
     });
   });
 
-  it('text-spacing : version 1.0.0, dynamique, couvre 10.12', () => {
+  it('text-spacing : version 1.1.0, dynamique, couvre 10.12', () => {
     expect(identity(createTextSpacingDetector())).toEqual({
       id: 'text-spacing',
-      version: '1.0.0',
+      version: '1.1.0',
       kind: 'dynamic',
       criteria: ['10.12'],
     });

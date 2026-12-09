@@ -23,6 +23,7 @@ async function run(name: string) {
 
 const notVisible = (selector: string) => ['10.7', 'review', 'focus-not-visible', selector];
 const hidden = (selector: string) => ['10.7', 'review', 'focus-on-hidden-element', selector];
+const covered = (selector: string) => ['10.7', 'review', 'focus-covered', selector];
 const FRAMES = 'Contenu de 1 cadre(s) non examiné (focus visible).';
 
 describe('détecteur focus-visible : constats attendus et interdits par fixture', () => {
@@ -48,6 +49,15 @@ describe('détecteur focus-visible : constats attendus et interdits par fixture'
     { fixture: 'focus-removed-twice.html', findings: [notVisible('#l4')], warnings: [] },
     { fixture: 'shadow.html', findings: [notVisible('#hote >> #interne')], warnings: [] },
     { fixture: 'frame.html', findings: [], warnings: [FRAMES] },
+    // Spec 2.8.
+    { fixture: 'enlarged-link.html', findings: [notVisible('#sans')], warnings: [] },
+    {
+      fixture: 'cookie-banner.html',
+      findings: [notVisible('#refuser'), covered('#pied1'), covered('#pied2')],
+      warnings: [],
+    },
+    { fixture: 'sticky-bar.html', findings: [covered('#premier')], warnings: [] },
+    { fixture: 'floating-label.html', findings: [], warnings: [] },
     {
       fixture: 'frame-trap.html',
       findings: [],
@@ -81,6 +91,28 @@ describe('détecteur focus-visible : captures', () => {
     const { result, artifacts } = await run('mixed.html');
     expect(result.findings[0]?.evidence).toContainEqual({ kind: 'screenshot', ref: 'focus-1.png' });
     await expect(artifacts.get('focus-2.png')).rejects.toThrow();
+  });
+
+  it('captures numérotées dans l’ordre des constats, pas du parcours (spec 2.8 §5)', async () => {
+    const { result, artifacts } = await run('cookie-banner.html');
+    expect(
+      result.findings.map((f) => [
+        f.evidence[0]?.kind === 'element' ? f.evidence[0].selector : null,
+        f.evidence.find((e) => e.kind === 'screenshot'),
+      ]),
+    ).toEqual([
+      ['#refuser', { kind: 'screenshot', ref: 'focus-1.png' }],
+      ['#pied1', { kind: 'screenshot', ref: 'focus-2.png' }],
+      ['#pied2', { kind: 'screenshot', ref: 'focus-3.png' }],
+    ]);
+    expect((await artifacts.get('focus-3.png')).length).toBeGreaterThan(0);
+  });
+
+  it('élément recouvert : le bandeau cité en preuve', async () => {
+    const { result } = await run('cookie-banner.html');
+    const finding = result.findings.find((f) => f.ruleId === 'focus-covered');
+    expect(finding?.evidence[1]).toMatchObject({ kind: 'element', selector: '#cookies' });
+    expect(finding?.message).toContain('sous un élément fixé (<div> « Ce site utilise des cookies');
   });
 
   it('invisible au focus : pas de capture', async () => {

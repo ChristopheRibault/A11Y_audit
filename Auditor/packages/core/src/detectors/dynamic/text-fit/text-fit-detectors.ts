@@ -3,7 +3,7 @@ import { analyzeTextFit } from './analyze.ts';
 import { TEXT_SPACING_DETECTOR_ID, TEXT_ZOOM_DETECTOR_ID } from './ids.ts';
 import { probeTextSpacing, probeTextZoom, type TextFitProbe } from './probe.ts';
 
-export const TEXT_FIT_DETECTOR_VERSION = '1.0.0';
+export const TEXT_FIT_DETECTOR_VERSION = '1.1.0';
 
 /** Capture pleine page après transformation, dans l'entrepôt de chaque détecteur. */
 export const TEXT_ZOOM_SCREENSHOT_KEY = 'zoom-200.png';

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Focus visible : 11 liens sans style de focus, 12 liens sous un bandeau fixé</title>
+    <style>
+      body { margin: 0; }
+      main a:focus { outline: none; }
+      #contenu { height: 2000px; }
+      footer { padding: 10px; }
+      #cookies { position: fixed; bottom: 0; left: 0; right: 0; height: 200px; background: #eee; }
+      #cookies-texte { position: fixed; bottom: 0; left: 0; right: 0; height: 200px; overflow: hidden; font-size: 10px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a id="h1" href="/h1">Haut 1</a>
+      <a id="h2" href="/h2">Haut 2</a>
+      <a id="h3" href="/h3">Haut 3</a>
+      <a id="h4" href="/h4">Haut 4</a>
+      <a id="h5" href="/h5">Haut 5</a>
+      <a id="h6" href="/h6">Haut 6</a>
+      <a id="h7" href="/h7">Haut 7</a>
+      <a id="h8" href="/h8">Haut 8</a>
+      <a id="h9" href="/h9">Haut 9</a>
+      <a id="h10" href="/h10">Haut 10</a>
+      <a id="h11" href="/h11">Haut 11</a>
+      <div id="contenu">Contenu de la page.</div>
+    </main>
+    <footer>
+      <a id="p1" href="/p1">P1</a>
+      <a id="p2" href="/p2">P2</a>
+      <a id="p3" href="/p3">P3</a>
+      <a id="p4" href="/p4">P4</a>
+      <a id="p5" href="/p5">P5</a>
+      <a id="p6" href="/p6">P6</a>
+      <a id="p7" href="/p7">P7</a>
+      <a id="p8" href="/p8">P8</a>
+      <a id="p9" href="/p9">P9</a>
+      <a id="p10" href="/p10">P10</a>
+      <a id="p11" href="/p11">P11</a>
+      <a id="p12" href="/p12">P12</a>
+    </footer>
+    <!-- Bandeau fixé dans un conteneur lui-même fixé : le plus extérieur est désigné ; texte long : extrait tronqué. -->
+    <div id="cookies">
+      <div id="cookies-texte">Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu. Ce site utilise des cookies pour mesurer l'audience et adapter le contenu.</div>
+    </div>
+  </body>
+</html>

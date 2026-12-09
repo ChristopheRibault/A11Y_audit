@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MAX_EXCERPT_LENGTH } from '../../../model/index.ts';
 import { useDetectorContext } from '../../../test-support/browser/detector-context.ts';
 import {
   probeFocusVisibility,
@@ -143,9 +144,97 @@ describe('probeFocusVisibility : relevés réels des fixtures', () => {
       summary: cycle([['#l2', 'visible']]),
     },
     { fixture: 'empty.html', summary: { checks: [], end: 'empty', framesSkipped: 0 } },
+    {
+      // Spec 2.8 §4 : indicateur autour de la carte, hors de la zone ; la carte muette reste sans changement.
+      fixture: 'enlarged-link.html',
+      summary: cycle([
+        ['#logement', 'visible'],
+        ['#travail', 'visible'],
+        ['#sans', 'unchanged'],
+      ]),
+    },
+    {
+      // Spec 2.8 §5 : pied de page sous le bandeau fixé ; la pastille du même en-tête fixé ne recouvre pas.
+      fixture: 'cookie-banner.html',
+      summary: cycle([
+        ['#panier', 'visible'],
+        ['#haut1', 'visible'],
+        ['#haut2', 'visible'],
+        ['#pied1', 'covered'],
+        ['#pied2', 'covered'],
+        ['#accepter', 'visible'],
+        ['#refuser', 'unchanged'],
+      ]),
+    },
+    {
+      fixture: 'sticky-bar.html',
+      summary: cycle([
+        ['#premier', 'covered'],
+        ['#suivant', 'visible'],
+      ]),
+    },
+    {
+      // Étiquette et coche posées sur leur champ, sans être fixées : pas un recouvrement.
+      fixture: 'floating-label.html',
+      summary: cycle([
+        ['#nom', 'visible'],
+        ['#cgu', 'visible'],
+      ]),
+    },
   ])('$fixture', async ({ fixture, summary }) => {
     const { probe } = await probeFixture(fixture);
     expect(summarize(probe)).toEqual(summary);
+  });
+});
+
+describe('probeFocusVisibility : élément recouvert (spec 2.8 §5)', () => {
+  it('élément recouvrant : le plus extérieur des fixés (le bandeau, pas son paragraphe)', async () => {
+    const { probe } = await probeFixture('cookie-banner.html');
+    const coveredBy = probe.checks
+      .filter((c) => c.outcome === 'covered')
+      .map((c) => [c.element.selector, c.coveredBy?.selector, c.coveredBy?.tag]);
+    expect(coveredBy).toEqual([
+      ['#pied1', '#cookies', 'div'],
+      ['#pied2', '#cookies', 'div'],
+    ]);
+  });
+
+  it('barre collante : désignée elle aussi', async () => {
+    const { probe } = await probeFixture('sticky-bar.html');
+    expect(probe.checks[0]?.coveredBy?.selector).toBe('#alerte');
+  });
+
+  it('seuls les éléments recouverts portent coveredBy', async () => {
+    const { probe } = await probeFixture('cookie-banner.html');
+    expect(probe.checks.filter((c) => c.outcome !== 'covered').some((c) => 'coveredBy' in c)).toBe(
+      false,
+    );
+  });
+
+  it('captures avec focus des éléments sans changement et des recouverts', async () => {
+    const { screenshots } = await probeFixture('cookie-banner.html');
+    expect([...screenshots.keys()].sort((a, b) => a - b)).toEqual([3, 4, 6]);
+    expect([...(screenshots.get(3) ?? []).slice(0, 4)]).toEqual(PNG_SIGNATURE);
+  });
+
+  it('éléments fixés imbriqués : le plus extérieur désigné, extrait tronqué', async () => {
+    const { probe } = await probeFixture('many-covered.html');
+    const cover = probe.checks.find((c) => c.outcome === 'covered')?.coveredBy;
+    expect(cover?.selector).toBe('#cookies');
+    expect(cover?.html.length).toBe(MAX_EXCERPT_LENGTH);
+    expect(cover?.html.endsWith('…')).toBe(true);
+  });
+
+  it('10 captures au plus par issue : 11 sans changement puis 12 recouverts', async () => {
+    const { probe, screenshots } = await probeFixture('many-covered.html');
+    expect(probe.checks.map((c) => c.outcome)).toEqual([
+      ...Array<string>(11).fill('unchanged'),
+      ...Array<string>(12).fill('covered'),
+    ]);
+    expect([...screenshots.keys()].sort((a, b) => a - b)).toEqual([
+      ...Array.from({ length: 10 }, (_, i) => i),
+      ...Array.from({ length: 10 }, (_, i) => 11 + i),
+    ]);
   });
 });
 

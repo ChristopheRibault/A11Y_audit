@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Texte agrandi et espacé : animation sans fin dans la page</title>
+    <style>
+      /* Sans effet sur la géométrie : seule l'attente est en jeu. */
+      @keyframes clignote { to { color: #c00; } }
+      #chargement { animation: clignote 1s linear infinite alternate; }
+    </style>
+  </head>
+  <body>
+    <p><span id="chargement">Chargement…</span> La page reste lisible quand on agrandit le texte ou ses espacements.</p>
+  </body>
+</html>

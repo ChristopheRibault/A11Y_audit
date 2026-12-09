@@ -1,5 +1,11 @@
 import type { Page } from 'playwright-core';
-import { focusStep, installFocusToolIn, type FocusTarget, type FocusTool } from '../focus-tool.ts';
+import {
+  focusStep,
+  installFocusToolIn,
+  truncated,
+  type FocusTarget,
+  type FocusTool,
+} from '../focus-tool.ts';
 
 /** Éléments examinés au plus (spec 2.5 §9 point 3). */
 export const MAX_FOCUS_ELEMENTS = 100;
@@ -13,13 +19,18 @@ export const MAX_FOCUS_PRESSES = 500;
 /** Appuis sur Tab au plus pour sortir d'un cadre. */
 export const FRAME_EXIT_PRESSES = 100;
 
-/** Captures gardées au plus pour la preuve (éléments sans changement). */
+/** Captures gardées au plus pour la preuve, par issue (sans changement, recouvert). */
 export const MAX_FOCUS_SCREENSHOTS = 10;
 
 export interface FocusCheck {
   element: FocusTarget;
-  /** visible : captures différentes ; unchanged : identiques ; hidden : invisible au focus. */
-  outcome: 'visible' | 'unchanged' | 'hidden';
+  /**
+   * visible : captures différentes ; unchanged : identiques (zone puis fenêtre) ; covered : sous un
+   * élément fixé ou collant ; hidden : invisible au focus.
+   */
+  outcome: 'visible' | 'unchanged' | 'covered' | 'hidden';
+  /** Élément fixé qui recouvre (issue `covered` seulement). */
+  coveredBy?: FocusTarget;
 }
 
 export interface FocusVisibilityProbe {
@@ -33,7 +44,7 @@ export interface FocusVisibilityProbe {
 
 export interface FocusVisibilityResult {
   probe: FocusVisibilityProbe;
-  /** Capture avec focus des premiers éléments `unchanged` (10 au plus), indexée comme `checks`. */
+  /** Capture avec focus des premiers éléments `unchanged` et `covered` (10 au plus par issue), indexée comme `checks`. */
   screenshots: ReadonlyMap<number, Uint8Array>;
 }
 
@@ -44,7 +55,7 @@ export interface FocusVisibilityOptions {
   maxPresses?: number;
 }
 
-/** Zone à capturer autour de l'élément actif, ou `null` s'il est invisible au focus. */
+/** Zone à capturer autour de l'élément actif. */
 interface CaptureZone {
   x: number;
   y: number;
@@ -52,22 +63,28 @@ interface CaptureZone {
   height: number;
 }
 
+/** Relevé dans la page : zone à capturer et centre de l'élément (dans la fenêtre). */
+interface FocusInspection {
+  zone: CaptureZone;
+  center: { x: number; y: number };
+}
+
 /**
  * Exécuté dans la page : rectangle de l'élément (celui de l'image pour une zone de carte cliquable),
- * agrandi de la marge et limité à la fenêtre ; `null` s'il est invisible (moins de 2 × 2 px, hors fenêtre).
+ * agrandi de la marge et limité à la fenêtre, avec son centre ; `null` s'il est invisible (moins de
+ * 2 × 2 px, hors fenêtre).
  */
-const captureZone = ({ uid, margin }: { uid: number; margin: number }): CaptureZone | null => {
+const captureZone = ({ uid, margin }: { uid: number; margin: number }): FocusInspection | null => {
   const tool = (window as unknown as { __a11yFocus: FocusTool }).__a11yFocus;
   const el = tool.elementOf(uid);
   if (el === undefined) return null;
-  let shown: Element = el;
-  if (el.localName === 'area') {
-    const name = el.closest('map')?.getAttribute('name');
-    const image = Array.from(document.querySelectorAll('img[usemap]')).find(
+  const imageOf = (area: Element): Element | undefined => {
+    const name = area.closest('map')?.getAttribute('name');
+    return Array.from(document.querySelectorAll('img[usemap]')).find(
       (img) => name !== undefined && img.getAttribute('usemap') === `#${name}`,
     );
-    if (image !== undefined) shown = image;
-  }
+  };
+  const shown: Element = (el.localName === 'area' ? imageOf(el) : undefined) ?? el;
   const rect = shown.getBoundingClientRect();
   const width = document.documentElement.clientWidth;
   const height = document.documentElement.clientHeight;
@@ -82,11 +99,52 @@ const captureZone = ({ uid, margin }: { uid: number; margin: number }): CaptureZ
   const x = Math.max(0, rect.left - margin);
   const y = Math.max(0, rect.top - margin);
   return {
-    x,
-    y,
-    width: Math.min(width, rect.right + margin) - x,
-    height: Math.min(height, rect.bottom + margin) - y,
+    zone: {
+      x,
+      y,
+      width: Math.min(width, rect.right + margin) - x,
+      height: Math.min(height, rect.bottom + margin) - y,
+    },
+    center: { x: (rect.left + rect.right) / 2, y: (rect.top + rect.bottom) / 2 },
   };
+};
+
+/**
+ * Exécuté dans la page (spec 2.8 §5) : élément du dessus au point donné ; le plus extérieur de ses
+ * ancêtres fixés ou collants (lui compris) qui ne contiennent pas l'élément, ou `null`. Racines fantômes franchies.
+ */
+const fixedCoverAt = ({ uid, x, y }: { uid: number; x: number; y: number }): FocusTarget | null => {
+  const tool = (window as unknown as { __a11yFocus: FocusTool }).__a11yFocus;
+  const el = tool.elementOf(uid);
+  if (el === undefined) return null;
+  const parentOf = (node: Element): Element | null => {
+    if (node.parentElement !== null) return node.parentElement;
+    const root = node.getRootNode();
+    return root instanceof ShadowRoot ? root.host : null;
+  };
+  /** L'élément et ses ancêtres, du plus proche au plus lointain. */
+  const chainOf = (node: Element): Element[] => {
+    const chain: Element[] = [];
+    for (let n: Element | null = node; n !== null; n = parentOf(n)) chain.push(n);
+    return chain;
+  };
+  const ancestors = chainOf(el);
+  // Élément du dessus au point : l'élément lui-même, un descendant ou un ancêtre ne mènent qu'à des
+  // ancêtres de l'élément, que le filtre écarte.
+  const hit = document.elementFromPoint(x, y);
+  if (hit === null) return null;
+  const fixed = chainOf(hit).filter(
+    (node) =>
+      !ancestors.includes(node) && ['fixed', 'sticky'].includes(getComputedStyle(node).position),
+  );
+  const cover = fixed.at(-1);
+  return cover === undefined ? null : tool.describe(cover);
+};
+
+/** Exécuté dans la page : donne le focus à l'élément (dans sa racine fantôme s'il y a lieu). */
+const focusElement = (uid: number): void => {
+  const el = (window as unknown as { __a11yFocus: FocusTool }).__a11yFocus.elementOf(uid);
+  if (el instanceof HTMLElement || el instanceof SVGElement) el.focus();
 };
 
 /** Exécuté dans la page : retire le focus de l'élément (dans sa racine fantôme s'il y a lieu). */
@@ -108,6 +166,8 @@ interface Walk {
   previousWasBody: boolean;
   checks: FocusCheck[];
   screenshots: Map<number, Uint8Array>;
+  /** Captures gardées par issue. */
+  captured: { unchanged: number; covered: number };
   framesSkipped: number;
 }
 
@@ -128,21 +188,53 @@ async function leaveFrame(walk: Walk, frame: FocusTarget): Promise<Active | unde
   return undefined;
 }
 
-/** Compare la zone de l'élément avec et sans focus ; garde la capture avec focus si rien ne change. */
-async function examine(
+/** Résultat de l'examen d'un élément. */
+interface Examination {
+  outcome: FocusCheck['outcome'];
+  coveredBy?: FocusTarget;
+  /** Capture de la zone avec focus (issues `unchanged` et `covered`). */
+  focused?: Uint8Array;
+}
+
+/** Captures avec et sans focus (`clip` absent : la fenêtre), identiques ? Rend le focus d'abord si demandé. */
+async function sameWithAndWithoutFocus(
   page: Page,
-  element: FocusTarget,
-): Promise<{ outcome: FocusCheck['outcome']; focused?: Uint8Array }> {
-  const zone = await page.evaluate(captureZone, {
+  uid: number,
+  clip?: CaptureZone,
+): Promise<{ same: boolean; focused: Buffer }> {
+  if (clip === undefined) await page.evaluate(focusElement, uid);
+  const focused = await page.screenshot({ clip, animations: 'disabled' });
+  await page.evaluate(blurElement, uid);
+  const blurred = await page.screenshot({ clip, animations: 'disabled' });
+  return { same: focused.equals(blurred), focused };
+}
+
+/**
+ * Examine l'élément : invisible, recouvert par un élément fixé, puis zone comparée avec et sans
+ * focus et, si elle ne change pas, fenêtre entière (spec 2.5 §3, 2.8 §4 et §5).
+ */
+async function examine(page: Page, element: FocusTarget): Promise<Examination> {
+  const inspection = await page.evaluate(captureZone, {
     uid: element.uid,
     margin: FOCUS_CAPTURE_MARGIN,
   });
-  if (zone === null) return { outcome: 'hidden' };
-  const focused = await page.screenshot({ clip: zone, animations: 'disabled' });
-  await page.evaluate(blurElement, element.uid);
-  const blurred = await page.screenshot({ clip: zone, animations: 'disabled' });
-  return focused.equals(blurred)
-    ? { outcome: 'unchanged', focused: new Uint8Array(focused) }
+  if (inspection === null) return { outcome: 'hidden' };
+  const { zone, center } = inspection;
+  const coveredBy = await page.evaluate(fixedCoverAt, { uid: element.uid, ...center });
+  if (coveredBy !== null) {
+    const focused = await page.screenshot({ clip: zone, animations: 'disabled' });
+    return {
+      outcome: 'covered',
+      coveredBy: truncated(coveredBy),
+      focused: new Uint8Array(focused),
+    };
+  }
+  const local = await sameWithAndWithoutFocus(page, element.uid, zone);
+  if (!local.same) return { outcome: 'visible' };
+  // L'indicateur peut être dessiné hors de la zone (contour d'une carte entière, spec 2.8 §4).
+  const whole = await sameWithAndWithoutFocus(page, element.uid);
+  return whole.same
+    ? { outcome: 'unchanged', focused: new Uint8Array(local.focused) }
     : { outcome: 'visible' };
 }
 
@@ -181,11 +273,20 @@ async function perform(
     walk.framesSkipped++;
     return leaveFrame(walk, step.target);
   }
-  const { outcome, focused } = await examine(walk.page, step.target);
-  if (focused !== undefined && walk.screenshots.size < MAX_FOCUS_SCREENSHOTS) {
+  const { outcome, coveredBy, focused } = await examine(walk.page, step.target);
+  if (
+    focused !== undefined &&
+    (outcome === 'unchanged' || outcome === 'covered') &&
+    walk.captured[outcome] < MAX_FOCUS_SCREENSHOTS
+  ) {
+    walk.captured[outcome]++;
     walk.screenshots.set(walk.checks.length, focused);
   }
-  walk.checks.push({ element: step.target, outcome });
+  walk.checks.push(
+    coveredBy === undefined
+      ? { element: step.target, outcome }
+      : { element: step.target, outcome, coveredBy },
+  );
   return pressTab(walk);
 }
 
@@ -204,6 +305,7 @@ export async function probeFocusVisibility(
     previousWasBody: false,
     checks: [],
     screenshots: new Map(),
+    captured: { unchanged: 0, covered: 0 },
     framesSkipped: 0,
   };
   let step = decide(walk, await pressTab(walk));

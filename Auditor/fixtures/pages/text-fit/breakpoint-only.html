@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Texte agrandi : éléments de la mise en page étroite, affichés seulement sous 700 px</title>
+    <style>
+      .etroit { display: none; }
+      @media (max-width: 700px) {
+        .etroit { display: block; }
+        .large { display: none; }
+      }
+      /* Bouton icône : l'intitulé est coupé à dessein, seule la loupe reste visible. */
+      #loupe { max-width: 40px; height: 40px; overflow: hidden; white-space: nowrap; }
+      /* Étiquette réservée aux lecteurs d'écran. */
+      #etiquette {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <form action="/recherche" role="search">
+        <label class="large" for="q">Rechercher dans tout le site</label>
+        <label id="etiquette" class="etroit" for="q">Rechercher dans tout le site</label>
+        <input id="q" name="q" type="search">
+        <button id="loupe" class="etroit" type="submit">🔍 Rechercher dans tout le site</button>
+        <button class="large" type="submit">Rechercher</button>
+      </form>
+    </header>
+    <main>
+      <p>La recherche change de forme sur un petit écran.</p>
+    </main>
+  </body>
+</html>

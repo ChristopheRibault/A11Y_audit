@@ -13,6 +13,20 @@ const check = (element: FocusTarget, outcome: FocusCheck['outcome']): FocusCheck
   outcome,
 });
 
+const BANNER: FocusTarget = {
+  uid: 50,
+  selector: '#cookies',
+  tag: 'div',
+  name: 'Ce site utilise des cookies…',
+  html: '<div id="cookies">Ce site utilise des cookies…</div>',
+};
+
+const covered = (element: FocusTarget, by: FocusTarget = BANNER): FocusCheck => ({
+  element,
+  outcome: 'covered',
+  coveredBy: by,
+});
+
 const ONE = target(0, 'l1', 'Un');
 const TWO = target(1, 'l2', 'Deux');
 const SKIP = target(2, 'evitement', 'Aller au contenu');
@@ -113,6 +127,69 @@ describe('analyzeFocusVisibility : constats (toujours review)', () => {
       ['focus-not-visible', elementOf(three)],
       ['focus-on-hidden-element', elementOf(SKIP)],
     ]);
+  });
+});
+
+describe('analyzeFocusVisibility : élément recouvert (spec 2.8 §5)', () => {
+  it('covered : focus-covered, nomme l’élément fixé ; preuves = élément puis élément recouvrant', () => {
+    const result = analyze(probe({ checks: [check(ONE, 'visible'), covered(TWO)] }));
+    expect(result.findings).toEqual([
+      {
+        ...base,
+        ruleId: 'focus-covered',
+        message:
+          "<a> « Deux » reçoit le focus sous un élément fixé (<div> « Ce site utilise des cookies… ») : la prise de focus n'est pas visible.",
+        evidence: [elementOf(TWO), elementOf(BANNER)],
+      },
+    ]);
+  });
+
+  it('élément recouvrant sans nom : désigné par son sélecteur', () => {
+    const bar: FocusTarget = { ...BANNER, selector: '#barre', name: '' };
+    const [finding] = analyze(probe({ checks: [covered(ONE, bar)] })).findings;
+    expect(finding?.message).toBe(
+      "<a> « Un » reçoit le focus sous un élément fixé (<div> « #barre ») : la prise de focus n'est pas visible.",
+    );
+  });
+
+  it('capture fournie : citée après les deux éléments', () => {
+    const result = analyze(probe({ checks: [check(ONE, 'visible'), covered(TWO)] }), {
+      screenshotRefs: new Map([[1, 'focus-1.png']]),
+    });
+    expect(result.findings[0]?.evidence).toEqual([
+      elementOf(TWO),
+      elementOf(BANNER),
+      { kind: 'screenshot', ref: 'focus-1.png' },
+    ]);
+  });
+
+  it('ordre : sans changement, recouverts, invisibles (chacun dans l’ordre du parcours)', () => {
+    const three = target(4, 'l3', 'Trois');
+    const four = target(5, 'l4', 'Quatre');
+    const result = analyze(
+      probe({
+        checks: [covered(ONE), check(SKIP, 'hidden'), covered(four), check(three, 'unchanged')],
+      }),
+    );
+    expect(result.findings.map((f) => [f.ruleId, f.evidence[0]])).toEqual([
+      ['focus-not-visible', elementOf(three)],
+      ['focus-covered', elementOf(ONE)],
+      ['focus-covered', elementOf(four)],
+      ['focus-on-hidden-element', elementOf(SKIP)],
+    ]);
+  });
+
+  it('12 recouverts : 10 constats, total cité ; plafond propre à la règle', () => {
+    const links = Array.from({ length: 12 }, (_, i) =>
+      covered(target(10 + i, `p${i}`, `Pied ${i}`)),
+    );
+    const result = analyze(probe({ checks: [...links, check(ONE, 'unchanged')] }));
+    const coveredFindings = result.findings.filter((f) => f.ruleId === 'focus-covered');
+    expect(coveredFindings).toHaveLength(10);
+    expect(coveredFindings[9]?.message).toBe(
+      "<a> « Pied 9 » reçoit le focus sous un élément fixé (<div> « Ce site utilise des cookies… ») : la prise de focus n'est pas visible (12 éléments concernés, 10 relevés).",
+    );
+    expect(result.findings.filter((f) => f.ruleId === 'focus-not-visible')).toHaveLength(1);
   });
 });
 
