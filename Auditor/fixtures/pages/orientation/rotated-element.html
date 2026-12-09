@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orientation : application pivotée en paysage (radians, à 1° près)</title>
+    <style>
+      body { margin: 0; }
+      #app { width: 100vw; height: 100vh; }
+      @media (orientation: landscape) {
+        #app { rotate: -1.5708rad; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <h1>Application pivotée en paysage <span id="badge" style="display: inline-block; rotate: 90deg">Nouveau</span></h1>
+      <p>Le contenu reste consultable quelle que soit l’orientation de l’écran : la mise en page s’adapte à la largeur disponible, sans masquer ni pivoter le texte.</p>
+      <p>Chaque paragraphe se replie sur plusieurs lignes en mode portrait et s’étale en mode paysage, mais le texte affiché reste le même.</p>
+    </div>
+  </body>
+</html>

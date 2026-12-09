@@ -70,6 +70,8 @@ function installFocusTool(rawHtmlLength: number): void {
 
   /** Sélecteur dans la racine de l'élément ; « >> » franchit une racine fantôme. */
   const selectorOf = (el: Element): string => {
+    // html est hors du chemin construit depuis body (élément pivoté, spec 2.7).
+    if (el === document.documentElement) return 'html';
     const root = el.getRootNode();
     const inShadow = root instanceof ShadowRoot;
     let own: string;

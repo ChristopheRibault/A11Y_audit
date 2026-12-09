@@ -50,14 +50,16 @@ describe('runCli : audit d’une page', () => {
     // Étape 2.4 : reflow couvre 10.11, sans débordement à 320 px (non évalués : 68 → 67).
     // Étape 2.5 : focus-visible couvre 10.7 ; bouton image et zone de carte au style natif (67 → 66).
     // Étape 2.6 : text-zoom et text-spacing (10.4, 10.12, déjà couverts par axe) : rien ne déborde.
+    // Étape 2.7 : new-window (13.2) et orientation (13.9) : rien à signaler (non évalués : 66 → 64) ;
+    // autoplay (4.10, déjà couvert par axe) : aucun son.
     expect(out.stdout).toContain(
-      'Non conformes : 2   À vérifier : 1   Aucun problème détecté : 27   Non applicables : 10   Non évalués : 66',
+      'Non conformes : 2   À vérifier : 1   Aucun problème détecté : 29   Non applicables : 10   Non évalués : 64',
     );
     expect(out.stdout).toContain('Non conformes : 1.1 (6 constats), 8.2 (3 constats)');
     expect(out.stdout).toContain('À vérifier : 12.7 (1 constat)');
     expect(out.stdout).toContain('Constats non rattachés : 0');
     expect(out.stdout).toMatch(
-      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\) ; skip-link 1\.0\.0, réussi \(\d+ ms\) ; reflow 1\.0\.0, réussi \(\d+ ms\) ; focus-visible 1\.0\.0, réussi \(\d+ ms\) ; text-zoom 1\.0\.0, réussi \(\d+ ms\) ; text-spacing 1\.0\.0, réussi \(\d+ ms\)/,
+      /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\) ; skip-link 1\.0\.0, réussi \(\d+ ms\) ; reflow 1\.0\.0, réussi \(\d+ ms\) ; focus-visible 1\.0\.0, réussi \(\d+ ms\) ; text-zoom 1\.0\.0, réussi \(\d+ ms\) ; text-spacing 1\.0\.0, réussi \(\d+ ms\) ; new-window 1\.0\.0, réussi \(\d+ ms\) ; orientation 1\.0\.0, réussi \(\d+ ms\) ; autoplay 1\.0\.0, réussi \(\d+ ms\)/,
     );
     expect(state).toEqual({ opened: 1, closed: 1 });
   });

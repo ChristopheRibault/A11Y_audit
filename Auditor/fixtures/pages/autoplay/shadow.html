@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Son automatique : son dans une racine fantôme</title>
+  </head>
+  <body>
+    <main>
+      <h1>Son dans une racine fantôme</h1>
+      <div id="hote"></div>
+      <script>
+        document.getElementById('hote').attachShadow({ mode: 'open' }).innerHTML =
+          '<audio id="son" src="assets/long.wav" autoplay></audio>';
+      </script>
+    </main>
+  </body>
+</html>

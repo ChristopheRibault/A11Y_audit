@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Son automatique : son lancé après le chargement</title>
+  </head>
+  <body>
+    <main>
+      <h1>Son lancé 500 ms après le chargement</h1>
+      <script>
+        setTimeout(() => new Audio('assets/long.wav').play(), 500);
+      </script>
+    </main>
+  </body>
+</html>

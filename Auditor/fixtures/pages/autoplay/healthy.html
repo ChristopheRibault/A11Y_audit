@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Son automatique : page saine</title>
+  </head>
+  <body>
+    <main>
+      <h1>Sons lancés par l’utilisateur</h1>
+      <audio id="lecteur" src="assets/long.wav" controls></audio>
+      <button type="button" id="jouer">Écouter l’annonce</button>
+      <script>
+        document.getElementById('jouer').addEventListener('click', () => new Audio('assets/long.wav').play());
+      </script>
+    </main>
+  </body>
+</html>

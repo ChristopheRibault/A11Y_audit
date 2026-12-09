@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Son automatique : son coupé</title>
+  </head>
+  <body>
+    <main>
+      <h1>Sons muets</h1>
+      <audio id="son" src="assets/long.wav" autoplay muted></audio>
+      <audio id="volume-nul" src="assets/long.wav"></audio>
+      <script>
+        const silencieux = document.getElementById('volume-nul');
+        silencieux.volume = 0;
+        silencieux.play();
+      </script>
+    </main>
+  </body>
+</html>

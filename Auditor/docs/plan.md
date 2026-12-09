@@ -96,7 +96,8 @@ Fait le 8 décembre 2026 (accueil « Before » et « After » de la démo W3C BA
 - [x] **2.6 Zoom texte 200 % (10.4) et espacement du texte (10.12)** *(nouveau)* (spec : `docs/specs/2.6-zoom-espacement.md`)
   Fenêtre de 640 px et feuille d'espacement du WCAG ; texte coupé ou qui déborde de sa boîte → `review`.
 
-- [ ] **2.7 Sondes rapides** *(facultatif)* : nouvelle fenêtre sans action (13.2), orientation (13.9), son automatique (4.10).
+- [x] **2.7 Sondes rapides** *(facultatif)* : nouvelle fenêtre sans action (13.2), orientation (13.9), son automatique (4.10). (spec : `docs/specs/2.7-sondes-rapides.md`)
+  Fenêtres ouvertes au chargement (`certain`) ou à la prise de focus ; texte masqué ou contenu pivoté selon l'orientation ; son de plus de 3 s demandé sans action, sans contrôle natif.
 
 **Jalon B** : audit d'une page réelle avec sondes dynamiques ; relire chaque constat dynamique pour estimer les faux positifs.
 

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orientation : contenu masqué dans une racine fantôme</title>
+    <style>
+      #message { display: none; }
+      @media (orientation: portrait) {
+        #message { display: block; }
+      }
+    </style>
+  </head>
+  <body>
+    <p id="message">Tournez votre appareil</p>
+    <div id="hote"></div>
+    <script>
+      document.getElementById('hote').attachShadow({ mode: 'open' }).innerHTML =
+        '<style>@media (orientation: portrait) { #contenu { display: none; } }</style>' +
+        '<main id="contenu"><h1>Contenu dans une racine fantôme</h1>' +
+        '<p>Le contenu reste consultable quelle que soit l’orientation de l’écran : la mise en page s’adapte à la largeur disponible.</p>' +
+        '<p>Chaque paragraphe se replie sur plusieurs lignes en mode portrait et s’étale en mode paysage.</p></main>';
+    </script>
+  </body>
+</html>

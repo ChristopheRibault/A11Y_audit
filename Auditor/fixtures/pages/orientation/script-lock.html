@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orientation : contenu masqué par un script</title>
+    <style>
+
+    </style>
+  </head>
+  <body>
+    <p id="message" hidden>Tournez votre appareil</p>
+    <main>
+      <h1>Contenu masqué par un script en portrait</h1>
+      <p>Le contenu reste consultable quelle que soit l’orientation de l’écran : la mise en page s’adapte à la largeur disponible, sans masquer ni pivoter le texte.</p>
+      <p>Chaque paragraphe se replie sur plusieurs lignes en mode portrait et s’étale en mode paysage, mais le texte affiché reste le même.</p>
+    </main>
+    <script>
+      const portrait = matchMedia('(orientation: portrait)');
+      const apply = () => {
+        document.querySelector('main').hidden = portrait.matches;
+        document.getElementById('message').hidden = !portrait.matches;
+      };
+      // Appliqué à l'image suivante, comme beaucoup de scripts de mise en page.
+      portrait.addEventListener('change', () => requestAnimationFrame(apply));
+      apply();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orientation : page adaptative</title>
+    <style>
+      nav ul { display: flex; gap: 1em; list-style: none; padding: 0; }
+      #menu { display: none; }
+      @media (max-width: 600px) {
+        nav ul { display: none; }
+        #menu { display: block; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <button id="menu" type="button">Menu</button>
+      <ul><li><a href="#">Accueil</a></li><li><a href="#">Services</a></li><li><a href="#">Contact</a></li></ul>
+    </nav>
+    <main>
+      <h1>Page adaptative</h1>
+      <p>Le contenu reste consultable quelle que soit l’orientation de l’écran : la mise en page s’adapte à la largeur disponible, sans masquer ni pivoter le texte.</p>
+      <p>Chaque paragraphe se replie sur plusieurs lignes en mode portrait et s’étale en mode paysage, mais le texte affiché reste le même.</p>
+    </main>
+  </body>
+</html>

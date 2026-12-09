@@ -32,7 +32,7 @@ Document de travail du projet : pour chacun des 106 critères du RGAA 4.1, quels
 | Colonne | Outil | Rôle dans le projet |
 |---|---|---|
 | **axe** | axe-core (via `@axe-core/playwright`) | Moteur de règles WCAG exécuté sur la page rendue. Déjà branché. Les identifiants de règles sont listés plus bas. |
-| **Playwright** | Navigateur piloté : collecte du DOM, contrôles maison, sondes dynamiques | Mesures que seul un navigateur permet : clavier, focus, fenêtre de 320 px, zoom, états. Déjà branché pour 8.1, 11.1 (partiel), 7.3 (partiel), 10.4, 10.7, 10.11, 10.12, 12.7, 12.9. |
+| **Playwright** | Navigateur piloté : collecte du DOM, contrôles maison, sondes dynamiques | Mesures que seul un navigateur permet : clavier, focus, fenêtre de 320 px, zoom, états. Déjà branché pour 4.10, 8.1, 11.1 (partiel), 7.3 (partiel), 10.4, 10.7, 10.11, 10.12, 12.7, 12.9, 13.2, 13.9. |
 | **IA** | LLM (Anthropic, Mistral, etc.) | Jugement de pertinence sur des extraits de page ; avec vision, sur des captures. Déjà branché pour 1.3, 6.1, 8.6, 11.2 (texte seulement). |
 | **Nu HTML** | Nu Html Checker (validateur W3C) | Validité du code source (8.1, 8.2) et erreurs de structure. Pas encore branché. |
 | **Asqatasun** | Moteur libre d’audit RGAA (tests RGAA natifs) | Utilisé par l’observatoire de l’accessibilité numérique, qui annonce couvrir 45 % du RGAA (117 tests sur 257). Bon candidat comme second avis RGAA. Pas encore branché. |
@@ -104,7 +104,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | 4.7 | Média temporel clairement identifiable | 1.1.1 | 🔴 | — | ○ | ◐ | — | — | — |  |
 | 4.8 | Média non temporel : alternative si nécessaire | 1.1.1 | 🔴 | — | — | — | — | — | — |  |
 | 4.9 | Alternative du média non temporel pertinente | 1.1.1 | 🔴 | — | — | — | — | — | — |  |
-| 4.10 | Son déclenché automatiquement contrôlable | 1.4.2 | 🟡 | ◐ | ○ | — | — | — | ? | Playwright pourrait écouter les événements des éléments média. |
+| 4.10 | Son déclenché automatiquement contrôlable | 1.4.2 | 🟡 | ◐ | ◐ v | — | — | — | ? | Règle axe `no-autoplay-audio` (attribut `autoplay`) ; détecteur `autoplay` (2.7) : relevé installé avant la page (appels de `play()`, même `new Audio()` hors du DOM), rechargement, 2 s d'observation ; son de plus de 3 s ou en boucle, ni muet ni arrêtable par des contrôles natifs visibles → « à vérifier » (la demande de lecture : Chromium bloque la lecture sans action). Web Audio et lecteurs dans des cadres non vus. |
 | 4.11 | Média temporel contrôlable au clavier et au pointeur | 2.1.1 · 2.1.2 | 🔴 | — | ○ | — | — | — | — |  |
 | 4.12 | Média non temporel contrôlable au clavier et au pointeur | 2.1.1 · 2.1.2 | 🔴 | — | ○ | — | — | — | — |  |
 | 4.13 | Média compatible avec les technologies d’assistance | 4.1.2 | 🔴 | — | — | — | — | — | — |  |
@@ -221,14 +221,14 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | 13.1 | Limites de temps contrôlables par l’utilisateur | 2.2.1 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
-| 13.2 | Pas d’ouverture de nouvelle fenêtre sans action de l’utilisateur | 3.2.1 | 🟡 | — | ○ | — | — | ? | — | Playwright : écouter popup / window.open au chargement, sans interaction. |
+| 13.2 | Pas d’ouverture de nouvelle fenêtre sans action de l’utilisateur | 3.2.1 | 🟡 | — | ● | — | — | ? | — | Détecteur `new-window` (2.7) : fenêtres ouvertes pendant le chargement ou dans les 2 s qui suivent → non conforme ; parcours à Tab, fenêtre ouverte à la prise de focus → « à vérifier », élément désigné. Fenêtre refermée par la page avant le détecteur, ouverture au survol ou à la saisie non vues. |
 | 13.3 | Document bureautique en téléchargement : version accessible si nécessaire | — | 🟡 | — | ○ | — | — | ? | — |  |
 | 13.4 | Version accessible : même information | — | 🔴 | — | — | — | — | — | — |  |
 | 13.5 | Contenu cryptique (art ASCII, émoticône…) : alternative | 1.1.1 | 🟡 | — | — | ● | — | — | — |  |
 | 13.6 | Alternative du contenu cryptique pertinente | 1.1.1 | 🟡 | — | — | ● | — | — | — |  |
 | 13.7 | Flashs et changements brusques de luminosité corrects | 2.3.1 | 🔴 | — | — | — | — | — | — |  |
 | 13.8 | Contenu en mouvement ou clignotant contrôlable | 2.2.2 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
-| 13.9 | Contenu consultable quelle que soit l’orientation de l’écran | 1.3.4 | 🟡 | ◐ | ○ | — | — | — | ? | Playwright : bascule portrait/paysage et comparaison ; axe : css-orientation-lock. |
+| 13.9 | Contenu consultable quelle que soit l’orientation de l’écran | 1.3.4 | 🟡 | ◐ | ◐ v | — | — | — | ? | Règle axe `css-orientation-lock` (indicative) ; détecteur `orientation` (2.7) : fenêtre de téléphone en paysage (844 × 390) puis en portrait (390 × 844) ; texte visible réduit de plus de moitié dans une orientation, ou contenu pivoté d'un quart de tour → « à vérifier » (toujours `review`). `screen.orientation` non simulé. |
 | 13.10 | Geste complexe : alternative en geste simple | 2.5.1 | 🔴 | — | — | — | — | — | — |  |
 | 13.11 | Action au pointeur sur un point unique annulable | 2.5.2 | 🔴 | — | — | — | — | — | — |  |
 | 13.12 | Mouvement de l’appareil : alternative disponible | 2.5.4 | 🟡 | — | ○ | ◐ | — | — | — |  |

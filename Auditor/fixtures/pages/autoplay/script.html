@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Son automatique : son lancé par script</title>
+  </head>
+  <body>
+    <main>
+      <h1>Sons lancés par script au chargement</h1>
+      <audio id="jingle" src="assets/long.wav"></audio>
+      <script>
+        new Audio('assets/long.wav').play();
+        document.getElementById('jingle').play();
+      </script>
+    </main>
+  </body>
+</html>

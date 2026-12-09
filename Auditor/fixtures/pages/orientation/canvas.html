@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orientation : dessin sans texte</title>
+    <style>
+      canvas { width: 100%; }
+    </style>
+  </head>
+  <body>
+    <canvas id="dessin" width="300" height="150"></canvas>
+    <script>
+      const ctx = document.getElementById('dessin').getContext('2d');
+      ctx.fillStyle = '#036';
+      ctx.fillRect(10, 10, 280, 130);
+    </script>
+  </body>
+</html>
