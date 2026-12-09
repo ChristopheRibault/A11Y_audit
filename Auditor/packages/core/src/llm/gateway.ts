@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import type { LlmBudget } from './budget.ts';
+import { llmCacheKey } from './cache-key.ts';
+import type { LlmCache, LlmCacheEntry } from './cache.ts';
 import {
   LlmError,
   RETRYABLE_LLM_ERRORS,
@@ -22,6 +24,8 @@ export interface LlmGatewayOptions {
   maxOutputTokens?: number;
   /** Attente entre deux tentatives (remplaçable dans les tests). */
   sleep?: (ms: number) => Promise<void>;
+  /** Réponses valides déjà obtenues ; absent : aucun cache. */
+  cache?: LlmCache;
 }
 
 /** Appel facturé. */
@@ -40,8 +44,12 @@ export interface LlmFailure {
   message: string;
 }
 
-export type LlmResult<T> =
+/** Issue des appels au fournisseur, avant le cache. */
+type ProviderResult<T> =
   { ok: true; value: T; calls: LlmCall[] } | { ok: false; error: LlmFailure; calls: LlmCall[] };
+
+/** `cached` : valeur lue dans le cache ; `warnings` : pannes du cache, jamais bloquantes. */
+export type LlmResult<T> = ProviderResult<T> & { cached: boolean; warnings: string[] };
 
 export interface LlmAskRequest<T> {
   system: string;
@@ -77,6 +85,7 @@ export function createLlmGateway(client: LlmClient, options: LlmGatewayOptions):
     timeoutMs = 30_000,
     maxOutputTokens = 4000,
     sleep = defaultSleep,
+    cache,
   } = options;
   const prices: Record<string, ModelPrice> = { ...KNOWN_MODEL_PRICES, ...options.pricing };
   const requestedPrice = prices[client.model];
@@ -115,27 +124,90 @@ export function createLlmGateway(client: LlmClient, options: LlmGatewayOptions):
       : { ...invalidResponse<T>(parsed.message), call };
   };
 
+  const askProvider = async <T>(
+    request: LlmAskRequest<T>,
+    jsonSchema: Record<string, unknown>,
+  ): Promise<ProviderResult<T>> => {
+    const calls: LlmCall[] = [];
+    // Chaque tentative dépend de l'issue de la précédente : appels en série.
+    for (let n = 1; ; n++) {
+      if (budget.exhausted) return { ok: false, error: budgetExceeded(budget), calls };
+      const outcome: Attempt<T> = await attempt(request, jsonSchema); // NOSONAR
+      if (outcome.call) {
+        calls.push(outcome.call);
+        budget.add(outcome.call.costUsd);
+      }
+      if (outcome.ok) return { ok: true, value: outcome.value, calls };
+      if (!outcome.retryable || n >= maxAttempts) return { ok: false, error: outcome.error, calls };
+      if (!budget.exhausted) await sleep(outcome.waitMs); // NOSONAR
+    }
+  };
+
   return {
     model: client.model,
     provider: client.provider,
     async ask<T>(request: LlmAskRequest<T>): Promise<LlmResult<T>> {
       const jsonSchema = z.toJSONSchema(request.schema) as Record<string, unknown>;
-      const calls: LlmCall[] = [];
-      // Chaque tentative dépend de l'issue de la précédente : appels en série.
-      for (let n = 1; ; n++) {
-        if (budget.exhausted) return { ok: false, error: budgetExceeded(budget), calls };
-        const outcome: Attempt<T> = await attempt(request, jsonSchema); // NOSONAR
-        if (outcome.call) {
-          calls.push(outcome.call);
-          budget.add(outcome.call.costUsd);
-        }
-        if (outcome.ok) return { ok: true, value: outcome.value, calls };
-        if (!outcome.retryable || n >= maxAttempts)
-          return { ok: false, error: outcome.error, calls };
-        if (!budget.exhausted) await sleep(outcome.waitMs); // NOSONAR
+      const warnings: string[] = [];
+      if (cache === undefined) {
+        return { ...(await askProvider(request, jsonSchema)), cached: false, warnings };
       }
+      const key = llmCacheKey({
+        client: client.identity,
+        system: request.system,
+        user: request.user,
+        jsonSchema,
+        maxOutputTokens,
+      });
+      const hit = await readCache(cache, key, request.schema, warnings);
+      if (hit) return { ok: true, value: hit.value, calls: [], cached: true, warnings };
+      const result = await askProvider(request, jsonSchema);
+      const lastCall = result.calls.at(-1);
+      if (result.ok && lastCall) {
+        const entry = {
+          value: result.value,
+          model: lastCall.model,
+          createdAt: new Date().toISOString(),
+        };
+        await writeCache(cache, key, entry, warnings);
+      }
+      return { ...result, cached: false, warnings };
     },
   };
+}
+
+/** Valeur en cache revalidée par le schéma ; panne ou entrée refusée : absence, avec avertissement. */
+async function readCache<T>(
+  cache: LlmCache,
+  key: string,
+  schema: z.ZodType<T>,
+  warnings: string[],
+): Promise<{ value: T } | undefined> {
+  let entry: LlmCacheEntry | undefined;
+  try {
+    entry = await cache.get(key);
+  } catch (error) {
+    warnings.push(`Cache LLM illisible : ${messageOf(error)}`);
+    return undefined;
+  }
+  if (entry === undefined) return undefined;
+  const parsed = schema.safeParse(entry.value);
+  if (parsed.success) return { value: parsed.data };
+  warnings.push('Cache LLM : entrée refusée par le schéma, demande renvoyée au fournisseur.');
+  return undefined;
+}
+
+async function writeCache(
+  cache: LlmCache,
+  key: string,
+  entry: LlmCacheEntry,
+  warnings: string[],
+): Promise<void> {
+  try {
+    await cache.set(key, entry);
+  } catch (error) {
+    warnings.push(`Cache LLM non écrit : ${messageOf(error)}`);
+  }
 }
 
 /** Erreur du client : `LlmError` reprise, toute autre exception vue comme une panne réseau. */

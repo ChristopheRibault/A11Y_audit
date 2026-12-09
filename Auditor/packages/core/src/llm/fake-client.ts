@@ -9,6 +9,8 @@ export type FakeLlmResponse =
 export interface FakeLlmClientOptions {
   /** Défaut `fake-model`. */
   model?: string;
+  /** Défaut `fake|<modèle>`. */
+  identity?: string;
   responses: FakeLlmResponse[];
   /** Retard de chaque réponse ; le signal l'interrompt (délai dépassé). */
   delayMs?: number;
@@ -27,6 +29,7 @@ export function createFakeLlmClient(options: FakeLlmClientOptions): FakeLlmClien
   return {
     provider: 'fake',
     model,
+    identity: options.identity ?? `fake|${model}`,
     requests,
     async complete(request: LlmCompletionRequest): Promise<LlmCompletion> {
       requests.push(request);

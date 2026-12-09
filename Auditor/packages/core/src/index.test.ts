@@ -26,6 +26,10 @@ describe('API publique : passerelle LLM', () => {
         'LlmError',
         'LlmConfigError',
         'UnknownModelPriceError',
+        'llmCacheKey',
+        'createMemoryLlmCache',
+        'createFileLlmCache',
+        'InvalidLlmCacheKeyError',
       ]),
     );
   });

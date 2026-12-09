@@ -37,6 +37,7 @@ export function createAnthropicClient(options: AnthropicClientOptions = {}): Llm
   return {
     provider: 'anthropic',
     model,
+    identity: `anthropic|${model}|effort=${effort}`,
     async complete(request: LlmCompletionRequest): Promise<LlmCompletion> {
       let response: unknown;
       try {

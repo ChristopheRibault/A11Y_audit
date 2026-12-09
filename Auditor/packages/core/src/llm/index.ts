@@ -1,5 +1,7 @@
 export * from './anthropic-client.ts';
 export * from './budget.ts';
+export * from './cache-key.ts';
+export * from './cache.ts';
 export * from './config.ts';
 export * from './errors.ts';
 export * from './fake-client.ts';

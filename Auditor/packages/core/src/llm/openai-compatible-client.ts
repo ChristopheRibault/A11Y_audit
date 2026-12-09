@@ -45,6 +45,7 @@ export function createOpenAiCompatibleClient(options: OpenAiCompatibleClientOpti
   return {
     provider: 'openai-compatible',
     model: options.model,
+    identity: `openai-compatible|${base}|${options.model}`,
     async complete(request: LlmCompletionRequest): Promise<LlmCompletion> {
       const body = JSON.stringify({
         model: options.model,

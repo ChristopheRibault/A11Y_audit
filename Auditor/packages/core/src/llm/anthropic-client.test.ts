@@ -118,6 +118,21 @@ describe('createAnthropicClient : requête', () => {
   });
 });
 
+describe('createAnthropicClient : identité (clé du cache)', () => {
+  it('fournisseur, modèle et effort ; ni clé ni adresse', () => {
+    expect(createAnthropicClient({ apiKey: API_KEY }).identity).toBe(
+      'anthropic|claude-opus-5-5|effort=low',
+    );
+    const other = createAnthropicClient({
+      apiKey: 'autre-cle',
+      baseUrl: 'http://127.0.0.1:1',
+      model: 'claude-sonnet-5-5',
+      effort: 'high',
+    });
+    expect(other.identity).toBe('anthropic|claude-sonnet-5-5|effort=high');
+  });
+});
+
 describe('createAnthropicClient : réponse', () => {
   it('texte, modèle qui a répondu, jetons', async () => {
     const { client } = await setup([message()]);

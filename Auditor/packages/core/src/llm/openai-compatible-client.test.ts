@@ -114,6 +114,18 @@ describe('createOpenAiCompatibleClient : requête', () => {
   });
 });
 
+describe('createOpenAiCompatibleClient : identité (clé du cache)', () => {
+  it('fournisseur, adresse sans barre finale et modèle ; jamais la clé', () => {
+    const options = { baseUrl: 'http://127.0.0.1:11434/v1', model: 'llama3' };
+    const expected = 'openai-compatible|http://127.0.0.1:11434/v1|llama3';
+    expect(createOpenAiCompatibleClient(options).identity).toBe(expected);
+    expect(
+      createOpenAiCompatibleClient({ ...options, baseUrl: `${options.baseUrl}/`, apiKey: API_KEY })
+        .identity,
+    ).toBe(expected);
+  });
+});
+
 describe('createOpenAiCompatibleClient : réponse', () => {
   it('texte, modèle de la réponse, jetons', async () => {
     const { client } = await setup([completion()]);

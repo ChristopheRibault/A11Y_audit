@@ -24,5 +24,7 @@ export interface LlmCompletion {
 export interface LlmClient {
   provider: LlmProvider;
   model: string;
+  /** Configuration qui influe sur la réponse (fournisseur, adresse, modèle, réglages), jamais la clé : partie de la clé du cache. */
+  identity: string;
   complete(request: LlmCompletionRequest): Promise<LlmCompletion>;
 }

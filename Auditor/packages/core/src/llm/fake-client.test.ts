@@ -20,6 +20,12 @@ describe('createFakeLlmClient', () => {
     expect([client.provider, client.model]).toEqual(['fake', 'fake-model']);
   });
 
+  it('identité : fake|<modèle>, remplaçable', () => {
+    expect(createFakeLlmClient({ responses: [] }).identity).toBe('fake|fake-model');
+    expect(createFakeLlmClient({ model: 'm', responses: [] }).identity).toBe('fake|m');
+    expect(createFakeLlmClient({ responses: [], identity: 'autre' }).identity).toBe('autre');
+  });
+
   it('réponses rendues dans l’ordre ; texte seul : modèle du client, jetons à 0', async () => {
     const client = createFakeLlmClient({
       model: 'claude-opus-5-5',

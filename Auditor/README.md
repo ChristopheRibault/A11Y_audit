@@ -66,7 +66,8 @@ Auditor/
 │           │                  html-checks (contrôles maison), nu-html (Nu Html Checker),
 │           │                  dom-inventory (« non applicable »)
 │           ├── llm/           Passerelle LLM : clients Anthropic et compatible OpenAI, client factice,
-│           │                  réponse validée par Zod, nouvelles tentatives, plafond de coût
+│           │                  réponse validée par Zod, nouvelles tentatives, plafond de coût,
+│           │                  cache des réponses (mémoire ou fichiers)
 │           ├── model/         Constats, preuves, détecteurs, exécutions (schémas Zod)
 │           ├── orchestrate/   Orchestrateur : collecte, détecteurs isolés (statiques puis dynamiques,
 │           │                  page neuve pour chaque dynamique), agrégation d'une page

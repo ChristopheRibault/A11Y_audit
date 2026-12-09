@@ -118,7 +118,7 @@ Fait le 9 décembre 2026 sur l'accueil de cnil.fr, service-public.fr et de la d�
   Interface `LlmClient`, fournisseurs Anthropic et compatible OpenAI, réponse validée par Zod, nouvelle tentative, plafond de coût, client factice pour les tests.
   Tests : uniquement avec le client factice (réponse valide, JSON invalide, délai dépassé, budget atteint).
 
-- [ ] **3.2 Cache LLM**
+- [x] **3.2 Cache LLM** (spec : `docs/specs/3.2-cache-llm.md`)
   Clé = extrait + prompt + modèle ; stockage fichier en local.
 
 - [ ] **3.3 Extraction des éléments à juger**
