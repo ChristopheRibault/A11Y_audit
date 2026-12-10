@@ -68,7 +68,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | 1.1 | Image informative : alternative textuelle présente | 1.1.1 | 🟢 | ● | — | — | — | ? | ? | Un alt vide marque une image décorative (voir 1.2), pas une erreur ici. |
 | 1.2 | Image de décoration ignorée par les technologies d’assistance | 1.1.1 · 4.1.2 | 🟡 | ◐ | ○ | ◐ v | — | ? | ? |  |
-| 1.3 | Alternative d’une image informative pertinente | 1.1.1 | 🟡 | ◐ | — | ● | — | ? | ? | POC : l’IA juge d’après l’alt, le nom de fichier et le contexte ; la vision fiabiliserait. |
+| 1.3 | Alternative d’une image informative pertinente | 1.1.1 | 🟡 | ◐ | — | ● | — | ? | ? | Détecteur `ai-image-alt` (3.4) : l’IA juge l’alternative d’après le nom de fichier, le texte voisin, la légende, le lien et le contexte de la page ; non pertinente ou incertaine → « à vérifier » (proposition de l’IA). Test RGAA selon le type d’image (1.3.1, 1.3.2, 1.3.3, 1.3.6). La vision (3.5) fiabiliserait. |
 | 1.4 | Image CAPTCHA / image-test : l’alternative en identifie nature et fonction | 1.1.1 | 🔴 | — | — | ◐ v | — | ? | — |  |
 | 1.5 | CAPTCHA : solution d’accès alternatif présente | 1.1.1 | 🔴 | — | — | — | — | — | — |  |
 | 1.6 | Image informative : description détaillée si nécessaire | 1.1.1 | 🔴 | — | — | ◐ v | — | ? | — |  |
@@ -126,7 +126,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| 6.1 | Lien explicite | 2.4.4 | 🟡 | ◐ | ○ | ● | — | ? | ? | Contexte du lien : phrase, paragraphe, item de liste, cellule, titre précédent. L’IA reçoit le bloc parent. |
+| 6.1 | Lien explicite | 2.4.4 | 🟡 | ◐ | ○ | ● | — | ? | ? | Détecteur `ai-link` (3.4) : l’IA reçoit l’intitulé, l’adresse sans paramètres, le texte du bloc parent, le titre de section, les en-têtes de cellule et le contexte de la page ; intitulé non explicite ou incertain → « à vérifier ». Au-delà de 40 liens distincts, les autres → « à vérifier » (non jugés). |
 | 6.2 | Lien avec intitulé | 1.1.1 · 2.4.4 | 🟢 | ● | — | — | — | ? | ? |  |
 
 ### 7. Scripts
@@ -148,7 +148,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | 8.3 | Langue par défaut présente | 3.1.1 | 🟢 | ● | — | — | — | ? | ? |  |
 | 8.4 | Code de langue par défaut pertinent | 3.1.1 | 🟡 | ● | — | ◐ | ◐ | ? | ? | Comparer la langue détectée du texte à l’attribut lang (IA ou bibliothèque de détection). |
 | 8.5 | Titre de page présent | 2.4.2 | 🟢 | ● | — | — | — | ? | ? |  |
-| 8.6 | Titre de page pertinent | 2.4.2 | 🟡 | — | — | ● | — | ? | — |  |
+| 8.6 | Titre de page pertinent | 2.4.2 | 🟡 | — | — | ● | — | ? | — | Détecteur `ai-page-title` (3.4) : titre comparé à l’adresse, au nom du site et au plan des titres ; page sans titre → « non applicable » proposé (l’absence relève du 8.5). |
 | 8.7 | Changements de langue indiqués dans le code | 3.1.2 | 🟡 | — | — | ◐ | — | ? | — |  |
 | 8.8 | Code de langue des changements valide et pertinent | 3.1.2 | 🟡 | ● | — | ◐ | ◐ | ? | ? |  |
 | 8.9 | Balises non utilisées uniquement à des fins de présentation | 1.3.1 | 🟡 | — | — | ◐ | — | ? | — |  |
@@ -187,7 +187,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | 11.1 | Champ de formulaire avec étiquette | 1.3.1 · 2.4.6 · 3.3.2 · 4.1.2 | 🟢 | ● | ◐ | — | — | ? | ? | Détecteur `html-checks` (1.7) : un placeholder seul est non conforme (test 11.1.1) ; axe l’accepte comme nom accessible. |
-| 11.2 | Étiquette de champ pertinente | 2.4.6 · 2.5.3 · 3.3.2 | 🟡 | ◐ | — | ● | — | ? | — |  |
+| 11.2 | Étiquette de champ pertinente | 2.4.6 · 2.5.3 · 3.3.2 | 🟡 | ◐ | — | ● | — | ? | — | Détecteur `ai-field-label` (3.4) : étiquette jugée avec le type de champ, l’étiquette visible, le groupe, la description, le formulaire et le titre de section (jamais la valeur saisie). 11.2.5 (nom accessible qui contient l’intitulé visible) : contrôle déterministe, pas d’IA. |
 | 11.3 | Étiquettes cohérentes pour des champs de même fonction | 3.2.4 | 🟡 | — | ○ | ◐ | — | ? | — | Nécessite plusieurs pages (agrégation d’un échantillon). |
 | 11.4 | Étiquette et champ accolés | 3.3.2 | 🟡 | — | ○ | ◐ v | — | — | — |  |
 | 11.5 | Champs de même nature regroupés si nécessaire | 1.3.1 | 🟡 | — | ○ | ◐ | — | ? | — |  |
@@ -281,7 +281,7 @@ Correspondance en place depuis l'étape 1.6 (axe-core 4.14.1). La source de vér
 
 **Avertissements** : un « incomplete » de `frame-tested` (cadre non analysé) ou de `css-orientation-lock` (feuilles de style illisibles) devient un avertissement du détecteur, pas un constat.
 
-Bilan : **32 critères couverts** par axe, plus 5 critères indicatifs (1.2, 1.3, 6.1, 11.2, 13.9). Couvert ne veut pas dire vérifié en entier : « aucun problème détecté » n'est jamais « conforme ».
+Bilan : **32 critères couverts** par axe, plus 5 critères indicatifs (1.2, 1.3, 6.1, 11.2, 13.9). Depuis l’étape 3.4, 1.3, 6.1 et 11.2 sont couverts par les détecteurs IA (couverture totale de l’outil : 42 critères avec l’IA, 38 sans). Couvert ne veut pas dire vérifié en entier : « aucun problème détecté » n'est jamais « conforme ».
 
 Pour lister les règles de la version d'axe-core installée :
 

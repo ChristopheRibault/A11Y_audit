@@ -208,6 +208,38 @@ describe('auditPage : isolation des détecteurs', () => {
     expect(runOf(result, 'apres').outcome).toBe('succeeded');
   });
 
+  // Étape 3.4 : délai propre d'un détecteur (IA : 150 s).
+  it('délai propre court : le détecteur est arrêté à son délai, pas à celui de l’audit', async () => {
+    const hanging = fakeDetector('bloque', () => new Promise<DetectorResult>(() => {}));
+    const own: Detector = { ...hanging.detector, timeoutMs: 200 };
+    const { result } = await audit(HEALTHY, [own], { detectorTimeoutMs: 3_000 });
+    const run = runOf(result, 'bloque');
+    expect(run.outcome === 'failed' ? run.error.message : '').toBe('Délai dépassé : 200 ms.');
+  });
+
+  it('délai propre long : il remplace celui de l’audit', async () => {
+    const slow = fakeDetector(
+      'lent',
+      () =>
+        new Promise<DetectorResult>((resolve) => {
+          setTimeout(() => {
+            resolve(EMPTY_RESULT);
+          }, 400);
+        }),
+    );
+    const own: Detector = { ...slow.detector, timeoutMs: 5_000 };
+    const { result } = await audit(HEALTHY, [own], { detectorTimeoutMs: 100 });
+    expect(runOf(result, 'lent').outcome).toBe('succeeded');
+  });
+
+  it('sans délai propre : délai de l’audit, détecteur par détecteur', async () => {
+    const hanging = fakeDetector('bloque', () => new Promise<DetectorResult>(() => {}));
+    const own: Detector = { ...fakeDetector('propre').detector, timeoutMs: 5_000 };
+    const { result } = await audit(HEALTHY, [own, hanging.detector], { detectorTimeoutMs: 150 });
+    const run = runOf(result, 'bloque');
+    expect(run.outcome === 'failed' ? run.error.message : '').toBe('Délai dépassé : 150 ms.');
+  });
+
   it('un résultat invalide est enregistré en échec et n’atteint pas l’agrégation', async () => {
     const invalid = fakeDetector(
       'invalide',

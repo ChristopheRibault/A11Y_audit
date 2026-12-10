@@ -36,8 +36,27 @@ function collectWarnings(report: AuditedPageReport): string[] {
   ];
 }
 
-/** Résumé en français d'un rapport de page auditée, pour la sortie standard. */
-export function formatSummary(report: AuditedPageReport): string {
+/** Montant en dollars : quatre décimales au plus, virgule décimale. */
+function dollars(amount: number): string {
+  return `${amount.toLocaleString('fr-FR', { maximumFractionDigits: 4 })} $`;
+}
+
+function describeAi(report: AuditedPageReport, aiDisabled: string | undefined): string {
+  const { ai } = report;
+  if (ai !== null) {
+    return `IA : ${ai.provider} ${ai.model}, ${dollars(ai.spentUsd)} dépensés sur ${dollars(ai.maxUsd)}.`;
+  }
+  return aiDisabled === undefined ? 'IA : non utilisée.' : `IA : désactivée (${aiDisabled}).`;
+}
+
+/**
+ * Résumé en français d'un rapport de page auditée, pour la sortie standard.
+ * `aiDisabled` : raison de la désactivation de l'IA, citée dans le résumé.
+ */
+export function formatSummary(
+  report: AuditedPageReport,
+  options: { aiDisabled?: string } = {},
+): string {
   const { page } = report;
   const target =
     page.finalUrl === page.requestedUrl
@@ -56,6 +75,7 @@ export function formatSummary(report: AuditedPageReport): string {
     `Non conformes : ${listCriteria(report.verdicts, 'non_conforme')}`,
     `À vérifier : ${listCriteria(report.verdicts, 'a_verifier')}`,
     `Constats non rattachés : ${report.unmapped.length}`,
+    describeAi(report, options.aiDisabled),
     `Détecteurs : ${describeDetectors(report)}`,
   ];
   const warnings = collectWarnings(report);

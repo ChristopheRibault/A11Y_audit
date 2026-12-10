@@ -1,19 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { parseCliArgs } from './args.ts';
 
+/** Réglages de l'IA par défaut (étape 3.4) : active si configurée, cache, plafond de 1 $. */
+const AI_DEFAULTS = { ai: true, cache: true, aiBudgetUsd: 1 };
+
 describe('parseCliArgs', () => {
   it('une URL seule : audit, résumé texte', () => {
     expect(parseCliArgs(['https://exemple.fr/'])).toEqual({
       kind: 'audit',
       url: 'https://exemple.fr/',
       json: false,
+      ...AI_DEFAULTS,
     });
   });
 
   it.each([[['--json', 'https://exemple.fr/']], [['https://exemple.fr/', '--json']]])(
     '--json, avant ou après l’URL : %j',
     (argv) => {
-      expect(parseCliArgs(argv)).toEqual({ kind: 'audit', url: 'https://exemple.fr/', json: true });
+      expect(parseCliArgs(argv)).toEqual({
+        kind: 'audit',
+        url: 'https://exemple.fr/',
+        json: true,
+        ...AI_DEFAULTS,
+      });
     },
   );
 
@@ -31,11 +40,49 @@ describe('parseCliArgs', () => {
       url: 'https://exemple.fr/',
       json: false,
       out: 'captures',
+      ...AI_DEFAULTS,
     });
   });
 
   it('sans --out : pas de propriété out', () => {
     expect(parseCliArgs(['https://exemple.fr/'])).not.toHaveProperty('out');
+  });
+
+  // Étape 3.4 : IA.
+  it.each([
+    [['https://exemple.fr/', '--no-ai'], { ai: false }],
+    [['--no-cache', 'https://exemple.fr/'], { cache: false }],
+    [['https://exemple.fr/', '--ai-budget', '0.5'], { aiBudgetUsd: 0.5 }],
+    [['https://exemple.fr/', '--ai-budget=2'], { aiBudgetUsd: 2 }],
+    [['https://exemple.fr/', '--ai-budget', '0'], { aiBudgetUsd: 0 }],
+    [['https://exemple.fr/', '--ai-budget', '0,25'], { aiBudgetUsd: 0.25 }],
+    [
+      ['https://exemple.fr/', '--no-ai', '--no-cache', '--ai-budget', '3'],
+      { ai: false, cache: false, aiBudgetUsd: 3 },
+    ],
+  ])('options de l’IA : %j', (argv, expected) => {
+    expect(parseCliArgs(argv)).toEqual({
+      kind: 'audit',
+      url: 'https://exemple.fr/',
+      json: false,
+      ...AI_DEFAULTS,
+      ...expected,
+    });
+  });
+
+  it.each([
+    ['--ai-budget sans valeur', ['https://exemple.fr/', '--ai-budget']],
+    ['--ai-budget vide', ['https://exemple.fr/', '--ai-budget=']],
+    ['--ai-budget non numérique', ['https://exemple.fr/', '--ai-budget', 'abc']],
+    ['--ai-budget négatif', ['https://exemple.fr/', '--ai-budget=-1']],
+    ['--ai-budget infini', ['https://exemple.fr/', '--ai-budget', 'Infinity']],
+    ['--ai-budget avec unité', ['https://exemple.fr/', '--ai-budget', '1$']],
+  ])('%s : erreur d’usage', (_, argv) => {
+    const command = parseCliArgs(argv);
+    expect(command.kind).toBe('usage-error');
+    expect(command.kind === 'usage-error' ? command.message : '').toMatch(
+      /^--ai-budget : montant en dollars attendu \(nombre positif ou nul/,
+    );
   });
 
   it.each([

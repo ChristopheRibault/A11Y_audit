@@ -31,7 +31,7 @@ export interface AuditPageOptions {
   referential: RgaaReferential;
   /** Délais de chargement de la page (collecteur). */
   collect?: CollectOptions;
-  /** Délai maximal par détecteur, en millisecondes. Défaut : 60 000. */
+  /** Délai maximal par détecteur, en millisecondes. Défaut : 60 000. Le délai propre d'un détecteur prime. */
   detectorTimeoutMs?: number;
   /** Entrepôt des fichiers de preuve. Défaut : entrepôt en mémoire, propre à l'audit. */
   artifacts?: ArtifactStore;
@@ -151,7 +151,7 @@ export async function auditPage(
   options: AuditPageOptions,
 ): Promise<PageAudit> {
   assertValidIds(options.detectors);
-  const { detectorTimeoutMs: timeoutMs = DEFAULT_DETECTOR_TIMEOUT_MS } = options;
+  const { detectorTimeoutMs = DEFAULT_DETECTOR_TIMEOUT_MS } = options;
   const artifacts = options.artifacts ?? createMemoryArtifactStore();
 
   const collected = await collectPage(context, url, options.collect);
@@ -169,6 +169,8 @@ export async function auditPage(
         snapshot,
         artifacts: scopeArtifactStore(artifacts, detector.id),
       };
+      // Délai propre du détecteur (IA : 150 s) ; sinon celui de l'audit.
+      const timeoutMs = detector.timeoutMs ?? detectorTimeoutMs;
       const execute =
         detector.kind === 'dynamic'
           ? () => settleOnCleanPage(context, detector, ctx, { collect: options.collect, timeoutMs })

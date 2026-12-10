@@ -64,5 +64,7 @@ export interface Detector {
   kind: DetectorKind;
   /** Critères que ce détecteur peut évaluer : un critère absent de toute couverture reste « non évalué ». */
   criteria: CriterionId[];
+  /** Délai propre, en millisecondes, à la place du délai par défaut de l'orchestrateur (IA : 150 s). */
+  timeoutMs?: number;
   run(ctx: DetectorContext): Promise<DetectorResult>;
 }

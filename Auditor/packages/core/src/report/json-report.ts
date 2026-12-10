@@ -20,6 +20,7 @@ interface ReportHeader {
   notice: string;
   engine: { name: string; version: string };
   rgaaVersion: string;
+  ai: ReportAi | null;
 }
 
 /** Exécution d'un détecteur, sans ses constats (rangés sous les verdicts). */
@@ -49,9 +50,19 @@ export type NotAuditablePageReport = ReportHeader & {
 
 export type JsonReport = AuditedPageReport | NotAuditablePageReport;
 
+/** Usage de l'IA pendant l'audit ; `null` : IA non utilisée. */
+export interface ReportAi {
+  provider: string;
+  model: string;
+  spentUsd: number;
+  maxUsd: number;
+}
+
 export interface ReportInfo {
   engine: { name: string; version: string };
   referential: RgaaReferential;
+  /** Défaut `null` (IA non utilisée). */
+  ai?: ReportAi | null;
 }
 
 /** Métadonnées de l'instantané, champ par champ (ordre fixe) : ni DOM ni capture. */
@@ -114,6 +125,7 @@ export function buildJsonReport(audit: PageAudit, info: ReportInfo): JsonReport 
     notice: REPORT_NOTICE,
     engine: info.engine,
     rgaaVersion: info.referential.version,
+    ai: info.ai ?? null,
   };
   if (!audit.ok) {
     return { ...header, page: { requestedUrl: audit.requestedUrl }, error: audit.error };

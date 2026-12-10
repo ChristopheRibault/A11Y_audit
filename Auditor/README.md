@@ -32,17 +32,34 @@ pnpm install
 
 ## Commandes
 
-| Commande                | Rôle                                                                                                                                                                                   |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm test`             | Tous les tests (Vitest) : unitaires et intégration                                                                                                                                     |
-| `pnpm test:unit`        | Tests unitaires seuls (sans navigateur, instantanés)                                                                                                                                   |
-| `pnpm test:int`         | Tests d'intégration seuls (navigateur Chromium, pages de `fixtures/`)                                                                                                                  |
-| `pnpm test:watch`       | Tests en mode surveillance                                                                                                                                                             |
-| `pnpm typecheck`        | Vérification des types (TypeScript strict)                                                                                                                                             |
-| `pnpm lint`             | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                                                                                     |
-| `pnpm a11y-audit <url>` | Pré-audit d'une page : résumé en français ; `--json` pour le rapport complet, `--out <dossier>` pour enregistrer les captures de preuve (dossier absent ou vide), `--help` pour l'aide |
-| `pnpm format`           | Formatage automatique (Prettier)                                                                                                                                                       |
-| `pnpm check`            | Typage, lint et tests à la suite : à lancer avant chaque commit. C'est aussi ce que lance l'intégration continue.                                                                      |
+| Commande                | Rôle                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm test`             | Tous les tests (Vitest) : unitaires et intégration                                                                                                                                                                                                                                                             |
+| `pnpm test:unit`        | Tests unitaires seuls (sans navigateur, instantanés)                                                                                                                                                                                                                                                           |
+| `pnpm test:int`         | Tests d'intégration seuls (navigateur Chromium, pages de `fixtures/`)                                                                                                                                                                                                                                          |
+| `pnpm test:watch`       | Tests en mode surveillance                                                                                                                                                                                                                                                                                     |
+| `pnpm typecheck`        | Vérification des types (TypeScript strict)                                                                                                                                                                                                                                                                     |
+| `pnpm lint`             | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                                                                                                                                                                                                             |
+| `pnpm a11y-audit <url>` | Pré-audit d'une page : résumé en français ; `--json` pour le rapport complet, `--out <dossier>` pour enregistrer les captures de preuve (dossier absent ou vide), `--no-ai` pour n'envoyer aucune donnée au modèle de langage, `--ai-budget <dollars>` (plafond, défaut 1), `--no-cache`, `--help` pour l'aide |
+| `pnpm format`           | Formatage automatique (Prettier)                                                                                                                                                                                                                                                                               |
+| `pnpm check`            | Typage, lint et tests à la suite : à lancer avant chaque commit. C'est aussi ce que lance l'intégration continue.                                                                                                                                                                                              |
+
+## Jugements par IA
+
+Les critères 1.3, 6.1, 8.6 et 11.2 (pertinence des alternatives, liens, titre de page, étiquettes) sont jugés par un modèle de langage dès qu'un fournisseur est configuré par l'environnement ; sans configuration, ou avec `--no-ai`, rien n'est envoyé et ces critères restent « non évalués ». Seuls des extraits partent (alternative, intitulé, étiquette, titre, contexte proche), jamais la page entière ni les valeurs saisies.
+
+| Variable                                        | Rôle                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`                             | Clé Anthropic ; suffit à activer l'IA (modèle par défaut `claude-opus-5-5`)     |
+| `A11Y_LLM_PROVIDER`                             | `anthropic` ou `openai-compatible` (Mistral, Gemini, Groq, Ollama…)             |
+| `A11Y_LLM_MODEL`, `A11Y_LLM_BASE_URL`           | Modèle et adresse du fournisseur (adresse obligatoire en `openai-compatible`)   |
+| `A11Y_LLM_API_KEY`, `A11Y_LLM_EFFORT`           | Clé (prioritaire sur `ANTHROPIC_API_KEY`) ; effort Anthropic                    |
+| `A11Y_LLM_PRICE_INPUT`, `A11Y_LLM_PRICE_OUTPUT` | Prix en dollars par million de jetons, pour un modèle hors table (Ollama : `0`) |
+| `A11Y_LLM_CACHE_DIR`                            | Dossier du cache des réponses (défaut `~/.cache/a11y-auditor/llm`)              |
+
+Ces variables peuvent aussi être placées dans un fichier `Auditor/.env` (ignoré par git), lu par `pnpm a11y-audit` : copier `.env.example` en `.env` et y mettre la clé. Ne jamais commiter de clé.
+
+Le coût de l'audit est plafonné (`--ai-budget`, 1 $ par défaut) ; la dépense s'affiche dans le résumé et dans le bloc `ai` du rapport JSON. Les verdicts de l'IA sont toujours « à vérifier ».
 
 ## Structure
 
@@ -66,7 +83,8 @@ Auditor/
 │           │                  html-checks (contrôles maison), nu-html (Nu Html Checker),
 │           │                  dom-inventory (« non applicable ») ;
 │           │                  ai/extract : extraits des éléments à juger par l'IA (images, liens, champs,
-│           │                  contexte de la page)
+│           │                  contexte de la page) ; ai/text : détecteurs IA 1.3, 6.1, 8.6, 11.2
+│           │                  (consignes, demande, conversion des verdicts en constats)
 │           ├── llm/           Passerelle LLM : clients Anthropic et compatible OpenAI, client factice,
 │           │                  réponse validée par Zod, nouvelles tentatives, plafond de coût,
 │           │                  cache des réponses (mémoire ou fichiers)

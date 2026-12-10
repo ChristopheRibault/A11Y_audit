@@ -203,6 +203,7 @@ describe('buildJsonReport : page auditée', () => {
       'notice',
       'engine',
       'rgaaVersion',
+      'ai',
       'page',
       'detectors',
       'summary',
@@ -229,6 +230,7 @@ describe('buildJsonReport : page non auditable', () => {
       'notice',
       'engine',
       'rgaaVersion',
+      'ai',
       'page',
       'error',
     ]);
@@ -236,5 +238,26 @@ describe('buildJsonReport : page non auditable', () => {
 
   it('aller-retour JSON identique', () => {
     expect(JSON.parse(JSON.stringify(report()))).toEqual(report());
+  });
+});
+
+// Étape 3.4 : usage de l'IA, en tête du rapport.
+describe('buildJsonReport : bloc ai', () => {
+  const ai = { provider: 'anthropic', model: 'claude-opus-5-5', spentUsd: 0.18, maxUsd: 1 };
+
+  it.each([
+    ['page auditée', audited],
+    ['page non auditable', notAuditable],
+  ])('%s : usage de l’IA repris tel quel', (_, audit) => {
+    expect(buildJsonReport(audit, { engine, referential, ai }).ai).toEqual(ai);
+  });
+
+  it('sans IA (absent ou null) : ai vaut null', () => {
+    expect(buildJsonReport(audited, { engine, referential }).ai).toBeNull();
+    expect(buildJsonReport(audited, { engine, referential, ai: null }).ai).toBeNull();
+  });
+
+  it('le format reste en version 1 (ajout compatible)', () => {
+    expect(buildJsonReport(audited, { engine, referential, ai }).formatVersion).toBe(1);
   });
 });

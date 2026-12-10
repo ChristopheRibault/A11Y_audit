@@ -125,8 +125,10 @@ Fait le 9 décembre 2026 sur l'accueil de cnil.fr, service-public.fr et de la d�
   Images (alt, nom de fichier, contexte), liens et leur contexte, champs et étiquettes, titre de page ; uniquement des extraits.
   Tests : fixtures HTML → extraits attendus ; vérification qu'aucun contenu hors extraits n'est envoyé.
 
-- [ ] **3.4 Détecteurs IA sur le texte** : 1.3, 6.1, 8.6, 11.2, puis 2.2, 11.9, 5.5…
-  Tests de contrat avec le client factice. **Évaluation de la qualité séparée** (script hors CI) sur un corpus annoté : précision et rappel par critère, à remesurer à chaque changement de prompt ou de modèle.
+- [x] **3.4 Détecteurs IA sur le texte** (spec : `docs/specs/3.4-detecteurs-ia-texte.md`) : 1.3, 6.1, 8.6, 11.2 ; branchement dans la CLI (`--no-ai`, plafond de coût, cache).
+  Tests de contrat avec le client factice.
+
+- [ ] **3.4 bis Évaluation de la qualité et familles suivantes** : script hors CI sur un corpus annoté (précision et rappel par critère, à remesurer à chaque changement de consigne ou de modèle) ; puis 2.2, 11.9, 5.5. Séparée de la 3.4 à la validation de sa spec (10 décembre 2026).
 
 - [ ] **3.5 Vision** *(plus tard)* : 1.2, 1.8, 3.1, 10.9, 10.10.
 

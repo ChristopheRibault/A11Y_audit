@@ -43,3 +43,21 @@ describe('API publique : extraction des éléments à juger', () => {
     );
   });
 });
+
+describe('API publique : détecteurs IA sur le texte', () => {
+  it('exporte les détecteurs, les tâches, la demande, le schéma de réponse et la conversion', async () => {
+    const api = await import('./index.ts');
+    expect(Object.keys(api)).toEqual(
+      expect.arrayContaining([
+        'createAiTextDetectors',
+        'AI_TEXT_TASKS',
+        'AI_TEXT_DETECTOR_VERSION',
+        'AI_TEXT_TIMEOUT_MS',
+        'AI_TEXT_ATTEMPT_TIMEOUT_MS',
+        'buildJudgeRequest',
+        'JUDGE_RESPONSE_SCHEMA',
+        'verdictsToResult',
+      ]),
+    );
+  });
+});

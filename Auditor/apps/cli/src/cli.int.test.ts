@@ -2,15 +2,27 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import {
+  createFakeLlmClient,
+  type FakeLlmClient,
+  type FakeLlmResponse,
+  type LlmClientConfig,
+} from '@a11y-auditor/core';
 import { fixtureUrl, newGuardedContext } from '@a11y-auditor/core/testing';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { EXIT_CODE, runCli, type CliDeps } from './cli.ts';
 
-/** Sorties capturées et contexte de test (garde-fou réseau du harnais), dont on compte les fermetures. */
-function harness(openContext?: CliDeps['openContext']) {
+/**
+ * Sorties capturées et contexte de test (garde-fou réseau du harnais), dont on compte les fermetures.
+ * Environnement vide par défaut : une clé d'API présente sur la machine ne déclenche aucun appel.
+ */
+function harness(openContext?: CliDeps['openContext'], extra: Omit<CliDeps, 'openContext'> = {}) {
   const out = { stdout: '', stderr: '' };
   const state = { opened: 0, closed: 0 };
   const deps: CliDeps = {
+    env: {},
+    homeDir: '/inexistant',
+    ...extra,
     openContext:
       openContext ??
       (async () => {
@@ -61,6 +73,11 @@ describe('runCli : audit d’une page', () => {
     expect(out.stdout).toMatch(
       /Détecteurs : axe 4\.14\.1, réussi \(\d+ ms\) ; html-checks 1\.0\.0, réussi \(\d+ ms\) ; nu-html 26\.11\.28, réussi \(\d+ ms\) ; dom-inventory 1\.0\.0, réussi \(\d+ ms\) ; keyboard 1\.0\.0, réussi \(\d+ ms\) ; skip-link 1\.0\.0, réussi \(\d+ ms\) ; reflow 1\.0\.0, réussi \(\d+ ms\) ; focus-visible 1\.1\.0, réussi \(\d+ ms\) ; text-zoom 1\.1\.0, réussi \(\d+ ms\) ; text-spacing 1\.1\.0, réussi \(\d+ ms\) ; new-window 1\.0\.0, réussi \(\d+ ms\) ; orientation 1\.0\.0, réussi \(\d+ ms\) ; autoplay 1\.0\.0, réussi \(\d+ ms\)/,
     );
+    // Étape 3.4 : sans fournisseur configuré, IA désactivée, dit sur la sortie d'erreur et dans le résumé.
+    expect(out.stderr).toContain(
+      'IA désactivée : aucun fournisseur configuré (A11Y_LLM_PROVIDER ou ANTHROPIC_API_KEY).',
+    );
+    expect(out.stdout).toContain('IA : désactivée (aucun fournisseur configuré).');
     expect(state).toEqual({ opened: 1, closed: 1 });
   });
 
@@ -159,6 +176,11 @@ describe('runCli : usage et erreurs imprévues', () => {
     expect(out.stdout).toContain('a11y-audit <url>');
     expect(out.stdout).toContain('--json');
     expect(out.stdout).toContain('--out <dossier>');
+    expect(out.stdout).toContain('--no-ai');
+    expect(out.stdout).toContain('--ai-budget <dollars>');
+    expect(out.stdout).toContain('--no-cache');
+    expect(out.stdout).toContain('A11Y_LLM_PROVIDER');
+    expect(out.stdout).toContain('ANTHROPIC_API_KEY');
     expect(state.opened).toBe(0);
   });
 
@@ -178,5 +200,151 @@ describe('runCli : usage et erreurs imprévues', () => {
     expect(await run(fixtureUrl('axe/images.html'))).toBe(EXIT_CODE.unexpected);
     expect(out.stdout).toBe('');
     expect(out.stderr).toContain('pnpm setup:browsers');
+  });
+});
+
+describe('runCli : IA (étape 3.4)', () => {
+  const PAGE = 'ai-text/page.html';
+  const KEY = 'sk-secret-0123456789';
+
+  function judged(...items: [string, string][]): FakeLlmResponse {
+    return {
+      text: JSON.stringify({
+        items: items.map(([id, verdict]) => ({ id, verdict, reason: 'R.', suggestion: null })),
+      }),
+      inputTokens: 1000,
+      outputTokens: 500,
+    };
+  }
+
+  /** Fournisseur compatible OpenAI configuré par l'environnement ; client factice, sans réseau. */
+  async function aiHarness(env: Record<string, string> = {}) {
+    const configs: LlmClientConfig[] = [];
+    const clients: FakeLlmClient[] = [];
+    const cacheDir = await temporaryDir();
+    const io = harness(undefined, {
+      env: {
+        A11Y_LLM_PROVIDER: 'openai-compatible',
+        A11Y_LLM_BASE_URL: 'http://127.0.0.1:9/v1',
+        A11Y_LLM_MODEL: 'mini',
+        A11Y_LLM_API_KEY: KEY,
+        A11Y_LLM_PRICE_INPUT: '1',
+        A11Y_LLM_PRICE_OUTPUT: '2',
+        A11Y_LLM_CACHE_DIR: cacheDir,
+        ...env,
+      },
+      createLlmClient(config) {
+        configs.push(config);
+        const client = createFakeLlmClient({
+          model: 'mini',
+          responses: [
+            judged(['img-1', 'pertinent']),
+            judged(['lnk-1', 'non_pertinent'], ['lnk-2', 'pertinent']),
+            judged(['page-title', 'non_pertinent']),
+            judged(['fld-1', 'pertinent']),
+          ],
+        });
+        clients.push(client);
+        return client;
+      },
+    });
+    return { ...io, configs, clients, cacheDir };
+  }
+
+  it('fournisseur configuré : quatre détecteurs IA en dernier, constats, bloc ai du rapport JSON', async () => {
+    const { out, run, configs, clients } = await aiHarness();
+    expect(await run(fixtureUrl(PAGE), '--json')).toBe(EXIT_CODE.ok);
+    expect(configs).toEqual([
+      {
+        provider: 'openai-compatible',
+        baseUrl: 'http://127.0.0.1:9/v1',
+        model: 'mini',
+        apiKey: KEY,
+      },
+    ]);
+    expect(clients[0]?.requests).toHaveLength(4);
+    const report = JSON.parse(out.stdout) as {
+      ai: { spentUsd: number } | null;
+      detectors: { detector: string; detectorVersion: string; outcome: string }[];
+      verdicts: { criterion: string; proposedStatus: string; findings: { ruleId: string }[] }[];
+    };
+    // 4 appels × (1 000 jetons à 1 $ + 500 jetons à 2 $) par million = 0,008 $.
+    expect(report.ai).toMatchObject({ provider: 'fake', model: 'mini', maxUsd: 1 });
+    expect(Object.keys(report.ai ?? {})).toEqual(['provider', 'model', 'spentUsd', 'maxUsd']);
+    expect(report.ai?.spentUsd).toBeCloseTo(0.008, 10);
+    expect(report.detectors.slice(-4)).toEqual([
+      expect.objectContaining({
+        detector: 'ai-image-alt',
+        detectorVersion: '1.1.0/fake/mini',
+        outcome: 'succeeded',
+      }),
+      expect.objectContaining({ detector: 'ai-link', outcome: 'succeeded' }),
+      expect.objectContaining({ detector: 'ai-page-title', outcome: 'succeeded' }),
+      expect.objectContaining({ detector: 'ai-field-label', outcome: 'succeeded' }),
+    ]);
+    const verdict = (criterion: string) => report.verdicts.find((v) => v.criterion === criterion);
+    expect(verdict('6.1')?.findings.map((f) => f.ruleId)).toContain('ai-link-not-explicit');
+    expect(verdict('8.6')).toMatchObject({ proposedStatus: 'a_verifier' });
+    expect(verdict('1.3')?.findings.filter((f) => f.ruleId.startsWith('ai-'))).toEqual([]);
+    expect(out.stdout).not.toContain(KEY);
+  });
+
+  it('résumé : ligne IA avec le plafond de --ai-budget', async () => {
+    const { out, run } = await aiHarness();
+    expect(await run(fixtureUrl(PAGE), '--ai-budget', '2')).toBe(EXIT_CODE.ok);
+    expect(out.stdout).toContain('IA : fake mini, 0,008 $ dépensés sur 2 $.');
+    expect(out.stderr).not.toContain('IA désactivée');
+  });
+
+  it('--no-ai : aucun client créé, détecteurs IA absents, critères non évalués', async () => {
+    const { out, run, configs } = await aiHarness();
+    expect(await run(fixtureUrl(PAGE), '--no-ai', '--json')).toBe(EXIT_CODE.ok);
+    expect(configs).toEqual([]);
+    expect(out.stderr).toContain('IA désactivée (--no-ai).');
+    const report = JSON.parse(out.stdout) as {
+      ai: unknown;
+      detectors: { detector: string }[];
+      verdicts: { criterion: string; proposedStatus: string }[];
+    };
+    expect(report.ai).toBeNull();
+    expect(report.detectors.map((d) => d.detector).filter((id) => id.startsWith('ai-'))).toEqual(
+      [],
+    );
+    expect(report.verdicts.find((v) => v.criterion === '8.6')?.proposedStatus).toBe('non_evalue');
+  });
+
+  it('--no-cache : rien d’écrit dans le dossier du cache ; avec cache : réponses écrites', async () => {
+    const withoutCache = await aiHarness();
+    await withoutCache.run(fixtureUrl(PAGE), '--no-cache');
+    expect(await readdir(withoutCache.cacheDir)).toEqual([]);
+
+    const withCache = await aiHarness();
+    await withCache.run(fixtureUrl(PAGE));
+    expect((await readdir(withCache.cacheDir)).length).toBeGreaterThan(0);
+  });
+
+  it('configuration invalide : code 2 avant d’ouvrir le navigateur, message sans la clé', async () => {
+    const { out, state, run } = harness(undefined, {
+      env: { A11Y_LLM_PROVIDER: 'gpt', A11Y_LLM_API_KEY: KEY },
+    });
+    expect(await run(fixtureUrl(PAGE))).toBe(EXIT_CODE.usage);
+    expect(state.opened).toBe(0);
+    expect(out.stderr).toContain('Configuration LLM invalide');
+    expect(out.stderr).toContain('--help');
+    expect(out.stderr).not.toContain(KEY);
+  });
+
+  it('prix illisible : code 2, aucun navigateur', async () => {
+    const { out, state, run } = await aiHarness({ A11Y_LLM_PRICE_INPUT: 'abc' });
+    expect(await run(fixtureUrl(PAGE))).toBe(EXIT_CODE.usage);
+    expect(state.opened).toBe(0);
+    expect(out.stderr).toContain('A11Y_LLM_PRICE_INPUT : nombre positif ou nul attendu');
+  });
+
+  it('--ai-budget invalide : code 2, aucun navigateur', async () => {
+    const { out, state, run } = await aiHarness();
+    expect(await run(fixtureUrl(PAGE), '--ai-budget', 'beaucoup')).toBe(EXIT_CODE.usage);
+    expect(state.opened).toBe(0);
+    expect(out.stderr).toContain('--ai-budget');
   });
 });

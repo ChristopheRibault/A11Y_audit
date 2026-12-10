@@ -17,7 +17,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "a11y-audit": "node apps/cli/src/main.ts"
+    "a11y-audit": "node --env-file-if-exists=.env apps/cli/src/main.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

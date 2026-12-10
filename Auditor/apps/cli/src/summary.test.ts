@@ -6,6 +6,7 @@ import {
   type DetectorRun,
   type Finding,
   type PageSnapshot,
+  type ReportAi,
 } from '@a11y-auditor/core';
 import { describe, expect, it } from 'vitest';
 import { formatSummary } from './summary.ts';
@@ -52,7 +53,11 @@ function axeRun(findings: Finding[], warnings: string[] = []): DetectorRun {
   };
 }
 
-function report(runs: DetectorRun[], page: Partial<PageSnapshot> = {}): AuditedPageReport {
+function report(
+  runs: DetectorRun[],
+  page: Partial<PageSnapshot> = {},
+  ai: ReportAi | null = null,
+): AuditedPageReport {
   const built = buildJsonReport(
     {
       ok: true,
@@ -60,7 +65,7 @@ function report(runs: DetectorRun[], page: Partial<PageSnapshot> = {}): AuditedP
       runs,
       aggregation: aggregatePage(runs, referential),
     },
-    { engine: { name: '@a11y-auditor/core', version: '0.0.0' }, referential },
+    { engine: { name: '@a11y-auditor/core', version: '0.0.0' }, referential, ai },
   );
   if (!('verdicts' in built)) throw new Error('Rapport d’échec inattendu');
   return built;
@@ -88,6 +93,7 @@ describe('formatSummary', () => {
         'Non conformes : 1.1 (2 constats), 8.3 (1 constat)',
         'À vérifier : 9.1 (1 constat)',
         'Constats non rattachés : 1',
+        'IA : non utilisée.',
         'Détecteurs : axe 4.14.1, réussi (812 ms)',
         '',
       ].join('\n'),
@@ -150,5 +156,26 @@ describe('formatSummary', () => {
 
   it('aucun avertissement : pas de section', () => {
     expect(formatSummary(report([axeRun([])]))).not.toContain('Avertissements');
+  });
+
+  // Étape 3.4 : usage de l'IA.
+  it.each([
+    [{ spentUsd: 0.18, maxUsd: 1 }, 'IA : anthropic claude-opus-5-5, 0,18 $ dépensés sur 1 $.'],
+    [{ spentUsd: 0, maxUsd: 0.5 }, 'IA : anthropic claude-opus-5-5, 0 $ dépensés sur 0,5 $.'],
+    [
+      { spentUsd: 0.003456, maxUsd: 2 },
+      'IA : anthropic claude-opus-5-5, 0,0035 $ dépensés sur 2 $.',
+    ],
+  ])('IA utilisée %j : fournisseur, modèle, dépense et plafond', (amounts, line) => {
+    const ai = { provider: 'anthropic', model: 'claude-opus-5-5', ...amounts };
+    const text = formatSummary(report([axeRun([])], {}, ai));
+    expect(text).toContain(`Constats non rattachés : 0\n${line}\nDétecteurs : `);
+  });
+
+  it.each([
+    ['--no-ai', 'IA : désactivée (--no-ai).'],
+    ['aucun fournisseur configuré', 'IA : désactivée (aucun fournisseur configuré).'],
+  ])('IA désactivée (%s) : la raison', (aiDisabled, line) => {
+    expect(formatSummary(report([axeRun([])]), { aiDisabled })).toContain(`\n${line}\n`);
   });
 });
