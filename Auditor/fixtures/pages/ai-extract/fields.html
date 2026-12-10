@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Champs à juger</title>
+  </head>
+  <body>
+    <h2>Nous écrire</h2>
+    <form aria-label="Formulaire de contact" action="/contact">
+      <label for="nom">Nom</label> <input id="nom" type="text" required />
+      <label>Courriel <input id="wrapped" type="email" /></label>
+      <input id="aria-label" type="tel" aria-label="Téléphone" placeholder="06 00 00 00 00" />
+      <span id="lbl">Ville</span> <input id="labelledby" type="text" aria-labelledby="lbl" />
+      <label for="mismatch">Date</label>
+      <input id="mismatch" type="text" aria-label="Date de naissance" aria-describedby="aide aide-cachee" />
+      <span id="aide">Format JJ/MM/AAAA</span><span id="aide-cachee" hidden>exemple 01/02/2000</span>
+      <fieldset>
+        <legend>Civilité</legend>
+        <label><input id="radio" type="radio" name="civ" /> Madame</label>
+      </fieldset>
+      <input id="hidden" type="hidden" value="x" />
+      <input id="submit" type="submit" value="Envoyer" />
+      <input id="no-label" type="text" />
+      <input id="reset" type="reset" aria-label="Effacer" />
+      <input id="button" type="button" value="Calculer" aria-label="Calculer" />
+      <input id="image-button" type="image" src="ok.png" alt="Valider" />
+      <input id="described-attr" type="text" aria-label="Complément" aria-description="Facultatif" />
+      <div role="radiogroup" aria-label="Préférence de contact">
+        <span id="pref" role="radio" aria-checked="false" aria-label="Par courriel" tabindex="0"></span>
+      </div>
+      <span id="combo-lbl">Pays</span><div id="combobox" role="combobox" aria-labelledby="combo-lbl" aria-expanded="false" aria-required="true" tabindex="0"></div>
+      <div id="roles">
+        <div role="textbox" aria-label="Rôle textbox" tabindex="0"></div>
+        <div role="listbox" aria-label="Rôle listbox" tabindex="0"></div>
+        <div role="searchbox" aria-label="Rôle searchbox" tabindex="0"></div>
+        <div role="spinbutton" aria-label="Rôle spinbutton" aria-valuenow="1" tabindex="0"></div>
+        <div role="slider" aria-label="Rôle slider" aria-valuenow="1" tabindex="0"></div>
+        <div role="checkbox" aria-label="Rôle checkbox" aria-checked="false" tabindex="0"></div>
+        <div role="switch" aria-label="Rôle switch" aria-checked="false" tabindex="0"></div>
+        <div role="button" aria-label="Rôle button" tabindex="0"></div>
+      </div>
+      <select id="select" aria-label="Motif"><option>Question</option></select>
+      <textarea id="textarea" aria-label="Message"></textarea>
+    </form>
+    <h2>Lettre d'information</h2>
+    <form action="/lettre"><input id="anonymous-form" type="email" aria-label="Adresse pour la lettre" /></form>
+ <p id="poll-title">Votre avis</p>
+    <form aria-labelledby="poll-title" action="/avis"><input id="poll" type="text" aria-label="Avis" /></form>
+    <input id="outside" type="search" aria-label="Rechercher dans le site" />
+  </body>
+</html>

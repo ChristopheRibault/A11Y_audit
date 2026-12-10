@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Confidentialité</title>
+    <meta name="csrf-token" content="SECRET-META" />
+    <style>
+      .x::after { content: 'SECRET-STYLE'; }
+    </style>
+    <script>
+      window.secret = 'SECRET-SCRIPT';
+    </script>
+  </head>
+  <body>
+    <!-- SECRET-COMMENT -->
+    <h2>Compte</h2>
+    <p>
+      Votre espace. <span style="display: none">SECRET-HIDDEN-TEXT</span>
+      <a id="link" href="/compte?token=SECRET-QUERY" data-user="SECRET-DATA">Mon compte</a>
+      <span aria-hidden="true">SECRET-ARIA-HIDDEN</span>
+      <span inert>SECRET-INERT</span>
+    </p>
+    <form aria-label="Connexion">
+      <label for="email">Courriel</label> <input id="email" type="email" value="SECRET-VALUE" />
+      <label for="typed">Nom</label> <input id="typed" type="text" />
+      <label for="password">Mot de passe</label> <input id="password" type="password" value="SECRET-PASSWORD" />
+      <label for="choice">Ville</label>
+      <select id="choice"><option>Paris</option><option selected>SECRET-OPTION</option></select>
+      <label>Commune <input id="embedded" type="text" value="SECRET-EMBEDDED" /></label>
+      <label>Pays <select id="wrapped-select"><option selected>SECRET-WRAPPED-OPTION</option></select></label>
+      <label>Remarque <textarea id="remark">SECRET-TEXTAREA</textarea></label>
+      <span id="amount-label">Montant <input id="currency" value="SECRET-EMBEDDED-REF" /></span>
+      <input id="amount" type="text" aria-labelledby="amount-label" />
+    </form>
+    <template><a href="/t">SECRET-TEMPLATE</a></template>
+    <img id="image" src="photo.png?sig=SECRET-IMAGE-QUERY" alt="Photo de profil" />
+    <iframe title="Cadre" srcdoc="<a href='/c'>SECRET-FRAME</a>"></iframe>
+  </body>
+</html>

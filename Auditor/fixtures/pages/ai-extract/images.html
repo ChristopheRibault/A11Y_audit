@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Images à juger</title>
+  </head>
+  <body>
+    <h2>Nos services</h2>
+    <p>Avant le texte <img id="alt" src="photos/mairie.jpg?v=3" alt="Façade de la mairie" /> après le texte.</p>
+    <img id="aria-label" src="plan.png" aria-label="Plan d'accès" />
+    <span id="lbl">Carte du quartier</span><img id="labelledby" src="carte.png" aria-labelledby="lbl" />
+    <img id="title-only" src="horaires.png" title="Horaires d'ouverture" />
+    <img id="empty" src="deco.png" alt="" />
+    <img id="empty-title" src="deco5.png" alt="" title="Décoration" />
+    <img id="presentation" src="deco2.png" alt="Décor" role="presentation" />
+    <img id="aria-hidden" src="deco3.png" alt="Caché" aria-hidden="true" />
+    <img id="display-none" src="deco4.png" alt="Invisible" style="display: none" />
+    <h2>Accès</h2>
+    <a href="/accueil"><img id="in-link" src="images/logo%20bleu.png" alt="Accueil de la ville" /></a>
+    <figure>
+      <img id="figure" src="graph.png" alt="Graphique des naissances" />
+      <figcaption>Naissances 2025</figcaption>
+    </figure>
+    <form action="/recherche"><input id="input-image" type="image" src="ok.png" alt="Valider la recherche" /></form>
+    <img id="map" src="quartiers.png" usemap="#quartiers" alt="Carte des quartiers" />
+    <map name="quartiers"><area id="area" href="/nord" alt="Quartier nord" shape="rect" coords="0,0,10,10" /></map>
+    <svg id="svg" role="img" aria-label="Logo de la ville" width="10" height="10"><circle cx="5" cy="5" r="4" /></svg>
+    <div id="role-img" role="img" aria-label="Note : 4 étoiles sur 5">★★★★☆</div>
+ <img id="bad-encoding" src="images/bad%E0%A4%A.png" alt="Mal encodé" />
+    <img id="data" src="data:image/png;base64,iVBORw0KGgo=" alt="Pixel" />
+  </body>
+</html>

@@ -64,7 +64,9 @@ Auditor/
 │           │                  focus-tool et frames (outils de page communs) ;
 │           │                  statiques : axe (axe-core et sa correspondance RGAA),
 │           │                  html-checks (contrôles maison), nu-html (Nu Html Checker),
-│           │                  dom-inventory (« non applicable »)
+│           │                  dom-inventory (« non applicable ») ;
+│           │                  ai/extract : extraits des éléments à juger par l'IA (images, liens, champs,
+│           │                  contexte de la page)
 │           ├── llm/           Passerelle LLM : clients Anthropic et compatible OpenAI, client factice,
 │           │                  réponse validée par Zod, nouvelles tentatives, plafond de coût,
 │           │                  cache des réponses (mémoire ou fichiers)

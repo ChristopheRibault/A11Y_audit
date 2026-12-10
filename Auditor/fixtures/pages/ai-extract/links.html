@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Liens à juger</title>
+  </head>
+  <body>
+    <h1>Démarches</h1>
+    <h2>Naissance</h2>
+    <p>Déclarer une naissance. <a id="text" href="/naissance?ref=menu">En savoir plus</a></p>
+    <a id="img-alt" href="/accueil"><img src="logo.png" alt="Accueil" /></a>
+    <a id="aria-label" href="/contact" aria-label="Nous contacter">Écrire</a>
+    <span id="lbl">Plan du site</span><a id="labelledby" href="/plan" aria-labelledby="lbl">Plan</a>
+    <a id="no-name" href="/vide"></a>
+    <a id="sr-only" href="#contenu" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Aller au contenu</a>
+    <a id="display-none" href="/cache" style="display: none">Lien caché</a>
+    <div inert><a id="inert" href="/inerte">Lien inerte</a></div>
+    <h2>Décès</h2>
+    <p id="long">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
+      magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+      consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+      Pour déclarer un décès, <a id="end-of-paragraph" href="/deces">consultez la fiche pratique</a>.
+    </p>
+    <p>
+      <a id="start-of-paragraph" href="/debut">Lire la suite</a> du communiqué. Lorem ipsum dolor sit amet, consectetur
+      adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
+      nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+    </p>
+    <ul>
+      <li><a class="repeated" href="/aide">Aide</a></li>
+      <li><a class="repeated" href="/aide">Aide</a></li>
+    </ul>
+    <table>
+      <thead>
+        <tr><th>Démarche</th><th>Formulaire</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Mariage</th><td><a id="in-table" href="/cerfa-mariage.pdf">Télécharger</a></td></tr>
+        <tr>
+          <td id="h-pacs">PACS</td>
+          <td headers="h-pacs"><a id="headers-attr" href="/cerfa-pacs.pdf">Télécharger</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <div role="link" id="role-link" tabindex="0">Mentions légales</div>
+  </body>
+</html>

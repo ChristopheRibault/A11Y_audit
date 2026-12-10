@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Beaucoup de titres</title>
+  </head>
+  <body>
+    <h1>Titre principal</h1>
+    <script>
+      for (let i = 1; i <= 40; i += 1) {
+        const h = document.createElement('h2');
+        h.textContent = `Section ${i}`;
+        document.body.append(h);
+      }
+    </script>
+  </body>
+</html>

@@ -121,7 +121,7 @@ Fait le 9 décembre 2026 sur l'accueil de cnil.fr, service-public.fr et de la d�
 - [x] **3.2 Cache LLM** (spec : `docs/specs/3.2-cache-llm.md`)
   Clé = extrait + prompt + modèle ; stockage fichier en local.
 
-- [ ] **3.3 Extraction des éléments à juger**
+- [x] **3.3 Extraction des éléments à juger** (spec : `docs/specs/3.3-extraction-elements.md`)
   Images (alt, nom de fichier, contexte), liens et leur contexte, champs et étiquettes, titre de page ; uniquement des extraits.
   Tests : fixtures HTML → extraits attendus ; vérification qu'aucun contenu hors extraits n'est envoyé.
 

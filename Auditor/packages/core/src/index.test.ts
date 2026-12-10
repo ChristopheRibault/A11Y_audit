@@ -34,3 +34,12 @@ describe('API publique : passerelle LLM', () => {
     );
   });
 });
+
+describe('API publique : extraction des éléments à juger', () => {
+  it('exporte le relevé, la sélection et leur enchaînement', async () => {
+    const api = await import('./index.ts');
+    expect(Object.keys(api)).toEqual(
+      expect.arrayContaining(['extractPageExcerpts', 'collectExcerpts', 'selectExcerpts']),
+    );
+  });
+});

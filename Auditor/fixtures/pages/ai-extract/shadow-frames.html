@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Racine fantôme et cadres</title>
+  </head>
+  <body>
+    <div id="host"></div>
+    <script>
+      const root = document.getElementById('host').attachShadow({ mode: 'open' });
+      root.innerHTML = '<h2>Composant</h2><a id="shadow-link" href="/dans-le-composant">Lien du composant</a>';
+    </script>
+    <h2 id="title-host"></h2>
+    <a id="after-shadow-title" href="/apres">Lien après le titre fantôme</a>
+    <script>
+      document.getElementById('title-host').attachShadow({ mode: 'open' }).innerHTML = '<span>Titre fantôme</span>';
+    </script>
+    <iframe title="Carte" srcdoc="<a href='/dans-le-cadre'>Lien du cadre</a>"></iframe>
+    <iframe title="Vidéo" srcdoc="<p>Vidéo</p>"></iframe>
+  </body>
+</html>
