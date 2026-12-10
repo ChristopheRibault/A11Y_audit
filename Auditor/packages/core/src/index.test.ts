@@ -61,3 +61,23 @@ describe('API publique : détecteurs IA sur le texte', () => {
     );
   });
 });
+
+describe('API publique : audit de plusieurs pages', () => {
+  it('exporte le plan, l’audit, l’agrégation et le rapport d’échantillon', async () => {
+    const api = await import('./index.ts');
+    expect(Object.keys(api)).toEqual(
+      expect.arrayContaining([
+        'parseAuditPlan',
+        'planFromUrls',
+        'pageIdOf',
+        'PAGE_TYPES',
+        'MAX_PLAN_PAGES',
+        'auditSample',
+        'aggregateSample',
+        'buildSampleJsonReport',
+        'SAMPLE_REPORT_FORMAT',
+        'SAMPLE_REPORT_FORMAT_VERSION',
+      ]),
+    );
+  });
+});

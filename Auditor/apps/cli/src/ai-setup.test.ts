@@ -12,7 +12,13 @@ import {
   type FakeLlmClient,
 } from '@a11y-auditor/core';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import { setupAi, type AiOptions, type AiSetup, type CliEnv } from './ai-setup.ts';
+import {
+  defaultAiBudgetUsd,
+  setupAi,
+  type AiOptions,
+  type AiSetup,
+  type CliEnv,
+} from './ai-setup.ts';
 
 const DEFAULTS: AiOptions = { enabled: true, cache: true, budgetUsd: 1 };
 const KEY = 'sk-secret-0123456789';
@@ -299,5 +305,18 @@ describe('setupAi : passerelle', () => {
     expect(received).toHaveLength(1);
     expect(received[0]?.timeoutMs).toBe(AI_TEXT_ATTEMPT_TIMEOUT_MS);
     expect(AI_TEXT_ATTEMPT_TIMEOUT_MS).toBe(90_000);
+  });
+});
+
+// Étape 4.1 : plafond par défaut selon la taille de l'échantillon.
+describe('defaultAiBudgetUsd', () => {
+  it.each([
+    [1, 1],
+    [4, 1],
+    [5, 1.25],
+    [10, 2.5],
+    [50, 12.5],
+  ])('%i page(s) : %f $ (0,25 $ par page, au moins 1 $)', (pages, expected) => {
+    expect(defaultAiBudgetUsd(pages)).toBe(expected);
   });
 });

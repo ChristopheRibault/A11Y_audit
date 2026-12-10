@@ -1,7 +1,14 @@
-import { readdir } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import {
   auditPage,
+  auditSample,
+  buildSampleJsonReport,
+  parseAuditPlan,
+  planFromUrls,
+  type AuditPlan,
+  type Detector,
+  type ReportAi,
   createAiTextDetectors,
   createDirectoryArtifactStore,
   createLlmClient,
@@ -26,15 +33,16 @@ import {
   type LlmClientConfig,
 } from '@a11y-auditor/core';
 import { chromium, type BrowserContext } from 'playwright';
-import { setupAi, type AiSetup, type CliEnv } from './ai-setup.ts';
+import { defaultAiBudgetUsd, setupAi, type AiSetup, type CliEnv } from './ai-setup.ts';
 import { parseCliArgs, type AuditCommand } from './args.ts';
+import { formatSampleSummary } from './sample-summary.ts';
 import { formatSummary } from './summary.ts';
 
 /** Codes de sortie de la CLI. */
 export const EXIT_CODE = {
-  /** Audit effectué, quels que soient les verdicts. */
+  /** Audit effectué (au moins une page de l'échantillon), quels que soient les verdicts. */
   ok: 0,
-  /** Page non auditable (erreur de collecte). */
+  /** Page non auditable (erreur de collecte) ; échantillon : aucune page auditable. */
   notAuditable: 1,
   /** Usage incorrect (arguments). */
   usage: 2,
@@ -63,14 +71,19 @@ export interface CliDeps {
   createLlmClient?: (config: LlmClientConfig) => LlmClient;
 }
 
-const HELP_TEXT = `Pré-audit d'accessibilité RGAA 4.1.2 d'une page web.
+const HELP_TEXT = `Pré-audit d'accessibilité RGAA 4.1.2 d'une page web ou d'un échantillon de pages.
 
 Usage :
   a11y-audit <url>          résumé en français
   a11y-audit <url> --json   rapport JSON complet (sortie standard)
-  --out <dossier>           captures de preuve écrites dans ce dossier (absent ou vide)
+  a11y-audit <url> [<url>…] échantillon de plusieurs pages (page-1, page-2…)
+  a11y-audit --plan <fichier.json>
+                            échantillon décrit par un plan : { "pages": [{ "url", "label"?, "type"? }] }
+                            types : accueil, contact, mentions-legales, accessibilite, plan-du-site,
+                            aide, authentification, autre ; 50 pages au plus
+  --out <dossier>           captures de preuve écrites dans ce dossier (absent ou vide ; un sous-dossier par page)
   --no-ai                   aucun envoi au modèle de langage (critères 1.3, 6.1, 8.6, 11.2 non évalués)
-  --ai-budget <dollars>     plafond de coût de l'IA pour l'audit (défaut 1)
+  --ai-budget <dollars>     plafond de coût de l'IA pour tout l'audit (défaut 0,25 par page, au moins 1)
   --no-cache                réponses du modèle ni lues ni écrites dans le cache
   a11y-audit --help         cette aide
 
@@ -81,7 +94,7 @@ IA (jugement de pertinence des textes), active dès qu'un fournisseur est config
   A11Y_LLM_PRICE_INPUT, A11Y_LLM_PRICE_OUTPUT   prix en dollars par million de jetons (modèle hors table)
   A11Y_LLM_CACHE_DIR        dossier du cache (défaut ~/.cache/a11y-auditor/llm)
 
-Codes de sortie : 0 audit effectué ; 1 page non auditable ; 2 usage incorrect ; 3 erreur imprévue.
+Codes de sortie : 0 audit effectué ; 1 page non auditable (échantillon : aucune page auditable) ; 2 usage incorrect ; 3 erreur imprévue.
 Pré-audit automatique : propositions à valider par un auditeur, pas un audit officiel.
 `;
 
@@ -116,54 +129,131 @@ async function checkOutDir(dir: string): Promise<string | undefined> {
   }
 }
 
-async function audit(command: AuditCommand, context: BrowserContext, io: CliIo, ai: AiSetup) {
-  const { url, json, out } = command;
-  const referential = loadRgaaReferential('4.1.2');
-  const result = await auditPage(context, url, {
-    detectors: [
-      createAxeDetector(),
-      createHtmlChecksDetector(),
-      createNuHtmlDetector(),
-      createDomInventoryDetector(),
-      createKeyboardDetector(),
-      createSkipLinkDetector(),
-      createReflowDetector(),
-      createFocusVisibleDetector(),
-      createTextZoomDetector(),
-      createTextSpacingDetector(),
-      createNewWindowDetector(),
-      createOrientationDetector(),
-      createAutoplayDetector(),
-      // Type `ai` : exécutés en dernier par l'orchestrateur.
-      ...(ai.kind === 'enabled' ? createAiTextDetectors({ gateway: ai.gateway }) : []),
-    ],
-    referential,
+/** Pages à auditer : une adresse seule (rapport de page) ou un plan (rapport d'échantillon). */
+type Target = { kind: 'page'; url: string } | { kind: 'sample'; plan: AuditPlan };
+
+async function readPlanFile(path: string): Promise<AuditPlan | string> {
+  let text: string;
+  try {
+    text = await readFile(path, 'utf8');
+  } catch (error) {
+    const code = error instanceof Error && 'code' in error ? error.code : undefined;
+    if (code === 'ENOENT') return `Plan introuvable : ${path}`;
+    return `Plan illisible : ${path} : ${messageOf(error)}`;
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    return `Plan illisible : ${path} : JSON invalide (${messageOf(error)}).`;
+  }
+  const parsed = parseAuditPlan(raw);
+  return parsed.ok ? parsed.plan : parsed.message;
+}
+
+/** Cible de l'audit, ou message d'erreur d'usage ; avant d'ouvrir le navigateur. */
+async function resolveTarget(command: AuditCommand): Promise<Target | string> {
+  if (command.plan !== undefined) {
+    const plan = await readPlanFile(command.plan);
+    return typeof plan === 'string' ? plan : { kind: 'sample', plan };
+  }
+  const [first] = command.urls;
+  // Une adresse seule : rapport de page, comportement d'avant l'échantillon.
+  if (command.urls.length === 1 && first !== undefined) return { kind: 'page', url: first };
+  const parsed = planFromUrls(command.urls);
+  return parsed.ok ? { kind: 'sample', plan: parsed.plan } : parsed.message;
+}
+
+function createDetectors(ai: AiSetup): Detector[] {
+  return [
+    createAxeDetector(),
+    createHtmlChecksDetector(),
+    createNuHtmlDetector(),
+    createDomInventoryDetector(),
+    createKeyboardDetector(),
+    createSkipLinkDetector(),
+    createReflowDetector(),
+    createFocusVisibleDetector(),
+    createTextZoomDetector(),
+    createTextSpacingDetector(),
+    createNewWindowDetector(),
+    createOrientationDetector(),
+    createAutoplayDetector(),
+    // Type `ai` : exécutés en dernier par l'orchestrateur.
+    ...(ai.kind === 'enabled' ? createAiTextDetectors({ gateway: ai.gateway }) : []),
+  ];
+}
+
+/** Bloc `ai` du rapport : lu après l'audit, pour la dépense totale. */
+function reportAi(ai: AiSetup): ReportAi | null {
+  return ai.kind === 'enabled'
+    ? {
+        provider: ai.gateway.provider,
+        model: ai.gateway.model,
+        spentUsd: ai.budget.spentUsd,
+        maxUsd: ai.budget.maxUsd,
+      }
+    : null;
+}
+
+interface AuditRun {
+  command: AuditCommand;
+  context: BrowserContext;
+  io: CliIo;
+  ai: AiSetup;
+}
+
+function auditOptions({ command, ai }: AuditRun) {
+  return {
+    detectors: createDetectors(ai),
+    referential: loadRgaaReferential('4.1.2'),
     // Sans --out : entrepôt en mémoire de l'orchestrateur (captures perdues, références citées).
-    ...(out === undefined ? {} : { artifacts: createDirectoryArtifactStore(out) }),
-  });
+    ...(command.out === undefined ? {} : { artifacts: createDirectoryArtifactStore(command.out) }),
+  };
+}
+
+function summaryOptions(ai: AiSetup): { aiDisabled?: string } {
+  return ai.kind === 'disabled' ? { aiDisabled: ai.reason } : {};
+}
+
+async function auditOnePage(run: AuditRun, url: string): Promise<number> {
+  const { command, context, io, ai } = run;
+  io.stderr(`Audit de ${url}…\n`);
+  const options = auditOptions(run);
+  const result = await auditPage(context, url, options);
   const report = buildJsonReport(result, {
     engine,
-    referential,
-    ai:
-      ai.kind === 'enabled'
-        ? {
-            provider: ai.gateway.provider,
-            model: ai.gateway.model,
-            spentUsd: ai.budget.spentUsd,
-            maxUsd: ai.budget.maxUsd,
-          }
-        : null,
+    referential: options.referential,
+    ai: reportAi(ai),
   });
 
-  if (json) io.stdout(`${JSON.stringify(report, null, 2)}\n`);
+  if (command.json) io.stdout(`${JSON.stringify(report, null, 2)}\n`);
   if (!('verdicts' in report)) {
-    if (!json) io.stderr(`Page non auditable : ${report.error.message}\n`);
+    if (!command.json) io.stderr(`Page non auditable : ${report.error.message}\n`);
     return EXIT_CODE.notAuditable;
   }
-  if (!json) {
-    io.stdout(formatSummary(report, ai.kind === 'disabled' ? { aiDisabled: ai.reason } : {}));
-  }
+  if (!command.json) io.stdout(formatSummary(report, summaryOptions(ai)));
   return EXIT_CODE.ok;
+}
+
+async function auditPlan(run: AuditRun, plan: AuditPlan): Promise<number> {
+  const { command, context, io, ai } = run;
+  const options = auditOptions(run);
+  const result = await auditSample(context, plan, {
+    ...options,
+    onPage: (position, total, page) => io.stderr(`Page ${position}/${total} : ${page.url}\n`),
+  });
+  const report = buildSampleJsonReport(result, {
+    engine,
+    referential: options.referential,
+    ai: reportAi(ai),
+  });
+  io.stdout(
+    command.json
+      ? `${JSON.stringify(report, null, 2)}\n`
+      : formatSampleSummary(report, summaryOptions(ai)),
+  );
+  return report.sample.auditedPages > 0 ? EXIT_CODE.ok : EXIT_CODE.notAuditable;
 }
 
 /**
@@ -193,9 +283,19 @@ export async function runCli(
     }
   }
 
-  // Avant d'ouvrir le navigateur : une configuration invalide est une erreur d'usage.
+  // Avant d'ouvrir le navigateur : un plan ou une configuration invalide est une erreur d'usage.
+  const target = await resolveTarget(command);
+  if (typeof target === 'string') {
+    io.stderr(`${target}\nAide : a11y-audit --help\n`);
+    return EXIT_CODE.usage;
+  }
+  const pageCount = target.kind === 'page' ? 1 : target.plan.pages.length;
   const ai = setupAi(
-    { enabled: command.ai, cache: command.cache, budgetUsd: command.aiBudgetUsd },
+    {
+      enabled: command.ai,
+      cache: command.cache,
+      budgetUsd: command.aiBudgetUsd ?? defaultAiBudgetUsd(pageCount),
+    },
     deps.env ?? process.env,
     { createClient: deps.createLlmClient ?? createLlmClient, homeDir: deps.homeDir ?? homedir() },
   );
@@ -217,8 +317,10 @@ export async function runCli(
   }
 
   try {
-    io.stderr(`Audit de ${command.url}…\n`);
-    return await audit(command, opened.context, io, ai);
+    const run: AuditRun = { command, context: opened.context, io, ai };
+    return await (target.kind === 'page'
+      ? auditOnePage(run, target.url)
+      : auditPlan(run, target.plan));
   } catch (error) {
     io.stderr(`Erreur imprévue : ${messageOf(error)}\n`);
     return EXIT_CODE.unexpected;

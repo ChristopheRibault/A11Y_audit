@@ -128,18 +128,17 @@ Fait le 9 décembre 2026 sur l'accueil de cnil.fr, service-public.fr et de la d�
 - [x] **3.4 Détecteurs IA sur le texte** (spec : `docs/specs/3.4-detecteurs-ia-texte.md`) : 1.3, 6.1, 8.6, 11.2 ; branchement dans la CLI (`--no-ai`, plafond de coût, cache).
   Tests de contrat avec le client factice.
 
-- [ ] **3.4 bis Évaluation de la qualité et familles suivantes** : script hors CI sur un corpus annoté (précision et rappel par critère, à remesurer à chaque changement de consigne ou de modèle) ; puis 2.2, 11.9, 5.5. Séparée de la 3.4 à la validation de sa spec (10 décembre 2026).
-
 - [ ] **3.5 Vision** *(plus tard)* : 1.2, 1.8, 3.1, 10.9, 10.10.
 
-**Jalon C** : même audit qu'au jalon B avec IA ; comparer aux jugements d'un auditeur.
+**Jalon C** (version légère, 10 décembre 2026) : essai de l'IA sur la page « Before » de la démo W3C, comparé au rapport W3C (spec 3.4, §14). La comparaison complète avec un auditeur sur les sites du Jalon B est reportée avec l'évaluation de la qualité (voir « Après la phase 5 »).
 
 ## Phase 4 : agrégation complète, persistance et rapports
 
-- [ ] **4.1 Plan d'audit multi-pages** : échantillon de pages, verdicts par page × critère, critères inter-pages (11.3, 12.1 à 12.5).
-- [ ] **4.2 Taux de conformité** : calcul conforme à la méthode officielle (point ouvert n° 4 à trancher avant).
-- [ ] **4.3 Persistance SQLite** : `AuditRepository`, `ArtifactStore`, journal `DECISION`. Indispensable avant l'interface de relecture.
-- [ ] **4.4 Rapports** : HTML, grille XLSX officielle, brouillon de déclaration d'accessibilité (point ouvert n° 5).
+- [x] **4.1 Audit de plusieurs pages** (spec : `docs/specs/4.1-audit-multi-pages.md`) : plan d'audit (adresses ou fichier `--plan`), pages auditées l'une après l'autre, verdict de l'échantillon par critère, rapport d'échantillon.
+- [ ] **4.2 Critères inter-pages** : 11.3, 12.1 à 12.5 (séparés de la 4.1 à la validation de sa spec, 10 décembre 2026).
+- [ ] **4.3 Taux de conformité** : calcul conforme à la méthode officielle (point ouvert n° 4 à trancher avant).
+- [ ] **4.4 Persistance SQLite** : `AuditRepository`, `ArtifactStore`, journal `DECISION`. Indispensable avant l'interface de relecture.
+- [ ] **4.5 Rapports** : HTML, grille XLSX officielle, brouillon de déclaration d'accessibilité (point ouvert n° 5).
 
 **Jalon D** : audit complet d'un petit site (5 pages), rapport exporté.
 
@@ -149,6 +148,10 @@ Fait le 9 décembre 2026 sur l'accueil de cnil.fr, service-public.fr et de la d�
 - [ ] **5.2** Détail d'un critère : constats, preuves, captures.
 - [ ] **5.3** Validation / correction d'un verdict, journal des décisions.
 - [ ] **5.4** Lancement d'un audit et exports depuis l'interface.
+
+## Après la phase 5
+
+- [ ] **Évaluation de la qualité de l'IA et familles suivantes** (ancienne 3.4 bis, reportée le 10 décembre 2026 pour avoir d'abord un outil complet) : corpus annoté issu des décisions de relecture (5.3) ; script hors CI de précision et de rappel par critère, à remesurer à chaque changement de consigne ou de modèle. Pistes notées en 3.4 : image-lien jugée au seul 6.1 (éviter le double signalement 1.3 / 6.1), pertinence du titre de page (désaccord avec le rapport W3C). Puis familles 2.2, 11.9, 5.5.
 
 ## Plus tard
 

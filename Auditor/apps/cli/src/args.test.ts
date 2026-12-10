@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { parseCliArgs } from './args.ts';
 
-/** Réglages de l'IA par défaut (étape 3.4) : active si configurée, cache, plafond de 1 $. */
-const AI_DEFAULTS = { ai: true, cache: true, aiBudgetUsd: 1 };
+/**
+ * Réglages de l'IA par défaut (étape 3.4) : active si configurée, cache. Sans `--ai-budget`,
+ * pas de plafond dans la commande : la CLI le calcule selon le nombre de pages (étape 4.1).
+ */
+const AI_DEFAULTS = { ai: true, cache: true };
 
 describe('parseCliArgs', () => {
   it('une URL seule : audit, résumé texte', () => {
     expect(parseCliArgs(['https://exemple.fr/'])).toEqual({
       kind: 'audit',
-      url: 'https://exemple.fr/',
+      urls: ['https://exemple.fr/'],
       json: false,
       ...AI_DEFAULTS,
     });
@@ -19,7 +22,7 @@ describe('parseCliArgs', () => {
     (argv) => {
       expect(parseCliArgs(argv)).toEqual({
         kind: 'audit',
-        url: 'https://exemple.fr/',
+        urls: ['https://exemple.fr/'],
         json: true,
         ...AI_DEFAULTS,
       });
@@ -37,11 +40,34 @@ describe('parseCliArgs', () => {
   ])('--out <dossier> : %j', (argv) => {
     expect(parseCliArgs(argv)).toEqual({
       kind: 'audit',
-      url: 'https://exemple.fr/',
+      urls: ['https://exemple.fr/'],
       json: false,
       out: 'captures',
       ...AI_DEFAULTS,
     });
+  });
+
+  // Étape 4.1 : échantillon.
+  it('plusieurs adresses : un audit d’échantillon, ordre gardé', () => {
+    expect(parseCliArgs(['https://a.fr/', '--json', 'https://a.fr/contact'])).toEqual({
+      kind: 'audit',
+      urls: ['https://a.fr/', 'https://a.fr/contact'],
+      json: true,
+      ...AI_DEFAULTS,
+    });
+  });
+
+  it.each([[['--plan', 'plan.json']], [['--plan=plan.json', '--json']]])(
+    '--plan <fichier> : %j',
+    (argv) => {
+      expect(parseCliArgs(argv)).toMatchObject({ kind: 'audit', urls: [], plan: 'plan.json' });
+    },
+  );
+
+  it('sans --plan ni --ai-budget : pas de propriété plan ni aiBudgetUsd', () => {
+    const command = parseCliArgs(['https://exemple.fr/']);
+    expect(command).not.toHaveProperty('plan');
+    expect(command).not.toHaveProperty('aiBudgetUsd');
   });
 
   it('sans --out : pas de propriété out', () => {
@@ -63,7 +89,7 @@ describe('parseCliArgs', () => {
   ])('options de l’IA : %j', (argv, expected) => {
     expect(parseCliArgs(argv)).toEqual({
       kind: 'audit',
-      url: 'https://exemple.fr/',
+      urls: ['https://exemple.fr/'],
       json: false,
       ...AI_DEFAULTS,
       ...expected,
@@ -90,7 +116,13 @@ describe('parseCliArgs', () => {
     ['--out vide', ['https://exemple.fr/', '--out='], /--out : nom de dossier manquant/],
     ['aucun argument', [], /URL/],
     ['--json sans URL', ['--json'], /URL/],
-    ['deux URL', ['https://a.fr/', 'https://b.fr/'], /une seule URL/],
+    ['--plan sans valeur', ['--plan'], /--plan : nom de fichier manquant/],
+    ['--plan vide', ['--plan='], /--plan : nom de fichier manquant/],
+    [
+      '--plan et une adresse',
+      ['--plan', 'plan.json', 'https://a.fr/'],
+      /--plan ne se combine pas avec des adresses/,
+    ],
     ['option inconnue', ['https://exemple.fr/', '--format=html'], /--format/],
   ])('%s : erreur d’usage', (_, argv, message) => {
     const command = parseCliArgs(argv);

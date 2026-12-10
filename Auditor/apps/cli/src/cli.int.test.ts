@@ -176,6 +176,8 @@ describe('runCli : usage et erreurs imprévues', () => {
     expect(out.stdout).toContain('a11y-audit <url>');
     expect(out.stdout).toContain('--json');
     expect(out.stdout).toContain('--out <dossier>');
+    expect(out.stdout).toContain('--plan <fichier.json>');
+    expect(out.stdout).toContain('<url> [<url>…]');
     expect(out.stdout).toContain('--no-ai');
     expect(out.stdout).toContain('--ai-budget <dollars>');
     expect(out.stdout).toContain('--no-cache');
@@ -346,5 +348,132 @@ describe('runCli : IA (étape 3.4)', () => {
     expect(await run(fixtureUrl(PAGE), '--ai-budget', 'beaucoup')).toBe(EXIT_CODE.usage);
     expect(state.opened).toBe(0);
     expect(out.stderr).toContain('--ai-budget');
+  });
+});
+
+describe('runCli : échantillon de pages (étape 4.1)', () => {
+  /** Plan écrit dans un dossier temporaire ; `content` brut ou objet sérialisé. */
+  async function planFile(content: unknown): Promise<string> {
+    const path = join(await temporaryDir(), 'plan.json');
+    await writeFile(path, typeof content === 'string' ? content : JSON.stringify(content));
+    return path;
+  }
+
+  it('plusieurs adresses --json : rapport d’échantillon, page absente enregistrée ; code 0', async () => {
+    const { out, state, run } = harness();
+    const code = await run(
+      fixtureUrl('sample/next.html'),
+      fixtureUrl('sample/absente.html'),
+      '--json',
+    );
+    expect(code).toBe(EXIT_CODE.ok);
+    const report = JSON.parse(out.stdout) as {
+      format: string;
+      sample: { pageCount: number; auditedPages: number; failedPages: number; verdicts: unknown[] };
+      pages: { id: string; requestedUrl: string; report: Record<string, unknown> }[];
+    };
+    expect(report.format).toBe('a11y-auditor/sample-audit');
+    expect(report.sample).toMatchObject({ pageCount: 2, auditedPages: 1, failedPages: 1 });
+    expect(report.sample.verdicts).toHaveLength(106);
+    expect(report.pages.map((p) => [p.id, p.requestedUrl])).toEqual([
+      ['page-1', fixtureUrl('sample/next.html')],
+      ['page-2', fixtureUrl('sample/absente.html')],
+    ]);
+    expect(report.pages[1]?.report).toHaveProperty('error');
+    expect(out.stderr).toContain(`Page 1/2 : ${fixtureUrl('sample/next.html')}`);
+    expect(out.stderr).toContain(`Page 2/2 : ${fixtureUrl('sample/absente.html')}`);
+    expect(state).toEqual({ opened: 1, closed: 1 });
+  });
+
+  it('--plan : libellés dans le résumé ; captures rangées par page avec --out', async () => {
+    const out = join(await temporaryDir(), 'captures');
+    const plan = await planFile({
+      pages: [
+        { url: fixtureUrl('keyboard/trap.html'), label: 'Piège', type: 'autre' },
+        { url: fixtureUrl('sample/absente.html'), label: 'Absente' },
+      ],
+    });
+    const { out: io, run } = harness();
+    expect(await run('--plan', plan, '--out', out)).toBe(EXIT_CODE.ok);
+    expect(io.stdout).toContain("d'un échantillon de 2 pages (1 auditée, 1 non auditable)");
+    expect(io.stdout).toContain(
+      `  page-1 « Piège » ${fixtureUrl('keyboard/trap.html')} : non conformes `,
+    );
+    expect(io.stdout).toContain(
+      `  page-2 « Absente » ${fixtureUrl('sample/absente.html')} : non auditable : `,
+    );
+    expect(io.stdout).toMatch(/Non conformes : .*12\.9 \(page-1 ; \d+ constats?\)/);
+    const png = await readFile(join(out, 'page-1', 'keyboard', 'piege.png'));
+    expect(Array.from(png.subarray(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
+  });
+
+  it('aucune page auditable : code 1, rapport JSON quand même ; plafond IA par défaut selon le nombre de pages', async () => {
+    const urls = [1, 2, 3, 4, 5].map((n) => fixtureUrl(`sample/absente-${n}.html`));
+    const { out, run } = harness(undefined, {
+      env: {
+        A11Y_LLM_PROVIDER: 'openai-compatible',
+        A11Y_LLM_BASE_URL: 'http://127.0.0.1:9/v1',
+        A11Y_LLM_MODEL: 'mini',
+        A11Y_LLM_PRICE_INPUT: '0',
+        A11Y_LLM_PRICE_OUTPUT: '0',
+      },
+      createLlmClient: () => createFakeLlmClient({ model: 'mini', responses: [] }),
+    });
+    expect(await run(...urls, '--json', '--no-cache')).toBe(EXIT_CODE.notAuditable);
+    const report = JSON.parse(out.stdout) as {
+      ai: { maxUsd: number; spentUsd: number };
+      sample: { auditedPages: number; failedPages: number };
+    };
+    expect(report.sample).toMatchObject({ auditedPages: 0, failedPages: 5 });
+    // 0,25 $ par page, au moins 1 $.
+    expect(report.ai).toMatchObject({ maxUsd: 1.25, spentUsd: 0 });
+  });
+
+  it('--ai-budget explicite : il l’emporte sur le plafond par défaut', async () => {
+    const urls = [1, 2].map((n) => fixtureUrl(`sample/absente-${n}.html`));
+    const { out, run } = harness(undefined, {
+      env: {
+        A11Y_LLM_PROVIDER: 'openai-compatible',
+        A11Y_LLM_BASE_URL: 'http://127.0.0.1:9/v1',
+        A11Y_LLM_MODEL: 'mini',
+        A11Y_LLM_PRICE_INPUT: '0',
+        A11Y_LLM_PRICE_OUTPUT: '0',
+      },
+      createLlmClient: () => createFakeLlmClient({ model: 'mini', responses: [] }),
+    });
+    await run(...urls, '--json', '--no-cache', '--ai-budget', '0.3');
+    expect((JSON.parse(out.stdout) as { ai: { maxUsd: number } }).ai.maxUsd).toBe(0.3);
+  });
+
+  it.each<[string, unknown, RegExp]>([
+    ['JSON illisible', '{ pages: ', /^Plan illisible : .*plan\.json : JSON invalide/],
+    [
+      'plan refusé par le schéma',
+      { pages: [] },
+      /^Plan d'audit invalide : pages : au moins une page/,
+    ],
+  ])('--plan, %s : code 2, aucun navigateur', async (_, content, message) => {
+    const plan = await planFile(content);
+    const { out, state, run } = harness();
+    expect(await run('--plan', plan)).toBe(EXIT_CODE.usage);
+    expect(out.stderr).toMatch(message);
+    expect(out.stderr).toContain('--help');
+    expect(state.opened).toBe(0);
+  });
+
+  it('--plan, fichier absent : code 2, aucun navigateur', async () => {
+    const missing = join(await temporaryDir(), 'absent.json');
+    const { out, state, run } = harness();
+    expect(await run('--plan', missing)).toBe(EXIT_CODE.usage);
+    expect(out.stderr).toContain(`Plan introuvable : ${missing}`);
+    expect(state.opened).toBe(0);
+  });
+
+  it('deux fois la même adresse en arguments : code 2, aucun navigateur', async () => {
+    const { out, state, run } = harness();
+    const url = fixtureUrl('sample/next.html');
+    expect(await run(url, url)).toBe(EXIT_CODE.usage);
+    expect(out.stderr).toContain('adresse déjà présente (page-1)');
+    expect(state.opened).toBe(0);
   });
 });

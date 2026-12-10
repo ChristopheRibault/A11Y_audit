@@ -142,3 +142,8 @@ export function setupAi(options: AiOptions, env: CliEnv, deps: AiSetupDeps): AiS
     };
   }
 }
+
+/** Plafond par défaut : 0,25 $ par page, au moins 1 $. */
+export function defaultAiBudgetUsd(pageCount: number): number {
+  return Math.max(1, 0.25 * pageCount);
+}

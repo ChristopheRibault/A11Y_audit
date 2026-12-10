@@ -2,15 +2,18 @@ import { parseArgs } from 'node:util';
 
 export interface AuditCommand {
   kind: 'audit';
-  url: string;
+  /** Adresses données en arguments (vide avec `--plan`). */
+  urls: string[];
+  /** Fichier du plan d'audit (`--plan`). */
+  plan?: string;
   json: boolean;
   out?: string;
   /** `false` : `--no-ai`. */
   ai: boolean;
   /** `false` : `--no-cache`. */
   cache: boolean;
-  /** Plafond de coût de l'IA, en dollars (défaut 1). */
-  aiBudgetUsd: number;
+  /** Plafond de coût de l'IA, en dollars ; absent : calculé selon le nombre de pages. */
+  aiBudgetUsd?: number;
 }
 
 export type CliCommand = AuditCommand | { kind: 'help' } | { kind: 'usage-error'; message: string };
@@ -22,13 +25,13 @@ const OPTIONS = {
   'no-ai': { type: 'boolean' },
   'no-cache': { type: 'boolean' },
   'ai-budget': { type: 'string' },
+  plan: { type: 'string' },
 } as const;
 
-const DEFAULT_AI_BUDGET_USD = 1;
+type Values = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; strict: false }>>['values'];
 
 /** Montant en dollars, positif ou nul, virgule ou point décimal ; sinon le message d'erreur. */
-function parseBudget(value: string | boolean | undefined): number | string {
-  if (value === undefined) return DEFAULT_AI_BUDGET_USD;
+function parseBudget(value: string | boolean): number | string {
   // Mode non strict : `--ai-budget` sans valeur donne `true`.
   const raw = typeof value === 'string' ? value : '';
   if (!/^\d+(?:[.,]\d+)?$/.test(raw)) {
@@ -57,26 +60,45 @@ export function parseCliArgs(argv: readonly string[]): CliCommand {
   if (unknown?.kind === 'option') {
     return { kind: 'usage-error', message: `Option inconnue : ${unknown.rawName}.` };
   }
-  if (positionals.length === 0) {
-    return { kind: 'usage-error', message: 'URL manquante : a11y-audit <url> [--json].' };
-  }
-  const [url] = positionals;
-  if (positionals.length > 1 || url === undefined) {
-    return {
-      kind: 'usage-error',
-      message: `Il faut une seule URL à la fois (${positionals.length} reçues).`,
-    };
-  }
-  const budget = parseBudget(values['ai-budget']);
-  if (typeof budget === 'string') return { kind: 'usage-error', message: budget };
-  const command: AuditCommand = {
+  const pages = pagesOf(values['plan'], positionals);
+  if ('message' in pages) return { kind: 'usage-error', message: pages.message };
+  let command: AuditCommand = {
     kind: 'audit',
-    url,
+    ...pages,
     json: values['json'] === true,
     ai: values['no-ai'] !== true,
     cache: values['no-cache'] !== true,
-    aiBudgetUsd: budget,
   };
+  const budget = values['ai-budget'];
+  if (budget !== undefined) {
+    const aiBudgetUsd = parseBudget(budget);
+    if (typeof aiBudgetUsd === 'string') return { kind: 'usage-error', message: aiBudgetUsd };
+    command = { ...command, aiBudgetUsd };
+  }
+  return withOut(command, values);
+}
+
+/** Adresses en arguments, ou fichier du plan ; jamais les deux. */
+function pagesOf(
+  plan: string | boolean | undefined,
+  positionals: readonly string[],
+): { urls: string[]; plan?: string } | { message: string } {
+  if (plan === undefined) {
+    if (positionals.length === 0) {
+      return { message: 'URL manquante : a11y-audit <url> [<url>…] ou --plan <fichier.json>.' };
+    }
+    return { urls: [...positionals] };
+  }
+  // Mode non strict : `--plan` sans valeur donne `true`.
+  if (typeof plan !== 'string' || plan === '')
+    return { message: '--plan : nom de fichier manquant.' };
+  if (positionals.length > 0) {
+    return { message: '--plan ne se combine pas avec des adresses : donner l’un ou l’autre.' };
+  }
+  return { urls: [], plan };
+}
+
+function withOut(command: AuditCommand, values: Values): CliCommand {
   const out = values['out'];
   if (out === undefined) return command;
   // Mode non strict : `--out` sans valeur donne `true`.
