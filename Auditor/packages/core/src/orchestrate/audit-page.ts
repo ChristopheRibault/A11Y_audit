@@ -4,6 +4,7 @@ import { aggregatePage, type PageAggregation } from '../aggregate/index.ts';
 import {
   createMemoryArtifactStore,
   isArtifactKeySegment,
+  SNAPSHOT_ARTIFACT_DIR,
   scopeArtifactStore,
   type ArtifactStore,
 } from '../artifacts/index.ts';
@@ -78,6 +79,9 @@ function assertValidIds(detectors: readonly { id: string }[]): void {
       throw new Error(
         `Identifiant de détecteur invalide : « ${id} » (attendu : minuscules, chiffres, « . », « _ », « - »).`,
       );
+    }
+    if (id === SNAPSHOT_ARTIFACT_DIR) {
+      throw new Error(`Identifiant de détecteur réservé : « ${id} ».`);
     }
     if (seen.has(id)) throw new Error(`Deux détecteurs portent le même identifiant : « ${id} ».`);
     seen.add(id);

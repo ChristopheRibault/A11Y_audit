@@ -14,6 +14,10 @@ export interface AuditCommand {
   cache: boolean;
   /** Plafond de coût de l'IA, en dollars ; absent : calculé selon le nombre de pages. */
   aiBudgetUsd?: number;
+  /** Dossier de données (`--data`) : base des audits et preuves (étape 4.3). */
+  data?: string;
+  /** Nom de l'audit enregistré (`--name`). */
+  name?: string;
 }
 
 export type CliCommand = AuditCommand | { kind: 'help' } | { kind: 'usage-error'; message: string };
@@ -26,6 +30,8 @@ const OPTIONS = {
   'no-cache': { type: 'boolean' },
   'ai-budget': { type: 'string' },
   plan: { type: 'string' },
+  data: { type: 'string' },
+  name: { type: 'string' },
 } as const;
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; strict: false }>>['values'];
@@ -75,7 +81,7 @@ export function parseCliArgs(argv: readonly string[]): CliCommand {
     if (typeof aiBudgetUsd === 'string') return { kind: 'usage-error', message: aiBudgetUsd };
     command = { ...command, aiBudgetUsd };
   }
-  return withOut(command, values);
+  return withStorage(withOut(command, values), values);
 }
 
 /** Adresses en arguments, ou fichier du plan ; jamais les deux. */
@@ -96,6 +102,27 @@ function pagesOf(
     return { message: '--plan ne se combine pas avec des adresses : donner l’un ou l’autre.' };
   }
   return { urls: [], plan };
+}
+
+/** `--data <dossier>` et `--name <texte>` (étape 4.3). */
+function withStorage(command: CliCommand, values: Values): CliCommand {
+  if (command.kind !== 'audit') return command;
+  const { data, name } = values;
+  let result: AuditCommand = command;
+  if (data !== undefined) {
+    // Mode non strict : `--data` sans valeur donne `true`.
+    if (typeof data !== 'string' || data === '') {
+      return { kind: 'usage-error', message: '--data : nom de dossier manquant.' };
+    }
+    result = { ...result, data };
+  }
+  if (name !== undefined) {
+    if (typeof name !== 'string' || name.trim() === '') {
+      return { kind: 'usage-error', message: '--name : nom de l’audit manquant.' };
+    }
+    result = { ...result, name };
+  }
+  return result;
 }
 
 function withOut(command: AuditCommand, values: Values): CliCommand {

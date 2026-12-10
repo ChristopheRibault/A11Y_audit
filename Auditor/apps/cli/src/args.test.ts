@@ -74,6 +74,36 @@ describe('parseCliArgs', () => {
     expect(parseCliArgs(['https://exemple.fr/'])).not.toHaveProperty('out');
   });
 
+  // Étape 4.3 : enregistrement de l'audit.
+  it.each([
+    [['https://exemple.fr/', '--data', 'donnees'], { data: 'donnees' }],
+    [['--data=donnees', 'https://exemple.fr/'], { data: 'donnees' }],
+    [['https://exemple.fr/', '--name', 'Recette « v2 »'], { name: 'Recette « v2 »' }],
+    [
+      ['https://exemple.fr/', '--data', 'donnees', '--name=Essai'],
+      { data: 'donnees', name: 'Essai' },
+    ],
+    // Conflit avec --out vérifié par runCli (il vaut aussi pour A11Y_DATA_DIR).
+    [
+      ['https://exemple.fr/', '--data', 'donnees', '--out', 'captures'],
+      { data: 'donnees', out: 'captures' },
+    ],
+  ])('--data <dossier>, --name <texte> : %j', (argv, expected) => {
+    expect(parseCliArgs(argv)).toEqual({
+      kind: 'audit',
+      urls: ['https://exemple.fr/'],
+      json: false,
+      ...AI_DEFAULTS,
+      ...expected,
+    });
+  });
+
+  it('sans --data ni --name : pas de propriété data ni name', () => {
+    const command = parseCliArgs(['https://exemple.fr/']);
+    expect(command).not.toHaveProperty('data');
+    expect(command).not.toHaveProperty('name');
+  });
+
   // Étape 3.4 : IA.
   it.each([
     [['https://exemple.fr/', '--no-ai'], { ai: false }],
@@ -124,6 +154,22 @@ describe('parseCliArgs', () => {
       /--plan ne se combine pas avec des adresses/,
     ],
     ['option inconnue', ['https://exemple.fr/', '--format=html'], /--format/],
+    [
+      '--data sans valeur',
+      ['https://exemple.fr/', '--data'],
+      /^--data : nom de dossier manquant\.$/,
+    ],
+    ['--data vide', ['https://exemple.fr/', '--data='], /^--data : nom de dossier manquant\.$/],
+    [
+      '--name sans valeur',
+      ['https://exemple.fr/', '--name'],
+      /^--name : nom de l’audit manquant\.$/,
+    ],
+    [
+      '--name blanc',
+      ['https://exemple.fr/', '--name', '  '],
+      /^--name : nom de l’audit manquant\.$/,
+    ],
   ])('%s : erreur d’usage', (_, argv, message) => {
     const command = parseCliArgs(argv);
     expect(command.kind).toBe('usage-error');

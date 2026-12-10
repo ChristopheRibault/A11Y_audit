@@ -3,6 +3,10 @@ import { homedir } from 'node:os';
 import {
   auditPage,
   auditSample,
+  openSqliteAuditRepository,
+  scopeArtifactStore,
+  type ReportInfo,
+  type SampleAudit,
   buildSampleJsonReport,
   parseAuditPlan,
   planFromUrls,
@@ -13,6 +17,7 @@ import {
   createSiteConsistencyDetector,
   createDirectoryArtifactStore,
   createLlmClient,
+  pageIdOf,
   buildJsonReport,
   createAuditContext,
   createAutoplayDetector,
@@ -30,6 +35,7 @@ import {
   createNuHtmlDetector,
   engine,
   loadRgaaReferential,
+  type AuditRepository,
   type LlmClient,
   type LlmClientConfig,
 } from '@a11y-auditor/core';
@@ -37,6 +43,7 @@ import { chromium, type BrowserContext } from 'playwright';
 import { defaultAiBudgetUsd, setupAi, type AiSetup, type CliEnv } from './ai-setup.ts';
 import { parseCliArgs, type AuditCommand } from './args.ts';
 import { formatSampleSummary } from './sample-summary.ts';
+import { dataDirOf, openStorage, singlePageSample, type Storage } from './storage.ts';
 import { formatSummary } from './summary.ts';
 
 /** Codes de sortie de la CLI. */
@@ -70,6 +77,8 @@ export interface CliDeps {
   homeDir?: string;
   /** Défaut : `createLlmClient` de core. */
   createLlmClient?: (config: LlmClientConfig) => LlmClient;
+  /** Ouverture de la base des audits (étape 4.3). Défaut : `openSqliteAuditRepository` de core. */
+  openRepository?: (file: string) => AuditRepository;
 }
 
 const HELP_TEXT = `Pré-audit d'accessibilité RGAA 4.1.2 d'une page web ou d'un échantillon de pages.
@@ -83,6 +92,9 @@ Usage :
                             types : accueil, contact, mentions-legales, accessibilite, plan-du-site,
                             aide, authentification, autre ; 50 pages au plus
   --out <dossier>           captures de preuve écrites dans ce dossier (absent ou vide ; un sous-dossier par page)
+  --data <dossier>          audit enregistré dans ce dossier (base audits.db, preuves dans artifacts/<id>/),
+                            pour la relecture ; défaut : variable A11Y_DATA_DIR, sinon rien n'est enregistré
+  --name <texte>            nom de l'audit enregistré
   --no-ai                   aucun envoi au modèle de langage (critères 1.3, 6.1, 8.6, 11.2 non évalués)
   --ai-budget <dollars>     plafond de coût de l'IA pour tout l'audit (défaut 0,25 par page, au moins 1)
   --no-cache                réponses du modèle ni lues ni écrites dans le cache
@@ -202,15 +214,49 @@ interface AuditRun {
   context: BrowserContext;
   io: CliIo;
   ai: AiSetup;
+  /** Dossier de données (étape 4.3) ; absent : rien n'est enregistré. */
+  storage?: Storage;
 }
 
-function auditOptions({ command, ai }: AuditRun) {
+/** Entrepôt des preuves : dossier de données, sinon `--out`, sinon mémoire (captures perdues, références citées). */
+function artifactsOf({ command, storage }: AuditRun) {
+  if (storage !== undefined) return { artifacts: storage.artifacts };
+  return command.out === undefined ? {} : { artifacts: createDirectoryArtifactStore(command.out) };
+}
+
+function auditOptions(run: AuditRun) {
   return {
-    detectors: createDetectors(ai),
+    detectors: createDetectors(run.ai),
     referential: loadRgaaReferential('4.1.2'),
-    // Sans --out : entrepôt en mémoire de l'orchestrateur (captures perdues, références citées).
-    ...(command.out === undefined ? {} : { artifacts: createDirectoryArtifactStore(command.out) }),
+    ...artifactsOf(run),
   };
+}
+
+/**
+ * Enregistre l'audit (après l'affichage du rapport) ; renvoie le code d'échec, ou `undefined`
+ * si tout va bien ou s'il n'y a rien à enregistrer.
+ */
+async function saveAudit(
+  run: AuditRun,
+  audit: SampleAudit,
+  info: ReportInfo,
+): Promise<number | undefined> {
+  const { storage, io } = run;
+  if (storage === undefined) return undefined;
+  try {
+    await storage.repository.saveAudit({
+      id: storage.id,
+      ...(storage.name === undefined ? {} : { name: storage.name }),
+      audit,
+      info,
+      artifacts: storage.artifacts,
+    });
+  } catch (error) {
+    io.stderr(`Enregistrement de l’audit impossible : ${messageOf(error)}\n`);
+    return EXIT_CODE.unexpected;
+  }
+  io.stderr(`Audit enregistré : ${storage.id} (${storage.dir})\n`);
+  return undefined;
 }
 
 function summaryOptions(ai: AiSetup): { aiDisabled?: string } {
@@ -221,20 +267,24 @@ async function auditOnePage(run: AuditRun, url: string): Promise<number> {
   const { command, context, io, ai } = run;
   io.stderr(`Audit de ${url}…\n`);
   const options = auditOptions(run);
-  const result = await auditPage(context, url, options);
-  const report = buildJsonReport(result, {
-    engine,
-    referential: options.referential,
-    ai: reportAi(ai),
-  });
+  // Enregistré comme un échantillon d'une page : preuves rangées sous `page-1/`.
+  const artifacts =
+    run.storage === undefined
+      ? {}
+      : { artifacts: scopeArtifactStore(run.storage.artifacts, pageIdOf(0)) };
+  const result = await auditPage(context, url, { ...options, ...artifacts });
+  const info = { engine, referential: options.referential, ai: reportAi(ai) };
+  const report = buildJsonReport(result, info);
 
   if (command.json) io.stdout(`${JSON.stringify(report, null, 2)}\n`);
-  if (!('verdicts' in report)) {
+  let code: number = EXIT_CODE.ok;
+  if ('verdicts' in report) {
+    if (!command.json) io.stdout(formatSummary(report, summaryOptions(ai)));
+  } else {
     if (!command.json) io.stderr(`Page non auditable : ${report.error.message}\n`);
-    return EXIT_CODE.notAuditable;
+    code = EXIT_CODE.notAuditable;
   }
-  if (!command.json) io.stdout(formatSummary(report, summaryOptions(ai)));
-  return EXIT_CODE.ok;
+  return (await saveAudit(run, singlePageSample(url, result, info), info)) ?? code;
 }
 
 async function auditPlan(run: AuditRun, plan: AuditPlan): Promise<number> {
@@ -246,17 +296,15 @@ async function auditPlan(run: AuditRun, plan: AuditPlan): Promise<number> {
     sampleDetectors: [createSiteConsistencyDetector()],
     onPage: (position, total, page) => io.stderr(`Page ${position}/${total} : ${page.url}\n`),
   });
-  const report = buildSampleJsonReport(result, {
-    engine,
-    referential: options.referential,
-    ai: reportAi(ai),
-  });
+  const info = { engine, referential: options.referential, ai: reportAi(ai) };
+  const report = buildSampleJsonReport(result, info);
   io.stdout(
     command.json
       ? `${JSON.stringify(report, null, 2)}\n`
       : formatSampleSummary(report, summaryOptions(ai)),
   );
-  return report.sample.auditedPages > 0 ? EXIT_CODE.ok : EXIT_CODE.notAuditable;
+  const code = report.sample.auditedPages > 0 ? EXIT_CODE.ok : EXIT_CODE.notAuditable;
+  return (await saveAudit(run, result, info)) ?? code;
 }
 
 /**
@@ -275,6 +323,16 @@ export async function runCli(
   }
   if (command.kind === 'usage-error') {
     io.stderr(`${command.message}\nAide : a11y-audit --help\n`);
+    return EXIT_CODE.usage;
+  }
+
+  const env = deps.env ?? process.env;
+  const dataDir = dataDirOf(command, env);
+  if (dataDir !== undefined && command.out !== undefined) {
+    io.stderr(
+      '--out ne se combine pas avec le dossier de données (--data ou A11Y_DATA_DIR) : les preuves y sont rangées.\n' +
+        'Aide : a11y-audit --help\n',
+    );
     return EXIT_CODE.usage;
   }
 
@@ -299,7 +357,7 @@ export async function runCli(
       cache: command.cache,
       budgetUsd: command.aiBudgetUsd ?? defaultAiBudgetUsd(pageCount),
     },
-    deps.env ?? process.env,
+    env,
     { createClient: deps.createLlmClient ?? createLlmClient, homeDir: deps.homeDir ?? homedir() },
   );
   if (ai.kind === 'invalid') {
@@ -308,6 +366,35 @@ export async function runCli(
   }
   if (ai.kind === 'disabled') io.stderr(`${ai.notice}\n`);
 
+  // Base ouverte avant le navigateur : illisible ou trop récente, c'est une erreur d'usage.
+  let storage: Storage | undefined;
+  if (dataDir !== undefined) {
+    try {
+      storage = await openStorage(
+        dataDir,
+        command,
+        deps.openRepository ?? openSqliteAuditRepository,
+      );
+    } catch (error) {
+      io.stderr(`${messageOf(error)}\nAide : a11y-audit --help\n`);
+      return EXIT_CODE.usage;
+    }
+  }
+  try {
+    return await runAudit(command, target, io, ai, deps, storage);
+  } finally {
+    storage?.repository.close();
+  }
+}
+
+async function runAudit(
+  command: AuditCommand,
+  target: Target,
+  io: CliIo,
+  ai: AiSetup,
+  deps: CliDeps,
+  storage: Storage | undefined,
+): Promise<number> {
   let opened: OpenedContext;
   try {
     opened = await deps.openContext();
@@ -320,7 +407,13 @@ export async function runCli(
   }
 
   try {
-    const run: AuditRun = { command, context: opened.context, io, ai };
+    const run: AuditRun = {
+      command,
+      context: opened.context,
+      io,
+      ai,
+      ...(storage === undefined ? {} : { storage }),
+    };
     return await (target.kind === 'page'
       ? auditOnePage(run, target.url)
       : auditPlan(run, target.plan));

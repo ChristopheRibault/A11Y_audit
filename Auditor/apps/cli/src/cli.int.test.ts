@@ -2,8 +2,10 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import {
   createFakeLlmClient,
+  openSqliteAuditRepository,
   type FakeLlmClient,
   type FakeLlmResponse,
   type LlmClientConfig,
@@ -478,5 +480,187 @@ describe('runCli : échantillon de pages (étape 4.1)', () => {
     expect(await run(url, url)).toBe(EXIT_CODE.usage);
     expect(out.stderr).toContain('adresse déjà présente (page-1)');
     expect(state.opened).toBe(0);
+  });
+});
+
+describe('runCli : --data, enregistrement de l’audit (étape 4.3)', () => {
+  const SAVED = /Audit enregistré : ([0-9a-f-]{36}) \((.+)\)\n/;
+
+  /** Identifiant de l'audit cité sur la sortie d'erreur, après vérification du dossier. */
+  function savedId(stderr: string, dir: string): string {
+    const match = SAVED.exec(stderr);
+    expect(match?.[2]).toBe(dir);
+    return match?.[1] ?? '';
+  }
+
+  function openStored(dir: string) {
+    const repository = openSqliteAuditRepository(join(dir, 'audits.db'));
+    onTestFinished(() => repository.close());
+    return repository;
+  }
+
+  async function isPng(path: string): Promise<boolean> {
+    const png = await readFile(path);
+    return [0x89, 0x50, 0x4e, 0x47].every((byte, index) => png[index] === byte);
+  }
+
+  it('échantillon : base et preuves dans le dossier (créé), nom, résumé inchangé ; code 0', async () => {
+    const dir = join(await temporaryDir(), 'donnees');
+    const { out, state, run } = harness();
+    const code = await run(
+      fixtureUrl('keyboard/trap.html'),
+      fixtureUrl('sample/absente.html'),
+      '--data',
+      dir,
+      '--name',
+      'Essai',
+    );
+    expect(code).toBe(EXIT_CODE.ok);
+    expect(out.stdout).toContain("d'un échantillon de 2 pages (1 auditée, 1 non auditable)");
+    expect(out.stdout).not.toContain('Audit enregistré');
+    const id = savedId(out.stderr, dir);
+    const repository = openStored(dir);
+    expect(repository.listAudits()).toEqual([
+      expect.objectContaining({ id, name: 'Essai', pageCount: 2, auditedPages: 1, failedPages: 1 }),
+    ]);
+    const stored = repository.getAudit(id);
+    expect(stored?.pages.map((page) => [page.id, page.audit.ok])).toEqual([
+      ['page-1', true],
+      ['page-2', false],
+    ]);
+    const files = join(dir, 'artifacts', id, 'page-1');
+    expect(await isPng(join(files, 'keyboard', 'piege.png'))).toBe(true);
+    expect(await isPng(join(files, 'snapshot', 'capture.png'))).toBe(true);
+    expect(await readFile(join(files, 'snapshot', 'dom.html'), 'utf8')).toMatch(
+      /^<!DOCTYPE html>/i,
+    );
+    expect(state).toEqual({ opened: 1, closed: 1 });
+  });
+
+  it('A11Y_DATA_DIR, une adresse seule : rapport de page affiché, enregistré comme un échantillon d’une page', async () => {
+    const dir = await temporaryDir();
+    const { out, run } = harness(undefined, { env: { A11Y_DATA_DIR: dir } });
+    expect(await run(fixtureUrl('keyboard/trap.html'), '--json')).toBe(EXIT_CODE.ok);
+    expect(JSON.parse(out.stdout)).toMatchObject({ format: 'a11y-auditor/page-audit' });
+    const id = savedId(out.stderr, dir);
+    const stored = openStored(dir).getAudit(id);
+    expect(stored?.name).toBeNull();
+    expect(stored?.plan).toEqual({ pages: [{ url: fixtureUrl('keyboard/trap.html') }] });
+    expect(stored?.pages.map((page) => page.id)).toEqual(['page-1']);
+    // Preuves rangées sous page-1, comme dans un échantillon.
+    expect(await isPng(join(dir, 'artifacts', id, 'page-1', 'keyboard', 'piege.png'))).toBe(true);
+    expect(await isPng(join(dir, 'artifacts', id, 'page-1', 'snapshot', 'capture.png'))).toBe(true);
+  });
+
+  it('--data l’emporte sur A11Y_DATA_DIR', async () => {
+    const option = await temporaryDir();
+    const variable = await temporaryDir();
+    const { run } = harness(undefined, { env: { A11Y_DATA_DIR: variable } });
+    expect(await run(fixtureUrl('axe/images.html'), '--data', option)).toBe(EXIT_CODE.ok);
+    expect(existsSync(join(option, 'audits.db'))).toBe(true);
+    expect(await readdir(variable)).toEqual([]);
+  });
+
+  it('page non auditable : enregistrée quand même, code 1', async () => {
+    const dir = await temporaryDir();
+    const { out, run } = harness();
+    expect(await run(fixtureUrl('sample/absente.html'), '--data', dir)).toBe(
+      EXIT_CODE.notAuditable,
+    );
+    const id = savedId(out.stderr, dir);
+    expect(openStored(dir).getAudit(id)?.pages[0]?.audit.ok).toBe(false);
+  });
+
+  it.each([
+    ['--data et --out', (dir: string) => ['--data', dir, '--out', join(dir, 'captures')], {}],
+    ['A11Y_DATA_DIR et --out', (dir: string) => ['--out', join(dir, 'captures')], 'env'],
+  ] as const)('%s : code 2, aucun navigateur, rien d’écrit', async (_, args, env) => {
+    const dir = await temporaryDir();
+    const { out, state, run } = harness(undefined, {
+      env: env === 'env' ? { A11Y_DATA_DIR: dir } : {},
+    });
+    expect(await run(fixtureUrl('axe/images.html'), ...args(dir))).toBe(EXIT_CODE.usage);
+    expect(out.stderr).toContain(
+      '--out ne se combine pas avec le dossier de données (--data ou A11Y_DATA_DIR) : les preuves y sont rangées.',
+    );
+    expect(state.opened).toBe(0);
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  it('base d’une version plus récente : code 2 avant d’ouvrir le navigateur', async () => {
+    const dir = await temporaryDir();
+    const db = new DatabaseSync(join(dir, 'audits.db'));
+    db.exec('PRAGMA user_version = 99');
+    db.close();
+    const { out, state, run } = harness();
+    expect(await run(fixtureUrl('axe/images.html'), '--data', dir)).toBe(EXIT_CODE.usage);
+    expect(out.stderr).toContain('version 99');
+    expect(out.stderr).toContain('Aide : a11y-audit --help');
+    expect(state.opened).toBe(0);
+  });
+
+  it('base illisible : code 2 avant d’ouvrir le navigateur', async () => {
+    const dir = await temporaryDir();
+    await writeFile(join(dir, 'audits.db'), 'pas une base, juste un texte assez long pour SQLite');
+    const { out, state, run } = harness();
+    expect(await run(fixtureUrl('axe/images.html'), '--data', dir)).toBe(EXIT_CODE.usage);
+    expect(out.stderr).toContain(`Base d'audits illisible : ${join(dir, 'audits.db')}`);
+    expect(state.opened).toBe(0);
+  });
+
+  it('échec de l’enregistrement après l’audit : rapport affiché quand même, message, code 3 ; base fermée', async () => {
+    const dir = await temporaryDir();
+    let closed = 0;
+    const { out, run } = harness(undefined, {
+      openRepository: (file) => {
+        const real = openSqliteAuditRepository(file);
+        return {
+          ...real,
+          saveAudit: () => Promise.reject(new Error('disque plein')),
+          close: () => {
+            closed++;
+            real.close();
+          },
+        };
+      },
+    });
+    expect(await run(fixtureUrl('axe/images.html'), '--json', '--data', dir)).toBe(
+      EXIT_CODE.unexpected,
+    );
+    expect(JSON.parse(out.stdout)).toMatchObject({ format: 'a11y-auditor/page-audit' });
+    expect(out.stderr).toContain('Enregistrement de l’audit impossible : disque plein');
+    expect(out.stderr).not.toMatch(SAVED);
+    expect(closed).toBe(1);
+  });
+
+  it('échec de l’enregistrement d’un échantillon : code 3 (et non le code de l’audit)', async () => {
+    const dir = await temporaryDir();
+    const { out, run } = harness(undefined, {
+      openRepository: (file) => ({
+        ...openSqliteAuditRepository(file),
+        saveAudit: () => Promise.reject(new Error('disque plein')),
+      }),
+    });
+    const code = await run(
+      fixtureUrl('sample/absente-1.html'),
+      fixtureUrl('sample/absente-2.html'),
+      '--data',
+      dir,
+    );
+    expect(code).toBe(EXIT_CODE.unexpected);
+    expect(out.stderr).toContain('Enregistrement de l’audit impossible : disque plein');
+  });
+
+  it('sans --data ni A11Y_DATA_DIR : aucune base ouverte', async () => {
+    let opened = 0;
+    const { out, run } = harness(undefined, {
+      openRepository: (file) => {
+        opened++;
+        return openSqliteAuditRepository(file);
+      },
+    });
+    expect(await run(fixtureUrl('axe/images.html'))).toBe(EXIT_CODE.ok);
+    expect(opened).toBe(0);
+    expect(out.stderr).not.toMatch(SAVED);
   });
 });

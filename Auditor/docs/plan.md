@@ -136,11 +136,12 @@ Fait le 9 décembre 2026 sur l'accueil de cnil.fr, service-public.fr et de la d�
 
 - [x] **4.1 Audit de plusieurs pages** (spec : `docs/specs/4.1-audit-multi-pages.md`) : plan d'audit (adresses ou fichier `--plan`), pages auditées l'une après l'autre, verdict de l'échantillon par critère, rapport d'échantillon.
 - [x] **4.2 Critères inter-pages** (spec : `docs/specs/4.2-criteres-inter-pages.md`) : 11.3, 12.1, 12.2, 12.4, 12.5 par comparaison des pages de l'échantillon (nouveau détecteur d'échantillon) ; 12.3 reporté (vérifier les liens du plan du site demande de visiter chacun) (séparés de la 4.1 à la validation de sa spec, 10 décembre 2026).
-- [ ] **4.3 Taux de conformité** (spec : `docs/specs/4.3-taux-conformite.md`) : calcul conforme à la méthode officielle sur des statuts finaux (bornes tant que des critères restent à décider) ; plafond tiré des propositions de l'outil dans les rapports (point ouvert n° 4).
-- [ ] **4.4 Persistance SQLite** : `AuditRepository`, `ArtifactStore`, journal `DECISION`. Indispensable avant l'interface de relecture.
-- [ ] **4.5 Rapports** : HTML, grille XLSX officielle, brouillon de déclaration d'accessibilité (point ouvert n° 5).
+- [x] **4.3 Persistance SQLite** (spec : `docs/specs/4.3-persistance-sqlite.md`) : `AuditRepository`, `ArtifactStore`, journal `DECISION`. Indispensable avant l'interface de relecture.
+- [ ] **4.4 Rapports** : HTML, grille XLSX officielle (point ouvert n° 5), sans taux de conformité.
 
 **Jalon D** : audit complet d'un petit site (5 pages), rapport exporté.
+
+Le taux de conformité, d'abord prévu en 4.3, est reporté en 5.5 (décision du 10 décembre 2026) : avec surtout des critères « à vérifier », un taux tiré des propositions de l'outil, même présenté comme un plafond, donnerait l'impression d'un audit. Il ne sera calculé que sur un audit dont tous les critères ont un statut final décidé par l'auditeur.
 
 ## Phase 5 : interface web de relecture
 
@@ -148,6 +149,7 @@ Fait le 9 décembre 2026 sur l'accueil de cnil.fr, service-public.fr et de la d�
 - [ ] **5.2** Détail d'un critère : constats, preuves, captures.
 - [ ] **5.3** Validation / correction d'un verdict, journal des décisions.
 - [ ] **5.4** Lancement d'un audit et exports depuis l'interface.
+- [ ] **5.5 Taux de conformité et brouillon de déclaration d'accessibilité** (recherche sur la méthode officielle : `docs/specs/5.5-taux-conformite.md`, à réécrire) : taux global, taux par page, taux moyen et niveau de conformité selon la méthode officielle, calculés **seulement** quand l'auditeur a donné un statut final à chaque critère de chaque page (sinon aucun taux, avec le nombre de critères restant à décider) ; jamais stocké ; brouillon de déclaration qui le cite (points ouverts n° 4 et 5).
 
 ## Après la phase 5
 

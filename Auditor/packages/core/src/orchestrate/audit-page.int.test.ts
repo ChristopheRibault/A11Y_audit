@@ -597,4 +597,22 @@ describe('auditPage : relevés des détecteurs d’échantillon (étape 4.2)', (
       /même identifiant/,
     );
   });
+
+  // Étape 4.3 : `snapshot` range le DOM et la capture de la page dans l'entrepôt (`page-n/snapshot/…`).
+  it('identifiant « snapshot » réservé, pour un détecteur comme pour un relevé : refusé avant la collecte', async () => {
+    const context = await guardedContext();
+    await expect(
+      auditPage(context, fixtureUrl(HEALTHY), {
+        detectors: [fakeDetector('snapshot').detector],
+        referential,
+      }),
+    ).rejects.toThrow('Identifiant de détecteur réservé : « snapshot ».');
+    await expect(
+      auditPage(context, fixtureUrl(HEALTHY), {
+        detectors: [fakeDetector('axe').detector],
+        referential,
+        collectors: [{ id: 'snapshot', collect: () => Promise.resolve(null) }],
+      }),
+    ).rejects.toThrow('Identifiant de détecteur réservé : « snapshot ».');
+  });
 });

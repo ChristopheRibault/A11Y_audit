@@ -386,7 +386,7 @@ erDiagram
 | `FINDING.level` | `certain` (détecteur déterministe), `ai` (proposition IA), `review` (outil demande une vérification) |
 | `EVIDENCE.kind` | `element`, `excerpt`, `measure`, `screenshot` |
 | `CRITERION_VERDICT.proposed_status` | `non_conforme`, `a_verifier`, `aucun_probleme_detecte`, `non_applicable`, `non_evalue` |
-| `CRITERION_VERDICT.final_status` | `C` (conforme), `NC` (non conforme), `NA` (non applicable), `non_evalue` |
+| `CRITERION_VERDICT.final_status` | `C` (conforme), `NC` (non conforme), `NA` (non applicable) ; vide tant que l'auditeur n'a pas décidé (étape 4.3 : `non_evalue` n'est pas une décision) |
 | `CRITERION_VERDICT.decided_by` | `tool`, `ai`, `human` |
 | `SNAPSHOT.viewport` | `desktop` (1280 px), `mobile-320` (reflow), extensible |
 
@@ -456,7 +456,7 @@ Voir `plan.md` : critères automatiques → tests dynamiques → IA → agrégat
 1. **Mono-utilisateur local ou multi-utilisateurs dès le départ ?** C'est la décision qui structure le plus : elle conditionne `USER`, les droits, PostgreSQL contre SQLite et la file de tâches. *Recommandation : local d'abord.*
 2. **Pages protégées par une connexion.** Comment stocker et protéger les identifiants d'un `SCENARIO` (chiffrement, coffre, saisie à chaque audit) ?
 3. **Méthode d'échantillonnage.** La méthode officielle impose un échantillon de pages représentatif ; l'outil doit-il aider à le constituer (crawl, suggestions) ?
-4. **Calcul du taux de conformité.** À définir exactement (taux par critère, par page, moyenne) et à vérifier contre la méthode officielle.
+4. **Calcul du taux de conformité.** *Décidé en partie (10 décembre 2026) :* le taux n'est calculé que sur des statuts finaux complets (chaque critère de chaque page décidé par l'auditeur), jamais sur les propositions de l'outil ; étape 5.5, après l'interface de relecture. Restent à trancher à cette étape : formule du taux d'une page, arrondi.
 5. **Format de la grille et de la déclaration.** Reproduire la grille d'audit officielle en XLSX ; modèle de déclaration d'accessibilité à valider.
 6. **Données et RGPD.** Hébergement, choix du fournisseur LLM, conservation des captures et du DOM de sites clients.
 7. **Cache LLM.** Table dédiée ou cache de fichiers ; clé de cache (extrait + prompt + modèle).

@@ -30,3 +30,4 @@ export * from './orchestrate/index.ts';
 export * from './referential/index.ts';
 export * from './report/index.ts';
 export * from './sample/index.ts';
+export * from './store/index.ts';

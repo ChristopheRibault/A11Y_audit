@@ -1,4 +1,4 @@
-import type { CriterionVerdict } from '../aggregate/index.ts';
+import type { CriterionVerdict, PageAggregation } from '../aggregate/index.ts';
 import type { CollectError, PageSnapshot } from '../collect/index.ts';
 import {
   proposedStatusSchema,
@@ -6,7 +6,6 @@ import {
   type Finding,
   type ProposedStatus,
 } from '../model/index.ts';
-import type { PageAudit } from '../orchestrate/index.ts';
 import type { RgaaReferential } from '../referential/index.ts';
 
 export const JSON_REPORT_FORMAT = 'a11y-auditor/page-audit';
@@ -66,7 +65,7 @@ export interface ReportInfo {
 }
 
 /** Métadonnées de l'instantané, champ par champ (ordre fixe) : ni DOM ni capture. */
-function toReportPage(snapshot: PageSnapshot): ReportPage {
+function toReportPage(snapshot: ReportPage): ReportPage {
   return {
     requestedUrl: snapshot.requestedUrl,
     finalUrl: snapshot.finalUrl,
@@ -118,7 +117,15 @@ function summarize(verdicts: readonly CriterionVerdict[]): Record<ProposedStatus
 }
 
 /** Résultat de l'audit d'une page → rapport JSON (format 1). Pur ; champs dans un ordre fixe. */
-export function buildJsonReport(audit: PageAudit, info: ReportInfo): JsonReport {
+/**
+ * Ce que lit le rapport d'une page : un audit en mémoire (`PageAudit`) ou relu de la base
+ * (spec 4.3), sans DOM ni capture.
+ */
+export type ReportablePageAudit =
+  | { ok: true; snapshot: ReportPage; runs: readonly DetectorRun[]; aggregation: PageAggregation }
+  | { ok: false; requestedUrl: string; error: CollectError };
+
+export function buildJsonReport(audit: ReportablePageAudit, info: ReportInfo): JsonReport {
   const header: ReportHeader = {
     format: JSON_REPORT_FORMAT,
     formatVersion: JSON_REPORT_FORMAT_VERSION,

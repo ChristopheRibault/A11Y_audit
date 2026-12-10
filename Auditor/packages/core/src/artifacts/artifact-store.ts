@@ -47,6 +47,12 @@ export class UnknownArtifactError extends Error {
 
 const SEGMENT = /^[a-z0-9._-]+$/;
 
+/**
+ * Dossier réservé d'une page dans l'entrepôt d'un audit : DOM rendu et capture pleine page
+ * (`page-1/snapshot/…`, spec 4.3). Aucun détecteur ne peut porter cet identifiant.
+ */
+export const SNAPSHOT_ARTIFACT_DIR = 'snapshot';
+
 /** Segment de clé valide : `[a-z0-9._-]+`, ni `.` ni `..`. */
 export function isArtifactKeySegment(segment: string): boolean {
   return SEGMENT.test(segment) && segment !== '.' && segment !== '..';

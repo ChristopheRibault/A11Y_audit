@@ -1,12 +1,20 @@
 import type { CollectError } from '../collect/index.ts';
-import type { PageType, SampleAudit, SamplePageAudit, SampleVerdict } from '../sample/index.ts';
+import type { PageType, PlannedPage, SampleAggregation, SampleVerdict } from '../sample/index.ts';
 import {
   REPORT_NOTICE,
   buildJsonReport,
   type AuditedPageReport,
   type ReportAi,
   type ReportInfo,
+  type ReportablePageAudit,
 } from './json-report.ts';
+
+/** Ce que lit le rapport d'échantillon : un `SampleAudit` en mémoire ou un audit relu de la base (spec 4.3). */
+export interface ReportableSampleAudit {
+  pages: readonly { id: string; planned: PlannedPage; audit: ReportablePageAudit }[];
+  aggregation: SampleAggregation;
+  warnings: string[];
+}
 
 export const SAMPLE_REPORT_FORMAT = 'a11y-auditor/sample-audit';
 export const SAMPLE_REPORT_FORMAT_VERSION = 1;
@@ -41,7 +49,7 @@ export interface SampleJsonReport {
     pageCount: number;
     auditedPages: number;
     failedPages: number;
-    summary: SampleAudit['aggregation']['summary'];
+    summary: SampleAggregation['summary'];
     verdicts: SampleReportVerdict[];
     warnings: string[];
   };
@@ -49,7 +57,10 @@ export interface SampleJsonReport {
 }
 
 /** Rapport de la page sans son en-tête : le rapport de page, construit une seule fois. */
-function toPageReport({ id, planned, audit }: SamplePageAudit, info: ReportInfo): SampleReportPage {
+function toPageReport(
+  { id, planned, audit }: ReportableSampleAudit['pages'][number],
+  info: ReportInfo,
+): SampleReportPage {
   const single = buildJsonReport(audit, info);
   const report: SampleReportPage['report'] =
     'error' in single
@@ -72,7 +83,10 @@ function toPageReport({ id, planned, audit }: SamplePageAudit, info: ReportInfo)
 }
 
 /** Audit d'un échantillon → rapport JSON (format `sample-audit`, version 1). Pur ; ordre des champs fixe. */
-export function buildSampleJsonReport(audit: SampleAudit, info: ReportInfo): SampleJsonReport {
+export function buildSampleJsonReport(
+  audit: ReportableSampleAudit,
+  info: ReportInfo,
+): SampleJsonReport {
   const { aggregation } = audit;
   return {
     format: SAMPLE_REPORT_FORMAT,
