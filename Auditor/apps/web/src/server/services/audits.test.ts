@@ -10,7 +10,7 @@ import {
 } from '@a11y-auditor/core/store';
 import { reportInfoFixture, sampleAuditFixture } from '@a11y-auditor/core/testing/unit';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import type { ServiceContext } from '../context.ts';
+import { testContext } from '../testing.ts';
 import {
   AuditNotFoundError,
   PAGE_TYPE_LABELS,
@@ -30,7 +30,7 @@ function setup() {
     now: () => current,
   });
   onTestFinished(() => repository.close());
-  const ctx: ServiceContext = { repository, referential, timeZone: 'Europe/Paris' };
+  const ctx = testContext(repository);
   const save = (
     options: {
       id?: string;

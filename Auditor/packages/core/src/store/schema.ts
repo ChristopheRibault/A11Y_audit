@@ -120,6 +120,56 @@ const MIGRATIONS: readonly string[] = [
   CREATE INDEX evidence_finding ON evidence (finding_rowid);
   CREATE INDEX decision_verdict ON decision (verdict_rowid);
   `,
+  // Version 2 (spec 5.2, §4.1) : états de l'application, plan, auditeur, IA permise, lancements.
+  // SQLite ne modifie pas une contrainte CHECK : table `audit` reconstruite (rowid gardé : ordre
+  // des audits de même date), plan reconstruit depuis les pages (`json_patch` retire les nulls).
+  `
+  CREATE TABLE audit_v2 (
+    id TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    name TEXT,
+    auditor TEXT,
+    status TEXT NOT NULL CHECK (status IN ('draft', 'running', 'interrupted', 'review', 'done')),
+    rgaa_version TEXT NOT NULL,
+    engine_name TEXT NOT NULL,
+    engine_version TEXT NOT NULL,
+    plan TEXT NOT NULL,
+    use_ai INTEGER NOT NULL CHECK (use_ai IN (0, 1)),
+    ai TEXT,
+    warnings TEXT NOT NULL
+  ) STRICT;
+
+  INSERT INTO audit_v2 (rowid, id, created_at, name, auditor, status, rgaa_version, engine_name,
+    engine_version, plan, use_ai, ai, warnings)
+  SELECT a.rowid, a.id, a.created_at, a.name, NULL, a.status, a.rgaa_version, a.engine_name,
+    a.engine_version,
+    (SELECT json_object('pages', json_group_array(
+        json_patch('{}', json_object('url', p.url, 'label', p.label, 'type', p.type,
+          'group', p.page_group))
+        ORDER BY p.position))
+      FROM page p WHERE p.audit_id = a.id),
+    a.ai IS NOT NULL, a.ai, a.warnings
+  FROM audit a;
+
+  DROP TABLE audit;
+  ALTER TABLE audit_v2 RENAME TO audit;
+
+  CREATE TABLE audit_run (
+    id INTEGER PRIMARY KEY,
+    audit_id TEXT NOT NULL REFERENCES audit (id),
+    number INTEGER NOT NULL,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    pid INTEGER,
+    heartbeat_at TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    total INTEGER NOT NULL,
+    url TEXT,
+    outcome TEXT NOT NULL CHECK (outcome IN ('running', 'succeeded', 'failed', 'cancelled')),
+    message TEXT,
+    UNIQUE (audit_id, number)
+  ) STRICT;
+  `,
 ];
 
 /** Version du schéma de la base (`PRAGMA user_version`). */
@@ -130,12 +180,21 @@ function userVersion(db: DatabaseSync): number {
   return Number(row?.['user_version'] ?? 0);
 }
 
-/** Applique les migrations manquantes dans une transaction. */
+/**
+ * Applique les migrations manquantes dans une transaction. Clés étrangères suspendues pendant la
+ * migration (une table reconstruite est supprimée puis remplacée ; le pragma est sans effet dans une
+ * transaction), puis vérifiées avant la validation.
+ */
 function migrate(db: DatabaseSync, from: number): void {
   if (from === STORE_SCHEMA_VERSION) return;
+  db.exec('PRAGMA foreign_keys = OFF');
   db.exec('BEGIN IMMEDIATE');
   try {
     for (const script of MIGRATIONS.slice(from)) db.exec(script);
+    const broken = db.prepare('PRAGMA foreign_key_check').all();
+    if (broken.length > 0) {
+      throw new Error(`clés étrangères incohérentes après migration : ${JSON.stringify(broken)}`);
+    }
     db.exec(`PRAGMA user_version = ${STORE_SCHEMA_VERSION}`);
     db.exec('COMMIT');
   } catch (error) {
@@ -164,9 +223,9 @@ export function openDatabase(file: string): DatabaseSync {
   }
   try {
     db.exec('PRAGMA journal_mode = WAL');
-    db.exec('PRAGMA foreign_keys = ON');
     db.exec('PRAGMA busy_timeout = 5000');
     migrate(db, version);
+    db.exec('PRAGMA foreign_keys = ON');
   } catch (error) {
     db.close();
     throw new StoreOpenError(file, error);

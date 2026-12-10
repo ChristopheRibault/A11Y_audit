@@ -1,6 +1,10 @@
 import {
   PROPOSED_STATUSES,
   PROPOSED_STATUS_LABELS,
+  pageIdOf,
+  type AuditStatus,
+  type PlannedPage,
+  type StoredAudit,
   type PageType,
   type ProposedStatus,
   type StoredAuditSummary,
@@ -31,10 +35,10 @@ export interface AuditListItem {
   href: string;
   /** « 10 décembre 2026 à 13:00 ». */
   dateLabel: string;
-  /** « 3 pages (2 auditées, 1 non auditable) » ou « 2 pages ». */
+  /** « 3 pages (2 auditées, 1 non auditable) », « 2 pages » ; sans résultats : « 2 pages prévues ». */
   pagesLabel: string;
   progress: Progress;
-  /** « À relire » en 5.1. */
+  /** « Brouillon », « En cours »… */
   statusLabel: string;
 }
 
@@ -59,9 +63,45 @@ export type OverviewPage =
   | (OverviewPageBase & { auditable: true; proposals: StatusCount[] })
   | (OverviewPageBase & { auditable: false; failure: string });
 
+/** Page prévue (brouillon, audit en cours ou interrompu) : pas encore de résultat. */
+export interface PlannedPageView {
+  /** `page-1`… */
+  id: string;
+  /** Libellé, sinon adresse. */
+  title: string;
+  url: string;
+  typeLabel: string | null;
+}
+
+/** Dernier lancement, tel qu'affiché. */
+export interface RunView {
+  /** « 10 décembre 2026 à 13:00 ». */
+  startedLabel: string;
+  /** Message d'échec ou d'arrêt ; `null` sinon. */
+  message: string | null;
+}
+
+/** Actions proposées selon l'état (spec 5.2, §6.2). */
+export interface AuditActions {
+  launch: boolean;
+  /** « Relancer » plutôt que « Lancer » (audit interrompu). */
+  relaunch: boolean;
+  edit: boolean;
+  delete: boolean;
+  cancel: boolean;
+}
+
 export interface AuditOverview {
   id: string;
   title: string;
+  status: AuditStatus;
+  /** « Brouillon », « En cours », « Interrompu », « À relire », « Terminé ». */
+  statusLabel: string;
+  auditor: string | null;
+  /** Pages prévues, tant que l'audit n'a pas de résultats ; vide ensuite. */
+  plannedPages: PlannedPageView[];
+  run: RunView | null;
+  actions: AuditActions;
   dateLabel: string;
   rgaaVersion: string;
   /** « @a11y-auditor/core 0.0.0 ». */
@@ -86,8 +126,20 @@ export const PAGE_TYPE_LABELS: Readonly<Record<PageType, string>> = {
   autre: 'Autre',
 };
 
-/** État d'un audit en 5.1 : la saisie arrive en 5.3. */
-const STATUS_TO_REVIEW = 'À relire';
+/** Libellés des états d'un audit (spec 5.2, §4). */
+export const AUDIT_STATUS_LABELS: Readonly<Record<AuditStatus, string>> = {
+  draft: 'Brouillon',
+  running: 'En cours',
+  interrupted: 'Interrompu',
+  review: 'À relire',
+  done: 'Terminé',
+};
+
+/** L'audit a-t-il des résultats enregistrés ? Avant : pages prévues seulement. */
+const hasResults = (status: AuditStatus): boolean => status === 'review' || status === 'done';
+
+/** Progression d'un audit sans résultats. */
+const NO_PROGRESS: Progress = { decided: 0, total: 0, label: '—' };
 
 const progress = (decided: number, total: number): Progress => ({
   decided,
@@ -110,10 +162,48 @@ function listItem(summary: StoredAuditSummary, timeZone: string): AuditListItem 
     title: auditTitle(summary.name, summary.createdAt, timeZone),
     href: `/audits/${summary.id}`,
     dateLabel: formatDateTime(summary.createdAt, timeZone),
-    pagesLabel: pagesLabel(summary.pageCount, summary.failedPages),
-    progress: progress(summary.decidedCount, summary.verdictCount),
-    statusLabel: STATUS_TO_REVIEW,
+    ...(hasResults(summary.status)
+      ? {
+          pagesLabel: pagesLabel(summary.pageCount, summary.failedPages),
+          progress: progress(summary.decidedCount, summary.verdictCount),
+        }
+      : { pagesLabel: plannedPagesLabel(summary.pageCount), progress: NO_PROGRESS }),
+    statusLabel: AUDIT_STATUS_LABELS[summary.status],
   };
+}
+
+/** « 1 page prévue », « 2 pages prévues ». */
+function plannedPagesLabel(count: number): string {
+  const s = count > 1 ? 's' : '';
+  return `${count} page${s} prévue${s}`;
+}
+
+const typeLabelOf = (planned: PlannedPage): string | null =>
+  planned.type === undefined ? null : PAGE_TYPE_LABELS[planned.type];
+
+function plannedPageView(planned: PlannedPage, index: number): PlannedPageView {
+  return {
+    id: pageIdOf(index),
+    title: planned.label ?? planned.url,
+    url: planned.url,
+    typeLabel: typeLabelOf(planned),
+  };
+}
+
+function actionsOf(status: AuditStatus): AuditActions {
+  return {
+    launch: status === 'draft',
+    relaunch: status === 'interrupted',
+    edit: status === 'draft' || status === 'interrupted',
+    delete: status === 'draft',
+    cancel: status === 'running',
+  };
+}
+
+function runView(ctx: ServiceContext, audit: StoredAudit): RunView | null {
+  const run = ctx.repository.getRun(audit.id);
+  if (run === null) return null;
+  return { startedLabel: formatDateTime(run.startedAt, ctx.timeZone), message: run.message };
 }
 
 function overviewPage(page: StoredPage): OverviewPage {
@@ -122,7 +212,7 @@ function overviewPage(page: StoredPage): OverviewPage {
     id: page.id,
     title: planned.label ?? (audit.ok ? audit.snapshot.title : null) ?? planned.url,
     url: planned.url,
-    typeLabel: planned.type === undefined ? null : PAGE_TYPE_LABELS[planned.type],
+    typeLabel: typeLabelOf(planned),
     group: planned.group ?? null,
   };
   return audit.ok
@@ -134,13 +224,15 @@ function overviewPage(page: StoredPage): OverviewPage {
     : { ...base, auditable: false, failure: audit.error.message };
 }
 
-/** Audits de la base, du plus récent au plus ancien. */
+/** Audits de la base, du plus récent au plus ancien ; un lancement sans nouvelles est d'abord clos. */
 export function listAudits(ctx: ServiceContext): AuditListItem[] {
+  ctx.repository.expireStaleRuns();
   return ctx.repository.listAudits().map((summary) => listItem(summary, ctx.timeZone));
 }
 
 /** Vue d'ensemble d'un audit ; `AuditNotFoundError` s'il est inconnu. */
 export function getAuditOverview(ctx: ServiceContext, auditId: string): AuditOverview {
+  ctx.repository.expireStaleRuns();
   const audit = ctx.repository.getAudit(auditId);
   if (audit === null) throw new AuditNotFoundError(auditId);
   let decided = 0;
@@ -153,6 +245,12 @@ export function getAuditOverview(ctx: ServiceContext, auditId: string): AuditOve
   return {
     id: audit.id,
     title: auditTitle(audit.name, audit.createdAt, ctx.timeZone),
+    status: audit.status,
+    statusLabel: AUDIT_STATUS_LABELS[audit.status],
+    auditor: audit.auditor,
+    plannedPages: hasResults(audit.status) ? [] : audit.plan.pages.map(plannedPageView),
+    run: runView(ctx, audit),
+    actions: actionsOf(audit.status),
     dateLabel: formatDateTime(audit.createdAt, ctx.timeZone),
     rgaaVersion: audit.rgaaVersion,
     engineLabel: `${audit.engine.name} ${audit.engine.version}`,

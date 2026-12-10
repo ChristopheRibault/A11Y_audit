@@ -11,25 +11,37 @@ import {
   type ProposedStatus,
 } from '../model/index.ts';
 import { loadRgaaReferential } from '../referential/index.ts';
-import type { ReportAi } from '../report/index.ts';
+import type { ReportAi, ReportInfo } from '../report/index.ts';
 import {
   aggregateSample,
+  type AuditPlan,
   type PageType,
   type PlannedPage,
+  type SampleAudit,
   type SamplePageAudit,
 } from '../sample/index.ts';
 import { openDatabase } from './schema.ts';
 import {
   AuditExistsError,
+  AuditStateError,
   NoopDecisionError,
+  RUN_STALE_AFTER_MS,
+  RunInProgressError,
+  UnknownAuditError,
   StoreCorruptError,
   UnknownVerdictError,
   type AuditRepository,
+  type AuditRun,
   type AuditStatus,
+  type CompleteRunInput,
   type DecisionInput,
   type DecisionRecord,
+  type DraftInput,
+  type DraftUpdate,
   type FinalStatus,
   type FinalVerdict,
+  type RunOutcome,
+  type RunProgress,
   type SavedAuditInput,
   type SqliteRepositoryOptions,
   type StoredAudit,
@@ -87,7 +99,6 @@ const toJson = (value: unknown): string => JSON.stringify(value);
 // --- Écriture ---
 
 interface Statements {
-  insertAudit: ReturnType<DatabaseSync['prepare']>;
   insertPage: ReturnType<DatabaseSync['prepare']>;
   insertRun: ReturnType<DatabaseSync['prepare']>;
   insertFinding: ReturnType<DatabaseSync['prepare']>;
@@ -97,10 +108,6 @@ interface Statements {
 
 function prepareInserts(db: DatabaseSync): Statements {
   return {
-    insertAudit: db.prepare(
-      `INSERT INTO audit (id, created_at, name, status, rgaa_version, engine_name, engine_version, ai, warnings)
-       VALUES (?, ?, ?, 'review', ?, ?, ?, ?, ?)`,
-    ),
     insertPage: db.prepare(
       `INSERT INTO page (audit_id, page_id, position, url, label, type, page_group, requested_url, error,
          final_url, http_status, content_type, doctype, lang, title, viewport, browser, collected_at,
@@ -240,18 +247,51 @@ function pageValues(auditId: string, page: SamplePageAudit, position: number): S
   ];
 }
 
-function insertAudit(db: DatabaseSync, input: SavedAuditInput, createdAt: string): void {
+/** Ligne `audit` (brouillon ou audit de la CLI). */
+interface AuditRow {
+  id: string;
+  createdAt: string;
+  name: string | null;
+  auditor: string | null;
+  status: AuditStatus;
+  info: Pick<ReportInfo, 'engine' | 'referential'>;
+  plan: AuditPlan;
+  useAi: boolean;
+}
+
+function insertAuditRow(db: DatabaseSync, row: AuditRow): void {
+  db.prepare(
+    `INSERT INTO audit (id, created_at, name, auditor, status, rgaa_version, engine_name,
+       engine_version, plan, use_ai, ai, warnings)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, '[]')`,
+  ).run(
+    row.id,
+    row.createdAt,
+    row.name,
+    row.auditor,
+    row.status,
+    row.info.referential.version,
+    row.info.engine.name,
+    row.info.engine.version,
+    toJson(row.plan),
+    row.useAi ? 1 : 0,
+  );
+}
+
+/** Résultats d'un audit : moteur, IA, avertissements, pages, exécutions et verdicts. */
+function insertResults(db: DatabaseSync, id: string, audit: SampleAudit, info: ReportInfo): void {
   const statements = prepareInserts(db);
-  const { id, audit, info } = input;
-  statements.insertAudit.run(
-    id,
-    createdAt,
-    input.name ?? null,
+  db.prepare(
+    `UPDATE audit SET rgaa_version = ?, engine_name = ?, engine_version = ?, plan = ?, ai = ?,
+       warnings = ? WHERE id = ?`,
+  ).run(
     info.referential.version,
     info.engine.name,
     info.engine.version,
+    toJson(audit.plan),
     info.ai == null ? null : toJson(info.ai),
     toJson(audit.warnings),
+    id,
   );
   audit.pages.forEach((page, position) => {
     const { lastInsertRowid: pageRowid } = statements.insertPage.run(
@@ -273,6 +313,21 @@ function insertAudit(db: DatabaseSync, input: SavedAuditInput, createdAt: string
       );
     });
   });
+}
+
+function insertAudit(db: DatabaseSync, input: SavedAuditInput, createdAt: string): void {
+  const { id, audit, info } = input;
+  insertAuditRow(db, {
+    id,
+    createdAt,
+    name: input.name ?? null,
+    auditor: input.auditor ?? null,
+    status: 'review',
+    info,
+    plan: audit.plan,
+    useAi: info.ai != null,
+  });
+  insertResults(db, id, audit, info);
 }
 
 // --- Lecture ---
@@ -445,9 +500,9 @@ function readPage(db: DatabaseSync, row: Row): StoredPage {
 }
 
 const SUMMARY_SQL = `
-  SELECT a.id, a.name, a.created_at, a.status, a.rgaa_version,
-    count(p.id) AS page_count,
-    coalesce(sum(p.error IS NULL), 0) AS audited_pages,
+  SELECT a.id, a.name, a.auditor, a.created_at, a.status, a.rgaa_version,
+    json_array_length(a.plan, '$.pages') AS page_count,
+    coalesce(sum(p.id IS NOT NULL AND p.error IS NULL), 0) AS audited_pages,
     coalesce(sum(p.error IS NOT NULL), 0) AS failed_pages,
     coalesce(sum((SELECT count(*) FROM criterion_verdict v WHERE v.page_rowid = p.id)), 0)
       AS verdict_count,
@@ -459,6 +514,7 @@ function readSummary(row: Row): StoredAuditSummary {
   return {
     id: text(row, 'id'),
     name: optionalText(row, 'name'),
+    auditor: optionalText(row, 'auditor'),
     createdAt: text(row, 'created_at'),
     status: text(row, 'status') as AuditStatus,
     rgaaVersion: text(row, 'rgaa_version'),
@@ -496,12 +552,14 @@ function getAudit(db: DatabaseSync, auditId: string): StoredAudit | null {
   return {
     id: auditId,
     name: optionalText(row, 'name'),
+    auditor: optionalText(row, 'auditor'),
+    useAi: integer(row, 'use_ai') === 1,
     createdAt: text(row, 'created_at'),
     status: text(row, 'status') as AuditStatus,
     engine: { name: text(row, 'engine_name'), version: text(row, 'engine_version') },
     rgaaVersion,
     ai: optionalJson<ReportAi>(row, 'ai'),
-    plan: { pages: pages.map((page) => page.planned) },
+    plan: json<AuditPlan>(row, 'plan'),
     pages,
     aggregation: aggregateSample(
       pages.map((page) => ({
@@ -564,6 +622,161 @@ function listDecisions(
     .map(readDecision);
 }
 
+// --- Brouillons et lancements (spec 5.2, §4.2) ---
+
+/** Message d'un lancement sans battement de cœur depuis `RUN_STALE_AFTER_MS`. */
+const STALE_RUN_MESSAGE = 'Le processus de l’audit s’est arrêté sans prévenir.';
+
+/** État de l'audit ; inconnu : `UnknownAuditError`. */
+function statusOf(db: DatabaseSync, auditId: string): AuditStatus {
+  const row = db.prepare('SELECT status FROM audit WHERE id = ?').get(auditId);
+  if (row === undefined) throw new UnknownAuditError(auditId);
+  return text(row, 'status') as AuditStatus;
+}
+
+/** Refuse l'opération si l'état de l'audit n'est pas parmi `allowed`. */
+function requireStatus(
+  db: DatabaseSync,
+  auditId: string,
+  allowed: readonly AuditStatus[],
+  action: string,
+): void {
+  const status = statusOf(db, auditId);
+  if (!allowed.includes(status)) throw new AuditStateError(auditId, status, action);
+}
+
+function readRun(row: Row): AuditRun {
+  return {
+    auditId: text(row, 'audit_id'),
+    number: integer(row, 'number'),
+    startedAt: text(row, 'started_at'),
+    finishedAt: optionalText(row, 'finished_at'),
+    pid: row['pid'] === null ? null : integer(row, 'pid'),
+    heartbeatAt: text(row, 'heartbeat_at'),
+    position: integer(row, 'position'),
+    total: integer(row, 'total'),
+    url: optionalText(row, 'url'),
+    outcome: text(row, 'outcome') as RunOutcome,
+    message: optionalText(row, 'message'),
+  };
+}
+
+function getRun(db: DatabaseSync, auditId: string): AuditRun | null {
+  const row = db
+    .prepare('SELECT * FROM audit_run WHERE audit_id = ? ORDER BY number DESC LIMIT 1')
+    .get(auditId);
+  return row === undefined ? null : readRun(row);
+}
+
+function updateDraft(db: DatabaseSync, auditId: string, update: DraftUpdate): void {
+  transaction(db, () => {
+    requireStatus(db, auditId, ['draft', 'interrupted'], 'modifier');
+    db.prepare('UPDATE audit SET name = ?, auditor = ?, plan = ?, use_ai = ? WHERE id = ?').run(
+      update.name,
+      update.auditor ?? null,
+      toJson(update.plan),
+      update.useAi ? 1 : 0,
+      auditId,
+    );
+  });
+}
+
+function deleteDraft(db: DatabaseSync, auditId: string): void {
+  transaction(db, () => {
+    requireStatus(db, auditId, ['draft'], 'supprimer');
+    db.prepare('DELETE FROM audit WHERE id = ?').run(auditId);
+  });
+}
+
+function startRun(db: DatabaseSync, auditId: string, pid: number | null, at: string): AuditRun {
+  return transaction(db, () => {
+    requireStatus(db, auditId, ['draft', 'interrupted'], 'lancer');
+    const running = db.prepare("SELECT id FROM audit WHERE status = 'running' LIMIT 1").get();
+    if (running !== undefined) throw new RunInProgressError(text(running, 'id'));
+    db.prepare("UPDATE audit SET status = 'running' WHERE id = ?").run(auditId);
+    db.prepare(
+      `INSERT INTO audit_run (audit_id, number, started_at, pid, heartbeat_at, position, total, outcome)
+       SELECT ?1, coalesce((SELECT max(number) FROM audit_run WHERE audit_id = ?1), 0) + 1, ?2, ?3, ?2,
+         0, json_array_length(plan, '$.pages'), 'running'
+       FROM audit WHERE id = ?1`,
+    ).run(auditId, at, pid);
+    const run = getRun(db, auditId);
+    if (run === null) throw new StoreCorruptError(`lancement de ${auditId} introuvable.`);
+    return run;
+  });
+}
+
+function heartbeat(db: DatabaseSync, auditId: string, at: string, progress?: RunProgress): void {
+  transaction(db, () => {
+    requireStatus(db, auditId, ['running'], 'signaler l’avancement de');
+    db.prepare(
+      `UPDATE audit_run SET heartbeat_at = $at,
+         position = coalesce($position, position), total = coalesce($total, total),
+         url = coalesce($url, url)
+       WHERE audit_id = $audit AND outcome = 'running'`,
+    ).run({
+      at,
+      audit: auditId,
+      position: progress?.position ?? null,
+      total: progress?.total ?? null,
+      url: progress?.url ?? null,
+    });
+  });
+}
+
+/** Fin du lancement en cours : audit dans l'état `status`, lancement dans l'issue `outcome`. */
+function finishRun(
+  db: DatabaseSync,
+  auditId: string,
+  end: { status: AuditStatus; outcome: RunOutcome; message: string | null; at: string },
+): void {
+  db.prepare('UPDATE audit SET status = ? WHERE id = ?').run(end.status, auditId);
+  db.prepare(
+    `UPDATE audit_run SET outcome = ?, finished_at = ?, message = ?
+     WHERE audit_id = ? AND outcome = 'running'`,
+  ).run(end.outcome, end.at, end.message, auditId);
+}
+
+function failRun(
+  db: DatabaseSync,
+  auditId: string,
+  failure: { message: string; cancelled?: boolean },
+  at: string,
+): void {
+  transaction(db, () => {
+    requireStatus(db, auditId, ['running'], 'arrêter');
+    finishRun(db, auditId, {
+      status: 'interrupted',
+      outcome: failure.cancelled === true ? 'cancelled' : 'failed',
+      message: failure.message,
+      at,
+    });
+  });
+}
+
+function expireStaleRuns(db: DatabaseSync, now: Date): string[] {
+  const cutoff = new Date(now.getTime() - RUN_STALE_AFTER_MS).toISOString();
+  return transaction(db, () => {
+    const ids = db
+      .prepare(
+        `SELECT r.audit_id FROM audit_run r JOIN audit a ON a.id = r.audit_id
+         WHERE r.outcome = 'running' AND a.status = 'running' AND r.heartbeat_at < ?
+         ORDER BY r.id`,
+      )
+      .all(cutoff)
+      .map((row) => text(row, 'audit_id'));
+    for (const id of ids) {
+      finishRun(db, id, {
+        status: 'interrupted',
+        outcome: 'failed',
+        message: STALE_RUN_MESSAGE,
+        at: now.toISOString(),
+      });
+    }
+    return ids;
+  });
+}
+
 /** Ouvre (ou crée) la base d'audits ; `':memory:'` pour les tests. */
 export function openSqliteAuditRepository(
   file: string,
@@ -597,6 +810,50 @@ export function openSqliteAuditRepository(
         .map(readSummary),
     recordDecision: (input) => recordDecision(db, input, now().toISOString()),
     listDecisions: (auditId, pageId, criterion) => listDecisions(db, auditId, pageId, criterion),
+    createDraft(input: DraftInput) {
+      transaction(db, () => {
+        if (db.prepare('SELECT 1 FROM audit WHERE id = ?').get(input.id) !== undefined) {
+          throw new AuditExistsError(input.id);
+        }
+        insertAuditRow(db, {
+          id: input.id,
+          createdAt: now().toISOString(),
+          name: input.name,
+          auditor: input.auditor ?? null,
+          status: 'draft',
+          info: input.info,
+          plan: input.plan,
+          useAi: input.useAi,
+        });
+      });
+      return summaryOf(input.id);
+    },
+    updateDraft(auditId, update) {
+      updateDraft(db, auditId, update);
+      return summaryOf(auditId);
+    },
+    deleteDraft: (auditId) => deleteDraft(db, auditId),
+    startRun: (auditId, { pid }) => startRun(db, auditId, pid, now().toISOString()),
+    heartbeat: (auditId, progress) => heartbeat(db, auditId, now().toISOString(), progress),
+    async completeRun(auditId, input: CompleteRunInput) {
+      // Avant tout fichier : rien n'est écrit pour un audit qui n'est pas en cours.
+      requireStatus(db, auditId, ['running'], 'terminer');
+      await writeSnapshots(input.audit.pages, input.artifacts);
+      transaction(db, () => {
+        requireStatus(db, auditId, ['running'], 'terminer');
+        insertResults(db, auditId, input.audit, input.info);
+        finishRun(db, auditId, {
+          status: 'review',
+          outcome: 'succeeded',
+          message: null,
+          at: now().toISOString(),
+        });
+      });
+      return summaryOf(auditId);
+    },
+    failRun: (auditId, failure) => failRun(db, auditId, failure, now().toISOString()),
+    getRun: (auditId) => getRun(db, auditId),
+    expireStaleRuns: () => expireStaleRuns(db, now()),
     close: () => db.close(),
   };
 }

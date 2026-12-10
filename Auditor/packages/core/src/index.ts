@@ -1,14 +1,7 @@
-import pkg from '../package.json' with { type: 'json' };
-
-/** Identité du moteur, à enregistrer avec les résultats d'audit. */
-export const engine = {
-  name: pkg.name,
-  version: pkg.version,
-} as const;
-
 export * from './aggregate/index.ts';
 export * from './artifacts/index.ts';
 export * from './collect/index.ts';
+export * from './engine/index.ts';
 export * from './detectors/ai/extract/index.ts';
 export * from './detectors/ai/text/index.ts';
 export * from './detectors/dynamic/focus-visible/index.ts';

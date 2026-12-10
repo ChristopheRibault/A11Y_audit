@@ -1,6 +1,6 @@
 import { join } from 'node:path';
+import { AI_TEXT_ATTEMPT_TIMEOUT_MS } from '../detectors/ai/text/index.ts';
 import {
-  AI_TEXT_ATTEMPT_TIMEOUT_MS,
   LlmConfigError,
   UnknownModelPriceError,
   createFileLlmCache,
@@ -12,13 +12,14 @@ import {
   type LlmGateway,
   type LlmGatewayOptions,
   type ModelPrice,
-} from '@a11y-auditor/core';
+} from '../llm/index.ts';
+import type { ReportAi } from '../report/index.ts';
 
 /** Variables d'environnement lues (injectées : testable sans toucher à `process.env`). */
-export type CliEnv = Readonly<Record<string, string | undefined>>;
+export type EngineEnv = Readonly<Record<string, string | undefined>>;
 
 export interface AiOptions {
-  /** `false` : `--no-ai`. */
+  /** `false` : `--no-ai`, ou audit créé « sans IA ». */
   enabled: boolean;
   /** `false` : `--no-cache`. */
   cache: boolean;
@@ -28,7 +29,7 @@ export interface AiOptions {
 
 export interface AiSetupDeps {
   createClient(config: LlmClientConfig): LlmClient;
-  /** Défaut : `createLlmGateway` de core. */
+  /** Défaut : `createLlmGateway`. */
   createGateway?: (client: LlmClient, options: LlmGatewayOptions) => LlmGateway;
   /** Dossier personnel : base du cache par défaut (`~/.cache/a11y-auditor/llm`). */
   homeDir: string;
@@ -49,7 +50,7 @@ const NO_PROVIDER: AiSetup = {
 const PRICE_UNIT = '(dollars par million de jetons)';
 
 /** Valeur d'une variable ; vide = absente. */
-function read(env: CliEnv, name: string): string | undefined {
+function read(env: EngineEnv, name: string): string | undefined {
   const value = env[name];
   return value === undefined || value === '' ? undefined : value;
 }
@@ -62,7 +63,7 @@ function defined(entries: Record<string, string | undefined>): Record<string, st
 }
 
 /** Configuration du client ; le fournisseur est vérifié par `createLlmClient`. */
-function clientConfig(provider: string, env: CliEnv): LlmClientConfig {
+function clientConfig(provider: string, env: EngineEnv): LlmClientConfig {
   const common = {
     model: read(env, 'A11Y_LLM_MODEL'),
     baseUrl: read(env, 'A11Y_LLM_BASE_URL'),
@@ -79,7 +80,7 @@ function clientConfig(provider: string, env: CliEnv): LlmClientConfig {
 }
 
 /** Prix de l'environnement : les deux ou aucun ; sinon le message d'erreur. */
-function readPrice(env: CliEnv): ModelPrice | undefined | string {
+function readPrice(env: EngineEnv): ModelPrice | undefined | string {
   const input = read(env, 'A11Y_LLM_PRICE_INPUT');
   const output = read(env, 'A11Y_LLM_PRICE_OUTPUT');
   if (input === undefined && output === undefined) return undefined;
@@ -101,7 +102,7 @@ function readPrice(env: CliEnv): ModelPrice | undefined | string {
 }
 
 /** Configuration de l'IA : désactivée, prête (passerelle, budget, cache) ou invalide (code 2). */
-export function setupAi(options: AiOptions, env: CliEnv, deps: AiSetupDeps): AiSetup {
+export function setupAi(options: AiOptions, env: EngineEnv, deps: AiSetupDeps): AiSetup {
   if (!options.enabled) {
     return { kind: 'disabled', reason: '--no-ai', notice: 'IA désactivée (--no-ai).' };
   }
@@ -146,4 +147,16 @@ export function setupAi(options: AiOptions, env: CliEnv, deps: AiSetupDeps): AiS
 /** Plafond par défaut : 0,25 $ par page, au moins 1 $. */
 export function defaultAiBudgetUsd(pageCount: number): number {
   return Math.max(1, 0.25 * pageCount);
+}
+
+/** Bloc `ai` du rapport : lu après l'audit, pour la dépense totale ; `null` sans IA. */
+export function aiReportOf(ai: AiSetup): ReportAi | null {
+  return ai.kind === 'enabled'
+    ? {
+        provider: ai.gateway.provider,
+        model: ai.gateway.model,
+        spentUsd: ai.budget.spentUsd,
+        maxUsd: ai.budget.maxUsd,
+      }
+    : null;
 }

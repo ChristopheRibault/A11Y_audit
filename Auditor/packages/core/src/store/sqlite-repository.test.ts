@@ -84,12 +84,12 @@ function storedAudit(repository: AuditRepository, id = AUDIT_ID): StoredAudit {
 }
 
 describe('openSqliteAuditRepository : ouverture et version du schéma (spec 4.3, §5.1)', () => {
-  it('base neuve sur disque : schéma créé, version 1, journal WAL', async () => {
+  it('base neuve sur disque : schéma créé, version 2 (spec 5.2), journal WAL', async () => {
     const file = join(await temporaryDir(), 'audits.db');
     openSqliteAuditRepository(file).close();
     const db = rawDatabase(file);
     expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: STORE_SCHEMA_VERSION });
-    expect(STORE_SCHEMA_VERSION).toBe(1);
+    expect(STORE_SCHEMA_VERSION).toBe(2);
     expect(db.prepare('PRAGMA journal_mode').get()).toEqual({ journal_mode: 'wal' });
     const tables = db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
@@ -104,6 +104,7 @@ describe('openSqliteAuditRepository : ouverture et version du schéma (spec 4.3,
         'evidence',
         'criterion_verdict',
         'decision',
+        'audit_run',
       ]),
     );
   });
@@ -117,18 +118,18 @@ describe('openSqliteAuditRepository : ouverture et version du schéma (spec 4.3,
     const second = openSqliteAuditRepository(file);
     onTestFinished(() => second.close());
     expect(storedAudit(second)).toEqual(before);
-    expect(rawDatabase(file).prepare('PRAGMA user_version').get()).toEqual({ user_version: 1 });
+    expect(rawDatabase(file).prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
   });
 
   it('base d’une version plus récente : StoreVersionError, aucune écriture', async () => {
     const file = join(await temporaryDir(), 'audits.db');
     const db = new DatabaseSync(file);
-    db.exec('PRAGMA user_version = 2');
+    db.exec('PRAGMA user_version = 3');
     db.close();
     expect(() => openSqliteAuditRepository(file)).toThrow(StoreVersionError);
-    expect(() => openSqliteAuditRepository(file)).toThrow(/version 2/);
+    expect(() => openSqliteAuditRepository(file)).toThrow(/version 3/);
     const raw = rawDatabase(file);
-    expect(raw.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
+    expect(raw.prepare('PRAGMA user_version').get()).toEqual({ user_version: 3 });
     expect(
       raw.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table'").get(),
     ).toEqual({
@@ -151,6 +152,8 @@ describe('saveAudit puis getAudit : aller-retour fidèle (spec 4.3, §7)', () =>
     const expected = {
       id: AUDIT_ID,
       name: 'Essai',
+      // Étape 5.2 : auditeur (absent de la CLI).
+      auditor: null,
       createdAt: NOW,
       status: 'review',
       rgaaVersion: '4.1.2',

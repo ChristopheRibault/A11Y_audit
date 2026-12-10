@@ -77,6 +77,38 @@ describe('resolveDataState (spec 5.1, §5)', () => {
     );
   });
 
+  it('création demandée (spec 5.2, §6.1) : dossier et base créés, état prêt', async () => {
+    const dir = join(await temporaryDir(), 'neuf', 'donnees');
+    const state = closeWhenDone(resolveDataState({ A11Y_DATA_DIR: dir }, { create: true }));
+    expect(state.kind).toBe('ready');
+    expect(existsSync(join(dir, 'audits.db'))).toBe(true);
+  });
+
+  it('IA disponible si un fournisseur est configuré (variables vides ignorées)', async () => {
+    const dir = await temporaryDir();
+    openSqliteAuditRepository(join(dir, 'audits.db')).close();
+    const aiOf = (env: Record<string, string>) => {
+      const state = closeWhenDone(resolveDataState({ A11Y_DATA_DIR: dir, ...env }));
+      return state.kind === 'ready' && state.context.aiAvailable;
+    };
+    expect(aiOf({})).toBe(false);
+    expect(aiOf({ ANTHROPIC_API_KEY: '' })).toBe(false);
+    expect(aiOf({ ANTHROPIC_API_KEY: 'sk-test' })).toBe(true);
+    expect(aiOf({ A11Y_LLM_PROVIDER: 'openai-compatible' })).toBe(true);
+  });
+
+  it('moteur de l’application ; identifiants UUID neufs', async () => {
+    const dir = await temporaryDir();
+    openSqliteAuditRepository(join(dir, 'audits.db')).close();
+    const state = closeWhenDone(resolveDataState({ A11Y_DATA_DIR: dir }));
+    if (state.kind !== 'ready') throw new Error(`état inattendu : ${state.kind}`);
+    expect(state.context.engine.name).toBe('@a11y-auditor/core');
+    expect(state.context.engine.version).toMatch(/^\d+\.\d+\.\d+/);
+    const [a, b] = [state.context.newId(), state.context.newId()];
+    expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(a).not.toBe(b);
+  });
+
   it('ouverture déléguée (option open) : chemin de la base', async () => {
     const dir = await temporaryDir();
     await writeFile(join(dir, 'audits.db'), '');

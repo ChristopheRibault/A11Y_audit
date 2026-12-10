@@ -10,14 +10,14 @@ import {
   type LlmGatewayOptions,
   type LlmClientConfig,
   type FakeLlmClient,
-} from '@a11y-auditor/core';
+} from '../index.ts';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import {
   defaultAiBudgetUsd,
   setupAi,
   type AiOptions,
   type AiSetup,
-  type CliEnv,
+  type EngineEnv,
 } from './ai-setup.ts';
 
 const DEFAULTS: AiOptions = { enabled: true, cache: true, budgetUsd: 1 };
@@ -74,7 +74,7 @@ describe('setupAi : désactivée', () => {
     expect(configs).toEqual([]);
   });
 
-  it.each<[string, CliEnv]>([
+  it.each<[string, EngineEnv]>([
     ['aucune variable', {}],
     ['variables vides', { A11Y_LLM_PROVIDER: '', ANTHROPIC_API_KEY: '' }],
     ['modèle seul', { A11Y_LLM_MODEL: 'claude-haiku-5-5' }],
@@ -185,7 +185,7 @@ describe('setupAi : budget et prix', () => {
     expect(setup.budget.spentUsd).toBe(8);
   });
 
-  it.each<[string, CliEnv, RegExp]>([
+  it.each<[string, EngineEnv, RegExp]>([
     [
       'modèle hors table sans prix',
       {
@@ -219,7 +219,7 @@ describe('setupAi : budget et prix', () => {
 });
 
 describe('setupAi : configuration refusée par le vrai client (sans réseau)', () => {
-  it.each<[string, CliEnv]>([
+  it.each<[string, EngineEnv]>([
     ['fournisseur inconnu', { A11Y_LLM_PROVIDER: 'gpt', A11Y_LLM_API_KEY: KEY }],
     [
       'adresse non HTTP',

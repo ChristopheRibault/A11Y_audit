@@ -1,65 +1,13 @@
 import { join } from 'node:path';
-import {
-  auditPage,
-  createAxeDetector,
-  createFocusVisibleDetector,
-  createHtmlChecksDetector,
-  createKeyboardDetector,
-  createNuHtmlDetector,
-  createOrientationDetector,
-  createReflowDetector,
-  createSkipLinkDetector,
-  createTextSpacingDetector,
-  createTextZoomDetector,
-  loadRgaaReferential,
-  runAxe,
-  type Finding,
-} from '@a11y-auditor/core';
+import { loadRgaaReferential } from '@a11y-auditor/core';
 import { createMemoryArtifactStore, openSqliteAuditRepository } from '@a11y-auditor/core/store';
-import { newGuardedContext } from '@a11y-auditor/core/testing';
 import { reportInfoFixture, sampleAuditFixture } from '@a11y-auditor/core/testing/unit';
-import { describe, expect, inject, it, onTestFinished } from 'vitest';
+import { describe, expect, inject, it } from 'vitest';
+import { REMINDER, axeViolationsOf, certainFindingsOf, open, rowsOf } from './app-helpers.ts';
 import { AUDIT_ID, OTHER_ID } from './web-fixtures.ts';
-
-// Types de Playwright tirés du harnais du cœur (l'application ne dépend pas de Playwright).
-type BrowserContext = Awaited<ReturnType<typeof newGuardedContext>>['context'];
-type Page = Awaited<ReturnType<BrowserContext['newPage']>>;
 
 const web = inject('web');
 const referential = loadRgaaReferential('4.1.2');
-const REMINDER =
-  'Pré-audit automatique : propositions à valider par un auditeur, pas un audit officiel.';
-
-/** Contexte où seule l'application testée (et le serveur des fixtures) est joignable. */
-async function appContext(base: string): Promise<{ context: BrowserContext; blocked: string[] }> {
-  const { context, blockedRequests } = await newGuardedContext({ allowedOrigins: [base] });
-  onTestFinished(async () => {
-    await context.close();
-    expect(blockedRequests, 'requêtes hors de 127.0.0.1').toEqual([]);
-  });
-  return { context, blocked: blockedRequests };
-}
-
-async function open(base: string, path: string): Promise<{ page: Page; status: number | null }> {
-  const { context } = await appContext(base);
-  const page = await context.newPage();
-  const response = await page.goto(new URL(path, base).href, { waitUntil: 'load' });
-  return { page, status: response?.status() ?? null };
-}
-
-/** Texte des cellules de chaque ligne du corps d'un tableau. */
-function rowsOf(page: Page, caption: string): Promise<string[][]> {
-  return page
-    .getByRole('table', { name: caption })
-    .locator('tbody tr')
-    .evaluateAll((rows) =>
-      rows.map((row) =>
-        [...row.querySelectorAll('th, td')].map((cell) =>
-          (cell.textContent ?? '').replace(/\s+/g, ' ').trim(),
-        ),
-      ),
-    );
-}
 
 describe('mise en page commune (spec 5.1, §6)', () => {
   it('langue, rappel, en-tête, pied de page, zone principale, lien d’évitement en premier', async () => {
@@ -237,23 +185,6 @@ describe('états des données (spec 5.1, §5)', () => {
   });
 });
 
-/** Constats `certain` d'un écran passé au moteur de l'outil (aucun attendu). */
-const DETECTORS = () => [
-  createAxeDetector(),
-  createHtmlChecksDetector(),
-  createNuHtmlDetector(),
-  createKeyboardDetector(),
-  createSkipLinkDetector(),
-  createFocusVisibleDetector(),
-  createReflowDetector(),
-  createTextZoomDetector(),
-  createTextSpacingDetector(),
-  createOrientationDetector(),
-];
-
-const describeFinding = (f: Finding) =>
-  `${f.criterion} ${f.ruleId} : ${f.message} (${JSON.stringify(f.evidence[0])})`;
-
 describe('accessibilité de l’application, vue par l’outil (spec 5.1, §9)', () => {
   const screens: [string, string, string][] = [
     ['liste', web.full, '/'],
@@ -263,28 +194,11 @@ describe('accessibilité de l’application, vue par l’outil (spec 5.1, §9)',
   ];
 
   it.each(screens)('%s : aucun constat « certain »', async (name, base, path) => {
-    const { context } = await appContext(base);
-    const result = await auditPage(context, new URL(path, base).href, {
-      detectors: DETECTORS(),
-      referential,
-    });
-    if (!result.ok) throw new Error(`${name} : ${result.error.message}`);
-    const failed = result.runs.filter((run) => run.outcome === 'failed');
-    expect(failed.map((run) => run.detector)).toEqual([]);
-    const findings = result.runs.flatMap((run) =>
-      run.outcome === 'succeeded' ? run.result.findings : [],
-    );
-    const review = findings.filter((f) => f.level !== 'certain').map(describeFinding);
-    if (review.length > 0) console.info(`[${name}] constats à examiner :\n${review.join('\n')}`);
-    expect(findings.filter((f) => f.level === 'certain').map(describeFinding)).toEqual([]);
+    expect(await certainFindingsOf(name, base, path)).toEqual([]);
   });
 
   it('404 (non auditable par le collecteur) : aucune violation axe hors bonnes pratiques', async () => {
     const { page } = await open(web.full, '/audits/inconnu');
-    const results = await runAxe(page);
-    const violations = results.violations
-      .filter((rule) => !rule.tags.some((tag) => tag === 'best-practice' || tag === 'experimental'))
-      .map((rule) => `${rule.id} : ${rule.nodes.map((node) => node.target.join(' ')).join(', ')}`);
-    expect(violations).toEqual([]);
+    expect(await axeViolationsOf(page)).toEqual([]);
   });
 });

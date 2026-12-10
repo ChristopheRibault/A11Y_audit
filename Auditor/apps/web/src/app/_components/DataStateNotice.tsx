@@ -1,8 +1,13 @@
 import type { DataState } from '../../server/context.ts';
 import { EmptyState } from '../../ui/index.ts';
 
+/** Création d'un audit (spec 5.2, §6.1). */
+export const NEW_AUDIT_HREF = '/audits/nouveau';
+
 /** Écran des états sans base lisible (spec 5.1, §5). */
-export function DataStateNotice({ state }: { state: Exclude<DataState, { kind: 'ready' }> }) {
+export function DataStateNotice({
+  state,
+}: Readonly<{ state: Exclude<DataState, { kind: 'ready' }> }>) {
   switch (state.kind) {
     case 'not-configured':
       return (
@@ -22,8 +27,9 @@ export function DataStateNotice({ state }: { state: Exclude<DataState, { kind: '
       return (
         <EmptyState title="Aucun audit enregistré">
           <p>
-            Le dossier de données <code>{state.dataDir}</code> ne contient pas encore de base.
-            Lancez un audit avec la CLI pour l’enregistrer :
+            Le dossier de données <code>{state.dataDir}</code> ne contient pas encore de base. Créez
+            un audit ici (<a href={NEW_AUDIT_HREF}>Nouvel audit</a>) : la base sera créée avec lui.
+            Ou lancez un audit avec la CLI pour l’enregistrer :
           </p>
           <pre>
             <code>pnpm a11y-audit https://exemple.fr/ --data {state.dataDir}</code>

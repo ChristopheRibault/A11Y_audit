@@ -11,36 +11,25 @@ import {
   parseAuditPlan,
   planFromUrls,
   type AuditPlan,
-  type Detector,
-  type ReportAi,
-  createAiTextDetectors,
-  createSiteConsistencyDetector,
   createDirectoryArtifactStore,
   createLlmClient,
   pageIdOf,
   buildJsonReport,
   createAuditContext,
-  createAutoplayDetector,
-  createAxeDetector,
-  createDomInventoryDetector,
-  createHtmlChecksDetector,
-  createKeyboardDetector,
-  createNewWindowDetector,
-  createOrientationDetector,
-  createFocusVisibleDetector,
-  createReflowDetector,
-  createSkipLinkDetector,
-  createTextSpacingDetector,
-  createTextZoomDetector,
-  createNuHtmlDetector,
+  createStandardDetectors,
+  createStandardSampleDetectors,
+  defaultAiBudgetUsd,
   engine,
+  setupAi,
+  aiReportOf,
+  type AiSetup,
+  type EngineEnv,
   loadRgaaReferential,
   type AuditRepository,
   type LlmClient,
   type LlmClientConfig,
 } from '@a11y-auditor/core';
 import { chromium, type BrowserContext } from 'playwright';
-import { defaultAiBudgetUsd, setupAi, type AiSetup, type CliEnv } from './ai-setup.ts';
 import { parseCliArgs, type AuditCommand } from './args.ts';
 import { formatSampleSummary } from './sample-summary.ts';
 import { dataDirOf, openStorage, singlePageSample, type Storage } from './storage.ts';
@@ -72,7 +61,7 @@ export interface OpenedContext {
 export interface CliDeps {
   openContext(): Promise<OpenedContext>;
   /** Défaut `process.env`. */
-  env?: CliEnv;
+  env?: EngineEnv;
   /** Défaut : dossier personnel de l'utilisateur. */
   homeDir?: string;
   /** Défaut : `createLlmClient` de core. */
@@ -177,38 +166,6 @@ async function resolveTarget(command: AuditCommand): Promise<Target | string> {
   return parsed.ok ? { kind: 'sample', plan: parsed.plan } : parsed.message;
 }
 
-function createDetectors(ai: AiSetup): Detector[] {
-  return [
-    createAxeDetector(),
-    createHtmlChecksDetector(),
-    createNuHtmlDetector(),
-    createDomInventoryDetector(),
-    createKeyboardDetector(),
-    createSkipLinkDetector(),
-    createReflowDetector(),
-    createFocusVisibleDetector(),
-    createTextZoomDetector(),
-    createTextSpacingDetector(),
-    createNewWindowDetector(),
-    createOrientationDetector(),
-    createAutoplayDetector(),
-    // Type `ai` : exécutés en dernier par l'orchestrateur.
-    ...(ai.kind === 'enabled' ? createAiTextDetectors({ gateway: ai.gateway }) : []),
-  ];
-}
-
-/** Bloc `ai` du rapport : lu après l'audit, pour la dépense totale. */
-function reportAi(ai: AiSetup): ReportAi | null {
-  return ai.kind === 'enabled'
-    ? {
-        provider: ai.gateway.provider,
-        model: ai.gateway.model,
-        spentUsd: ai.budget.spentUsd,
-        maxUsd: ai.budget.maxUsd,
-      }
-    : null;
-}
-
 interface AuditRun {
   command: AuditCommand;
   context: BrowserContext;
@@ -226,7 +183,7 @@ function artifactsOf({ command, storage }: AuditRun) {
 
 function auditOptions(run: AuditRun) {
   return {
-    detectors: createDetectors(run.ai),
+    detectors: createStandardDetectors(run.ai),
     referential: loadRgaaReferential('4.1.2'),
     ...artifactsOf(run),
   };
@@ -273,7 +230,7 @@ async function auditOnePage(run: AuditRun, url: string): Promise<number> {
       ? {}
       : { artifacts: scopeArtifactStore(run.storage.artifacts, pageIdOf(0)) };
   const result = await auditPage(context, url, { ...options, ...artifacts });
-  const info = { engine, referential: options.referential, ai: reportAi(ai) };
+  const info = { engine, referential: options.referential, ai: aiReportOf(ai) };
   const report = buildJsonReport(result, info);
 
   if (command.json) io.stdout(`${JSON.stringify(report, null, 2)}\n`);
@@ -293,10 +250,10 @@ async function auditPlan(run: AuditRun, plan: AuditPlan): Promise<number> {
   const result = await auditSample(context, plan, {
     ...options,
     // Critères inter-pages (11.3, 12.1, 12.2, 12.4, 12.5) : seulement pour un échantillon.
-    sampleDetectors: [createSiteConsistencyDetector()],
+    sampleDetectors: createStandardSampleDetectors(),
     onPage: (position, total, page) => io.stderr(`Page ${position}/${total} : ${page.url}\n`),
   });
-  const info = { engine, referential: options.referential, ai: reportAi(ai) };
+  const info = { engine, referential: options.referential, ai: aiReportOf(ai) };
   const report = buildSampleJsonReport(result, info);
   io.stdout(
     command.json

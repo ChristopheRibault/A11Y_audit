@@ -34,5 +34,8 @@ describe('point d’entrée léger @a11y-auditor/core/store (spec 5.1, §3)', ()
     expect(store.PROPOSED_STATUS_LABELS).toBeDefined();
     expect(store.PAGE_TYPES).toContain('plan-du-site');
     expect(typeof store.createDirectoryArtifactStore).toBe('function');
+    // Étape 5.2 : identité du moteur (brouillons créés par l'application).
+    expect(store.engine.name).toBe('@a11y-auditor/core');
+    expect(store.engine.version).toMatch(/^\d+\.\d+\.\d+/);
   });
 });

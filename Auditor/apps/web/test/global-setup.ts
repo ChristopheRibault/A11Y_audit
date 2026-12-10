@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import {
@@ -14,7 +15,7 @@ import {
 import coreSetup from '@a11y-auditor/core/testing/global-setup';
 import { reportInfoFixture, sampleAuditFixture } from '@a11y-auditor/core/testing/unit';
 import type { TestProject } from 'vitest/node';
-import { AUDIT_ID, OTHER_ID, type WebServers } from './web-fixtures.ts';
+import { AUDIT_ID, CORRUPT_ID, OTHER_ID, type WebServers } from './web-fixtures.ts';
 
 declare module 'vitest' {
   interface ProvidedContext {
@@ -27,8 +28,36 @@ const execFileAsync = promisify(execFile);
 const APP_DIR = fileURLToPath(new URL('../', import.meta.url));
 const NEXT_BIN = createRequire(import.meta.url).resolve('next/dist/bin/next');
 
-/** Environnement commun : télémétrie coupée, fuseau fixé (dates affichées attendues par les tests). */
-const BASE_ENV = { ...process.env, NEXT_TELEMETRY_DISABLED: '1', TZ: 'Europe/Paris' };
+/**
+ * Environnement commun : télémétrie coupée, fuseau fixé (dates affichées attendues par les tests), et
+ * **aucune configuration d'IA** : le processus de travail lancé par les tests n'appelle jamais un
+ * fournisseur, même si le terminal du développeur en configure un.
+ */
+const BASE_ENV = Object.fromEntries(
+  Object.entries({ ...process.env, NEXT_TELEMETRY_DISABLED: '1', TZ: 'Europe/Paris' }).filter(
+    ([name]) => !name.startsWith('A11Y_LLM_') && name !== 'ANTHROPIC_API_KEY',
+  ),
+) as NodeJS.ProcessEnv;
+
+/** Base d'un seul audit, rendu illisible : version du RGAA inconnue (`StoreCorruptError` à la lecture). */
+async function prepareCorruptDatabase(dataDir: string): Promise<void> {
+  const referential = loadRgaaReferential('4.1.2');
+  const repository = openSqliteAuditRepository(join(dataDir, 'audits.db'));
+  try {
+    await repository.saveAudit({
+      id: CORRUPT_ID,
+      name: 'Corrompu',
+      audit: sampleAuditFixture(referential),
+      info: reportInfoFixture(referential),
+      artifacts: createDirectoryArtifactStore(join(dataDir, 'artifacts', CORRUPT_ID)),
+    });
+  } finally {
+    repository.close();
+  }
+  const db = new DatabaseSync(join(dataDir, 'audits.db'));
+  db.prepare("UPDATE audit SET rgaa_version = '9.9' WHERE id = ?").run(CORRUPT_ID);
+  db.close();
+}
 
 /** Base de fixture : audit « Essai » (2 décisions posées), puis un audit sans nom, plus récent. */
 async function prepareDatabase(dataDir: string): Promise<void> {
@@ -121,17 +150,38 @@ export default async function setup(project: TestProject): Promise<() => Promise
     });
     const filled = join(root, 'rempli');
     const empty = join(root, 'vide');
+    const creationDir = join(root, 'creation');
+    const corruptDir = join(root, 'corrompu');
     await mkdir(filled);
     await mkdir(empty);
+    await mkdir(corruptDir);
     await prepareDatabase(filled);
-    const apps = await Promise.all([startApp(filled), startApp(empty), startApp(undefined)]);
+    await prepareCorruptDatabase(corruptDir);
+    // Le dossier de l'instance « création » n'existe pas : l'application le crée avec la base.
+    const apps = await Promise.all([
+      startApp(filled),
+      startApp(empty),
+      startApp(undefined),
+      startApp(creationDir),
+      startApp(corruptDir),
+    ]);
     children.push(...apps.map((app) => app.child));
-    const [full, noDatabase, notConfigured] = apps.map((app) => app.url) as [
+    const [full, noDatabase, notConfigured, creation, corrupt] = apps.map((app) => app.url) as [
+      string,
+      string,
       string,
       string,
       string,
     ];
-    project.provide('web', { full, noDatabase, notConfigured, dataDir: filled });
+    project.provide('web', {
+      full,
+      noDatabase,
+      notConfigured,
+      dataDir: filled,
+      creation,
+      creationDataDir: creationDir,
+      corrupt,
+    });
   } catch (error) {
     await teardown();
     throw error;

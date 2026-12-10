@@ -8,11 +8,11 @@ import {
   pageIdOf,
   type ArtifactStore,
   type AuditRepository,
+  type EngineEnv,
   type PageAudit,
   type ReportInfo,
   type SampleAudit,
 } from '@a11y-auditor/core';
-import type { CliEnv } from './ai-setup.ts';
 import type { AuditCommand } from './args.ts';
 
 /** Audit à enregistrer : base ouverte, identifiant tiré, entrepôt des preuves de l'audit. */
@@ -25,7 +25,7 @@ export interface Storage {
 }
 
 /** Dossier de données : `--data`, sinon `A11Y_DATA_DIR` ; absent : rien n'est enregistré. */
-export function dataDirOf(command: AuditCommand, env: CliEnv): string | undefined {
+export function dataDirOf(command: AuditCommand, env: EngineEnv): string | undefined {
   const fromEnv = env['A11Y_DATA_DIR'];
   return command.data ?? (fromEnv === '' ? undefined : fromEnv);
 }

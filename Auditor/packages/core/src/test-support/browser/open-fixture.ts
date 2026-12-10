@@ -32,6 +32,14 @@ export function getSharedBrowser(): Promise<Browser> {
   return sharedBrowser;
 }
 
+/**
+ * Nouvelle connexion au navigateur partagé, à fermer par l'appelant : fermer une connexion ne ferme
+ * pas le navigateur (code qui lance puis ferme son propre navigateur, spec 5.2).
+ */
+export function connectSharedBrowser(): Promise<Browser> {
+  return chromium.connect(inject('browserWsEndpoint'));
+}
+
 /** URL complète d'une fixture (chemin relatif à `fixtures/pages/`), servie par le serveur local. */
 export function fixtureUrl(path: string): string {
   return new URL(path, inject('fixturesBaseUrl')).href;
