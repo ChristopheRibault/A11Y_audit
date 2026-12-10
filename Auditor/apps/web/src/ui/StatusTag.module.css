@@ -1,0 +1,35 @@
+@layer components {
+  .tag {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    border: 1px solid currentcolor;
+    border-radius: var(--radius);
+    font-size: var(--text-sm);
+    font-weight: 600;
+
+    &[data-status='non_conforme'] {
+      background: var(--color-status-non-conforme-bg);
+      color: var(--color-status-non-conforme-text);
+    }
+
+    &[data-status='a_verifier'] {
+      background: var(--color-status-a-verifier-bg);
+      color: var(--color-status-a-verifier-text);
+    }
+
+    &[data-status='aucun_probleme_detecte'] {
+      background: var(--color-status-aucun-probleme-bg);
+      color: var(--color-status-aucun-probleme-text);
+    }
+
+    &[data-status='non_applicable'] {
+      background: var(--color-status-non-applicable-bg);
+      color: var(--color-status-non-applicable-text);
+    }
+
+    &[data-status='non_evalue'] {
+      background: var(--color-status-non-evalue-bg);
+      color: var(--color-status-non-evalue-text);
+    }
+  }
+}

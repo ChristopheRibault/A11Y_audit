@@ -1,0 +1,19 @@
+@layer components {
+  .breadcrumb {
+    font-size: var(--text-sm);
+
+    & ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+      padding: 0;
+      list-style: none;
+    }
+
+    & li + li::before {
+      content: '›' / '';
+      margin-inline-end: var(--space-1);
+      color: var(--color-text-muted);
+    }
+  }
+}

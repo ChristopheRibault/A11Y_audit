@@ -157,6 +157,9 @@ describe('saveAudit puis getAudit : aller-retour fidèle (spec 4.3, §7)', () =>
       pageCount: 3,
       auditedPages: 2,
       failedPages: 1,
+      // Étape 5.1 : avancement (106 critères × 2 pages auditables ; aucune décision).
+      verdictCount: 212,
+      decidedCount: 0,
     };
     expect(summary).toEqual(expected);
     expect(repository.listAudits()).toEqual([expected]);
@@ -347,6 +350,30 @@ describe('saveAudit : transaction et identifiant (spec 4.3, §7)', () => {
     ).rejects.toThrow(AuditExistsError);
     await expect(artifacts.get('page-1/snapshot/dom.html')).rejects.toThrow(UnknownArtifactError);
     expect(repository.listAudits()).toHaveLength(1);
+  });
+});
+
+describe('résumé : avancement des décisions (spec 5.1, §5)', () => {
+  it('critères à décider et statuts finaux posés, après des décisions et un retour à « non décidé »', async () => {
+    const repository = memoryRepository();
+    await saveFixture(repository);
+    const target = { auditId: AUDIT_ID, pageId: 'page-1' };
+    repository.recordDecision({ ...target, criterion: '1.1', to: 'NC' });
+    repository.recordDecision({ ...target, criterion: '5.1', to: 'NA' });
+    repository.recordDecision({ ...target, pageId: 'page-3', criterion: '1.1', to: 'C' });
+    repository.recordDecision({ ...target, criterion: '1.1', to: null });
+    expect(repository.listAudits()[0]).toMatchObject({ verdictCount: 212, decidedCount: 2 });
+  });
+
+  it('décomptes propres à chaque audit', async () => {
+    const repository = memoryRepository();
+    await saveFixture(repository);
+    await saveFixture(repository, OTHER_ID);
+    repository.recordDecision({ auditId: OTHER_ID, pageId: 'page-1', criterion: '1.1', to: 'C' });
+    const counts = Object.fromEntries(
+      repository.listAudits().map((audit) => [audit.id, [audit.verdictCount, audit.decidedCount]]),
+    );
+    expect(counts).toEqual({ [AUDIT_ID]: [212, 0], [OTHER_ID]: [212, 1] });
   });
 });
 

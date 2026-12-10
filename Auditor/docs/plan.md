@@ -132,25 +132,28 @@ Fait le 9 décembre 2026 sur l'accueil de cnil.fr, service-public.fr et de la d�
 
 **Jalon C** (version légère, 10 décembre 2026) : essai de l'IA sur la page « Before » de la démo W3C, comparé au rapport W3C (spec 3.4, §14). La comparaison complète avec un auditeur sur les sites du Jalon B est reportée avec l'évaluation de la qualité (voir « Après la phase 5 »).
 
-## Phase 4 : agrégation complète, persistance et rapports
+## Phase 4 : agrégation complète et persistance
 
 - [x] **4.1 Audit de plusieurs pages** (spec : `docs/specs/4.1-audit-multi-pages.md`) : plan d'audit (adresses ou fichier `--plan`), pages auditées l'une après l'autre, verdict de l'échantillon par critère, rapport d'échantillon.
 - [x] **4.2 Critères inter-pages** (spec : `docs/specs/4.2-criteres-inter-pages.md`) : 11.3, 12.1, 12.2, 12.4, 12.5 par comparaison des pages de l'échantillon (nouveau détecteur d'échantillon) ; 12.3 reporté (vérifier les liens du plan du site demande de visiter chacun) (séparés de la 4.1 à la validation de sa spec, 10 décembre 2026).
 - [x] **4.3 Persistance SQLite** (spec : `docs/specs/4.3-persistance-sqlite.md`) : `AuditRepository`, `ArtifactStore`, journal `DECISION`. Indispensable avant l'interface de relecture.
-- [ ] **4.4 Rapports** : HTML, grille XLSX officielle (point ouvert n° 5), sans taux de conformité.
 
-**Jalon D** : audit complet d'un petit site (5 pages), rapport exporté.
+Les rapports (d'abord 4.4) sont reportés en 5.6 (décision du 10 décembre 2026) : tant que l'auditeur ne peut pas finir l'audit dans l'interface, une grille ou un rapport seraient surtout remplis de critères « non testés ». Le Jalon D passe en fin de phase 5.
 
 Le taux de conformité, d'abord prévu en 4.3, est reporté en 5.5 (décision du 10 décembre 2026) : avec surtout des critères « à vérifier », un taux tiré des propositions de l'outil, même présenté comme un plafond, donnerait l'impression d'un audit. Il ne sera calculé que sur un audit dont tous les critères ont un statut final décidé par l'auditeur.
 
-## Phase 5 : interface web de relecture
+## Phase 5 : application d'audit (dans l'esprit d'Ara, préremplie par le moteur)
 
-- [ ] **5.1** Application Next.js locale sur la base SQLite : liste des audits, critères par page.
-- [ ] **5.2** Détail d'un critère : constats, preuves, captures.
-- [ ] **5.3** Validation / correction d'un verdict, journal des décisions.
-- [ ] **5.4** Lancement d'un audit et exports depuis l'interface.
-- [ ] **5.5 Taux de conformité et brouillon de déclaration d'accessibilité** (recherche sur la méthode officielle : `docs/specs/5.5-taux-conformite.md`, à réécrire) : taux global, taux par page, taux moyen et niveau de conformité selon la méthode officielle, calculés **seulement** quand l'auditeur a donné un statut final à chaque critère de chaque page (sinon aucun taux, avec le nombre de critères restant à décider) ; jamais stocké ; brouillon de déclaration qui le cite (points ouverts n° 4 et 5).
+Décidé le 10 décembre 2026 : une application d'audit inspirée du fonctionnement d'[Ara](https://ara.numerique.gouv.fr/) (outil de la DINUM, code sous licence MIT : création d'un audit, échantillon, saisie par page et par critère, rapport), avec en plus le **préremplissage** de chaque critère par le moteur : statut proposé, constats rédigés en brouillon, captures. L'auditeur reprend, corrige ou écarte ; lui seul pose le statut. Inspiration du fonctionnement, pas de l'apparence (le DSFR est réservé aux sites de l'État). Audit des **106 critères** seulement (pas de types « rapide » ni « complémentaire ») ; pas de page d'éléments transverses (ils sont déjà analysés sur chaque page) ; rapport consultable dans l'application, sans lien public. API dans Next (Server Actions, Route Handlers) au-dessus d'une couche de services indépendante de Next ; moteur exécuté dans un processus de travail, jamais dans une requête.
 
+- [x] **5.1 Socle de l'application** (spec : `docs/specs/5.1-socle-application.md`) : application Next.js locale (`apps/web`, `pnpm web`), couche de services indépendante de Next, accès à la base (`A11Y_DATA_DIR`, quatre états), design system maison (CSS Modules et CSS natif, jetons vérifiés par contraste), liste des audits et vue d'ensemble d'un audit ; écrans passés au moteur de l'outil : aucun constat. Reste : écran d'erreur d'une base corrompue en cours de lecture (§13 de la spec).
+- [ ] **5.2 Création d'un audit et lancement du moteur** : démarche (nom, auditeur), échantillon de pages, processus de travail local (port `JobRunner`), avancement page par page, schéma de base en version 2 (état de l'audit : brouillon, en cours, à relire, terminé).
+- [ ] **5.3 Grille de saisie préremplie** : par page et par critère, statut (C, NC, NA, non testé), commentaires, non-conformités (description, impact pour l'utilisateur : mineur, majeur, bloquant ; facile à corriger) ; propositions de l'outil affichées et reprises en un clic ; journal des décisions.
+- [ ] **5.4 Preuves** : détail des constats, captures de l'outil, images ajoutées par l'auditeur.
+- [ ] **5.5 Fin d'audit : taux de conformité, rapport consultable et brouillon de déclaration d'accessibilité** (recherche sur la méthode officielle : `docs/specs/5.5-taux-conformite.md`, à réécrire) : taux global, taux par page, taux moyen et niveau de conformité selon la méthode officielle, calculés **seulement** quand l'auditeur a donné un statut final à chaque critère de chaque page (sinon aucun taux, avec le nombre de critères restant à décider) ; jamais stocké ; brouillon de déclaration qui le cite (points ouverts n° 4 et 5).
+- [ ] **5.6 Rapports et exports** (ex-4.4) : grille d'audit officielle et rapport HTML, tirés de la base, depuis l'interface et la CLI (point ouvert n° 5). Relevé le 10 décembre 2026 sur le modèle officiel (`accessibilite.numerique.gouv.fr/doc/rgaa4.1.2.modele-de-grille-d-audit.ods`, SHA-256 `ba0c5be8…552260`) : format **ODS** (pas XLSX), Licence Ouverte 2.0 (citer la source, ne pas suggérer de caution officielle) ; feuilles « Mode_d'emploi », « Échantillon » (date, auditeur, contexte, site ; n° de page, titre, URL), « Critères », « Synthèse », « BaseDeCalcul », P01 à P20 ; colonnes des pages : Thématique, Critère, Recommandation, Statut (liste C, NC, NA, NT), Dérogation (N ou D), Modifications à apporter, Commentaires en cas de dérogations ; 20 pages exactement (moins : feuilles inutilisées à passer en NA ; plus : feuilles et formules à ajouter) ; la synthèse n'affiche le taux qu'une fois qu'il ne reste aucun NT (taux moyen : moyenne des pages hors pages entièrement NA, arrondie à une décimale). Piste : remplir le modèle officiel (statut final, sinon NT ; constats de l'outil dans « Modifications à apporter ») plutôt que produire un fichier maison ; LibreOffice doit recalculer les formules à l'ouverture (à vérifier).
+
+**Jalon D** : audit complet d'un petit site (5 pages) relu dans l'interface, grille exportée.
 ## Après la phase 5
 
 - [ ] **Évaluation de la qualité de l'IA et familles suivantes** (ancienne 3.4 bis, reportée le 10 décembre 2026 pour avoir d'abord un outil complet) : corpus annoté issu des décisions de relecture (5.3) ; script hors CI de précision et de rappel par critère, à remesurer à chaque changement de consigne ou de modèle. Pistes notées en 3.4 : image-lien jugée au seul 6.1 (éviter le double signalement 1.3 / 6.1), pertinence du titre de page (désaccord avec le rapport W3C). Puis familles 2.2, 11.9, 5.5.

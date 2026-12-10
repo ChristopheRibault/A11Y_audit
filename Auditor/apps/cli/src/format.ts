@@ -1,12 +1,9 @@
-import type { ProposedStatus, ReportAi } from '@a11y-auditor/core';
-
-export const STATUS_LABELS: Record<ProposedStatus, string> = {
-  non_conforme: 'Non conformes',
-  a_verifier: 'À vérifier',
-  aucun_probleme_detecte: 'Aucun problème détecté',
-  non_applicable: 'Non applicables',
-  non_evalue: 'Non évalués',
-};
+import {
+  PROPOSED_STATUSES,
+  PROPOSED_STATUS_LABELS,
+  type ProposedStatus,
+  type ReportAi,
+} from '@a11y-auditor/core';
 
 export function plural(count: number, word: string): string {
   return `${count} ${word}${count > 1 ? 's' : ''}`;
@@ -27,7 +24,7 @@ export function describeAi(ai: ReportAi | null, aiDisabled: string | undefined):
 
 /** « Non conformes : 1   À vérifier : 0   … » */
 export function statusCounts(summary: Record<ProposedStatus, number>): string {
-  return (Object.keys(STATUS_LABELS) as ProposedStatus[])
-    .map((status) => `${STATUS_LABELS[status]} : ${summary[status]}`)
-    .join('   ');
+  return PROPOSED_STATUSES.map(
+    (status) => `${PROPOSED_STATUS_LABELS[status].many} : ${summary[status]}`,
+  ).join('   ');
 }

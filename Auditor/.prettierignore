@@ -7,3 +7,7 @@ docs/
 packages/core/src/referential/data/
 
 pnpm-lock.yaml
+
+# Sorties de Next.js.
+**/.next/
+**/next-env.d.ts

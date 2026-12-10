@@ -468,6 +468,8 @@ Points tranchés :
 
 - **Nu Html Checker** : exécution locale uniquement (Java ou conteneur) ; le service en ligne du W3C est exclu car il recevrait le HTML des sites audités.
 - **Proposer « non applicable »** : oui, `non_applicable` est ajouté à `proposed_status` (voir §6.2 et la règle 2 de §7).
+- **API en mode local** (10 décembre 2026) : pas de service d'API séparé ; l'application Next.js porte l'API (Server Actions pour les écritures de l'interface, Route Handlers pour les fichiers, l'avancement et une future API JSON), au-dessus d'une couche de services indépendante de Next (cas d'usage), réutilisable par une API séparée en mode serveur. Le moteur s'exécute dans un processus de travail lancé par l'application (port `JobRunner`), jamais dans une requête.
+- **Application d'audit** (10 décembre 2026) : fonctionnement inspiré d'Ara (DINUM), préremplie par le moteur ; 106 critères seulement ; pas de page d'éléments transverses ; voir `plan.md`, phase 5.
 
 ---
 

@@ -6,7 +6,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./testing": "./src/test-support/browser/index.ts"
+    "./store": "./src/store/index.ts",
+    "./testing": "./src/test-support/browser/index.ts",
+    "./testing/unit": "./src/test-support/unit.ts",
+    "./testing/global-setup": "./src/test-support/browser/global-setup.ts"
   },
   "scripts": {
     "test": "vitest run",

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  AUDIT_DATABASE_FILE,
   aggregateSample,
   createDirectoryArtifactStore,
   pageIdOf,
@@ -13,9 +14,6 @@ import {
 } from '@a11y-auditor/core';
 import type { CliEnv } from './ai-setup.ts';
 import type { AuditCommand } from './args.ts';
-
-/** Nom de la base dans le dossier de données (spec 4.3, §4). */
-export const DATABASE_FILE = 'audits.db';
 
 /** Audit à enregistrer : base ouverte, identifiant tiré, entrepôt des preuves de l'audit. */
 export interface Storage {
@@ -39,7 +37,7 @@ export async function openStorage(
   openRepository: (file: string) => AuditRepository,
 ): Promise<Storage> {
   await mkdir(dir, { recursive: true });
-  const repository = openRepository(join(dir, DATABASE_FILE));
+  const repository = openRepository(join(dir, AUDIT_DATABASE_FILE));
   const id = randomUUID();
   return {
     dir,

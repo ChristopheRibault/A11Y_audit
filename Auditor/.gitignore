@@ -7,6 +7,8 @@ coverage/
 test-results/
 playwright-report/
 out/
+.next/
+next-env.d.ts
 
 # Secrets
 .env*
@@ -14,3 +16,5 @@ out/
 
 # Système
 .DS_Store
+
+DevData/

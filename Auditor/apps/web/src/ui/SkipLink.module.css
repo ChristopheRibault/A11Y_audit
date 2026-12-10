@@ -1,0 +1,17 @@
+@layer components {
+  .skip {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: 10;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-bg);
+    color: var(--color-link);
+    font-weight: 600;
+    transform: translateY(-200%);
+
+    &:focus {
+      transform: none;
+    }
+  }
+}

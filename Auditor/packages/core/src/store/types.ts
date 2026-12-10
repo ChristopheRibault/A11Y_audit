@@ -5,6 +5,9 @@ import type { CriterionId, DetectorRun } from '../model/index.ts';
 import type { ReportAi, ReportInfo } from '../report/index.ts';
 import type { AuditPlan, PlannedPage, SampleAggregation, SampleAudit } from '../sample/index.ts';
 
+/** Nom de la base dans un dossier de données (CLI `--data`, application `A11Y_DATA_DIR`). */
+export const AUDIT_DATABASE_FILE = 'audits.db';
+
 /** Statut final décidé par l'auditeur (spec 4.3, §6) ; absent : pas encore décidé. */
 export type FinalStatus = 'C' | 'NC' | 'NA';
 
@@ -32,6 +35,10 @@ export interface StoredAuditSummary {
   pageCount: number;
   auditedPages: number;
   failedPages: number;
+  /** Critères à décider : un par critère du référentiel et par page auditable (spec 5.1, §5). */
+  verdictCount: number;
+  /** Statuts finaux posés. */
+  decidedCount: number;
 }
 
 /** Instantané sans DOM ni capture, remplacés par leurs références dans l'entrepôt de l'audit. */

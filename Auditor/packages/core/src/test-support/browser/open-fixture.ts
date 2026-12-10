@@ -8,6 +8,11 @@ export interface OpenFixtureOptions {
   viewport?: { width: number; height: number };
 }
 
+export interface GuardedContextOptions extends OpenFixtureOptions {
+  /** Autres origines locales permises en plus du serveur des fixtures (application testée, spec 5.1). */
+  allowedOrigins?: readonly string[];
+}
+
 export interface OpenedFixture {
   page: Page;
   /** URL complète servie. */
@@ -42,8 +47,13 @@ export interface GuardedContext {
  * Contexte neuf du navigateur partagé (1280 × 800 par défaut, `fr-FR`) dans lequel toute requête
  * hors du serveur local est bloquée : aucun appel réseau réel n'est possible. L'appelant le ferme.
  */
-export async function newGuardedContext(options: OpenFixtureOptions = {}): Promise<GuardedContext> {
-  const localOrigin = new URL(inject('fixturesBaseUrl')).origin;
+export async function newGuardedContext(
+  options: GuardedContextOptions = {},
+): Promise<GuardedContext> {
+  const allowed = new Set([
+    new URL(inject('fixturesBaseUrl')).origin,
+    ...(options.allowedOrigins ?? []).map((origin) => new URL(origin).origin),
+  ]);
   const browser = await getSharedBrowser();
   const context = await browser.newContext({
     viewport: options.viewport ?? DEFAULT_VIEWPORT,
@@ -52,7 +62,7 @@ export async function newGuardedContext(options: OpenFixtureOptions = {}): Promi
   const blockedRequests: string[] = [];
   await context.route('**/*', async (route) => {
     const requestUrl = route.request().url();
-    if (new URL(requestUrl).origin === localOrigin) {
+    if (allowed.has(new URL(requestUrl).origin)) {
       await route.continue();
     } else {
       blockedRequests.push(requestUrl);

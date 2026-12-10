@@ -42,6 +42,8 @@ pnpm install
 | `pnpm lint`                             | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `pnpm a11y-audit <url> [<url>…]`        | Pré-audit d'une page, ou d'un échantillon si plusieurs adresses : résumé en français ; `--json` pour le rapport complet, `--out <dossier>` pour enregistrer les captures de preuve (dossier absent ou vide ; un sous-dossier par page), `--no-ai` pour n'envoyer aucune donnée au modèle de langage, `--ai-budget <dollars>` (plafond de tout l'audit, défaut 0,25 $ par page, au moins 1 $), `--no-cache`, `--data <dossier>` pour enregistrer l'audit (voir plus bas), `--help` pour l'aide |
 | `pnpm a11y-audit --plan <fichier.json>` | Pré-audit d'un échantillon décrit par un plan : `{ "pages": [{ "url": "…", "label": "Accueil", "type": "accueil" }] }` (libellé, type et ensemble `group` facultatifs, 50 pages au plus) ; un échantillon évalue aussi les critères qui se comparent d'une page à l'autre (11.3, 12.1, 12.2, 12.4, 12.5) ; mêmes options                                                                                                                                                                      |
+| `pnpm web`                              | Application d'audit : construit puis démarre sur http://127.0.0.1:3000 ; lit les audits enregistrés dans `A11Y_DATA_DIR` (variable d'environnement ou `Auditor/.env`)                                                                                                                                                                                                                                                                                                                         |
+| `pnpm web:dev`                          | Application en mode développement (rechargement à chaud)                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `pnpm format`                           | Formatage automatique (Prettier)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `pnpm check`                            | Typage, lint et tests à la suite : à lancer avant chaque commit. C'est aussi ce que lance l'intégration continue.                                                                                                                                                                                                                                                                                                                                                                             |
 
@@ -64,6 +66,8 @@ Ces variables peuvent aussi être placées dans un fichier `Auditor/.env` (ignor
 
 Avec `--data <dossier>` (ou la variable `A11Y_DATA_DIR`), l'audit est enregistré à la fin dans `<dossier>/audits.db` (base SQLite, ouverte par `node:sqlite`, sans dépendance) et ses preuves dans `<dossier>/artifacts/<id>/` : DOM rendu et capture pleine page de chaque page (`page-1/snapshot/`), captures des détecteurs. `--name <texte>` nomme l'audit. L'identifiant s'affiche sur la sortie d'erreur (« Audit enregistré : … »). Sans dossier de données, rien n'est enregistré ; `--data` ne se combine pas avec `--out`. La base garde aussi les décisions de l'auditeur (statut final par page et par critère, journal en ajout seul), qu'écrira l'interface de relecture.
 
+L'application (`pnpm web`) lit la même base : liste des audits et vue d'ensemble de chacun (pages, propositions de l'outil, avancement). Elle ne crée pas la base et ne s'ouvre qu'en local (127.0.0.1, sans authentification). La saisie des décisions arrive en 5.3.
+
 Le coût de l'audit est plafonné (`--ai-budget` ; par défaut 0,25 $ par page, au moins 1 $) ; la dépense s'affiche dans le résumé et dans le bloc `ai` du rapport JSON. Les verdicts de l'IA sont toujours « à vérifier ».
 
 ## Structure
@@ -71,7 +75,9 @@ Le coût de l'audit est plafonné (`--ai-budget` ; par défaut 0,25 $ par page, 
 ```
 Auditor/
 ├── apps/
-│   └── cli/               Ligne de commande a11y-audit
+│   ├── cli/               Ligne de commande a11y-audit
+│   └── web/               Application d'audit (Next.js) : src/app (écrans), src/server (accès à la base,
+│                          services indépendants de Next), src/ui (design system), test (intégration)
 ├── packages/
 │   └── core/              Moteur d'audit
 │       └── src/
@@ -115,7 +121,7 @@ Auditor/
     └── specs/             Une spécification par étape
 ```
 
-D'autres paquets et applications (ligne de commande, interface web) seront ajoutés au fil du plan.
+D'autres paquets seront ajoutés au fil du plan.
 
 ## Méthode de travail
 

@@ -448,7 +448,11 @@ const SUMMARY_SQL = `
   SELECT a.id, a.name, a.created_at, a.status, a.rgaa_version,
     count(p.id) AS page_count,
     coalesce(sum(p.error IS NULL), 0) AS audited_pages,
-    coalesce(sum(p.error IS NOT NULL), 0) AS failed_pages
+    coalesce(sum(p.error IS NOT NULL), 0) AS failed_pages,
+    coalesce(sum((SELECT count(*) FROM criterion_verdict v WHERE v.page_rowid = p.id)), 0)
+      AS verdict_count,
+    coalesce(sum((SELECT count(*) FROM criterion_verdict v
+      WHERE v.page_rowid = p.id AND v.final_status IS NOT NULL)), 0) AS decided_count
   FROM audit a LEFT JOIN page p ON p.audit_id = a.id`;
 
 function readSummary(row: Row): StoredAuditSummary {
@@ -461,6 +465,8 @@ function readSummary(row: Row): StoredAuditSummary {
     pageCount: integer(row, 'page_count'),
     auditedPages: integer(row, 'audited_pages'),
     failedPages: integer(row, 'failed_pages'),
+    verdictCount: integer(row, 'verdict_count'),
+    decidedCount: integer(row, 'decided_count'),
   };
 }
 
