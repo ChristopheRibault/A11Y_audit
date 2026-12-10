@@ -41,7 +41,7 @@ pnpm install
 | `pnpm typecheck`                        | Vérification des types (TypeScript strict)                                                                                                                                                                                                                                                                                                                                                                                       |
 | `pnpm lint`                             | ESLint (avec règles fondées sur les types) et vérification du formatage (Prettier)                                                                                                                                                                                                                                                                                                                                               |
 | `pnpm a11y-audit <url> [<url>…]`        | Pré-audit d'une page, ou d'un échantillon si plusieurs adresses : résumé en français ; `--json` pour le rapport complet, `--out <dossier>` pour enregistrer les captures de preuve (dossier absent ou vide ; un sous-dossier par page), `--no-ai` pour n'envoyer aucune donnée au modèle de langage, `--ai-budget <dollars>` (plafond de tout l'audit, défaut 0,25 $ par page, au moins 1 $), `--no-cache`, `--help` pour l'aide |
-| `pnpm a11y-audit --plan <fichier.json>` | Pré-audit d'un échantillon décrit par un plan : `{ "pages": [{ "url": "…", "label": "Accueil", "type": "accueil" }] }` (libellé et type facultatifs, 50 pages au plus) ; mêmes options                                                                                                                                                                                                                                           |
+| `pnpm a11y-audit --plan <fichier.json>` | Pré-audit d'un échantillon décrit par un plan : `{ "pages": [{ "url": "…", "label": "Accueil", "type": "accueil" }] }` (libellé, type et ensemble `group` facultatifs, 50 pages au plus) ; un échantillon évalue aussi les critères qui se comparent d'une page à l'autre (11.3, 12.1, 12.2, 12.4, 12.5) ; mêmes options                                                                                                         |
 | `pnpm format`                           | Formatage automatique (Prettier)                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `pnpm check`                            | Typage, lint et tests à la suite : à lancer avant chaque commit. C'est aussi ce que lance l'intégration continue.                                                                                                                                                                                                                                                                                                                |
 
@@ -85,7 +85,9 @@ Auditor/
 │           │                  dom-inventory (« non applicable ») ;
 │           │                  ai/extract : extraits des éléments à juger par l'IA (images, liens, champs,
 │           │                  contexte de la page) ; ai/text : détecteurs IA 1.3, 6.1, 8.6, 11.2
-│           │                  (consignes, demande, conversion des verdicts en constats)
+│           │                  (consignes, demande, conversion des verdicts en constats) ;
+│           │                  sample/site-consistency : détecteur d'échantillon 11.3, 12.1, 12.2, 12.4, 12.5
+│           │                  (relevé sur chaque page, comparaison des pages)
 │           ├── llm/           Passerelle LLM : clients Anthropic et compatible OpenAI, client factice,
 │           │                  réponse validée par Zod, nouvelles tentatives, plafond de coût,
 │           │                  cache des réponses (mémoire ou fichiers)
@@ -95,7 +97,7 @@ Auditor/
 │           ├── referential/   Référentiel RGAA 4.1.2 officiel et son chargement
 │           ├── report/        Rapports JSON d'une page et d'un échantillon (formats versionnés)
 │           ├── sample/        Audit de plusieurs pages : plan d'audit, pages l'une après l'autre,
-│           │                  verdict de l'échantillon par critère
+│           │                  détecteurs d'échantillon, verdict de l'échantillon par critère
 │           └── test-support/  Outils de test (harnais navigateur : serveur des fixtures, openFixture,
 │                              useDetectorContext ; serveur HTTP qui imite un fournisseur LLM)
 ├── fixtures/

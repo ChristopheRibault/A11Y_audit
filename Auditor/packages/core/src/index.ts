@@ -23,6 +23,7 @@ export * from './detectors/static/axe/index.ts';
 export * from './detectors/static/dom-inventory/index.ts';
 export * from './detectors/static/html-checks/index.ts';
 export * from './detectors/static/nu-html/index.ts';
+export * from './detectors/sample/site-consistency/index.ts';
 export * from './llm/index.ts';
 export * from './model/index.ts';
 export * from './orchestrate/index.ts';

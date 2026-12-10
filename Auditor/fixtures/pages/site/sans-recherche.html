@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- Pas de moteur de recherche (12.5.1) ; le reste comme la rubrique 1. -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rubrique 3 - Exemple</title>
+    <link rel="stylesheet" href="/site/site.css" />
+  </head>
+  <body>
+    <header>
+      <a id="plan" href="/site/plan-du-site.html">Plan du site</a>
+      <nav class="menu" id="menu" aria-label="Menu principal">
+        <ul>
+          <li><a href="/site/accueil.html">Accueil</a></li>
+          <li><a href="/site/rubrique-1.html">Rubrique 1</a></li>
+          <li><a href="/site/rubrique-2.html">Rubrique 2</a></li>
+          <li><a href="/site/sans-recherche.html">Rubrique 3</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <nav id="ariane" aria-label="Fil d'Ariane"><a href="/site/accueil.html">Accueil</a> › <span aria-current="page">Rubrique 3</span></nav>
+      <h1>Rubrique 3</h1>
+      <form>
+        <label for="news">Courriel</label>
+        <input id="news" type="email" name="courriel" autocomplete="email" />
+        <button type="submit">S'abonner</button>
+      </form>
+    </main>
+    <footer><p>© Exemple</p></footer>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Menu déplacé dans une colonne (12.2), lien du plan du site dans le pied de page (12.4.2, 12.4.3), étiquette « Adresse électronique » (11.3.2). -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rubrique déplacée - Exemple</title>
+    <link rel="stylesheet" href="/site/site.css" />
+  </head>
+  <body>
+    <header>
+      <form class="recherche" role="search" action="/site/accueil.html">
+        <label for="q">Rechercher</label>
+        <input id="q" type="search" name="q" />
+        <button type="submit">OK</button>
+      </form>
+    </header>
+    <aside id="colonne">
+      <nav class="menu" id="menu" aria-label="Menu principal">
+        <ul>
+          <li><a href="/site/accueil.html">Accueil</a></li>
+          <li><a href="/site/rubrique-1.html">Rubrique 1</a></li>
+          <li><a href="/site/rubrique-2.html">Rubrique 2</a></li>
+          <li><a href="/site/sans-recherche.html">Rubrique 3</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main>
+      <nav id="ariane" aria-label="Fil d'Ariane"><a href="/site/accueil.html">Accueil</a> › <span aria-current="page">Rubrique déplacée</span></nav>
+      <h1>Rubrique déplacée</h1>
+      <form>
+        <label for="news">Adresse électronique</label>
+        <input id="news" type="email" name="courriel" autocomplete="email" />
+        <button type="submit">S'abonner</button>
+      </form>
+    </main>
+    <footer>
+      <a id="plan" href="/site/plan-du-site.html">Plan du site</a>
+    </footer>
+  </body>
+</html>

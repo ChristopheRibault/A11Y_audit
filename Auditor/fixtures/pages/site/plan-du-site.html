@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- Page « plan du site ». -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Plan du site - Exemple</title>
+    <link rel="stylesheet" href="/site/site.css" />
+  </head>
+  <body>
+    <header>
+      <a id="plan" href="/site/plan-du-site.html">Plan du site</a>
+      <form class="recherche" role="search" action="/site/accueil.html">
+        <label for="q">Rechercher</label>
+        <input id="q" type="search" name="q" />
+        <button type="submit">OK</button>
+      </form>
+      <nav class="menu" id="menu" aria-label="Menu principal">
+        <ul>
+          <li><a href="/site/accueil.html">Accueil</a></li>
+          <li><a href="/site/rubrique-1.html">Rubrique 1</a></li>
+          <li><a href="/site/rubrique-2.html">Rubrique 2</a></li>
+          <li><a href="/site/sans-recherche.html">Rubrique 3</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <nav id="ariane" aria-label="Fil d'Ariane"><a href="/site/accueil.html">Accueil</a> › <span aria-current="page">Plan du site</span></nav>
+      <h1>Plan du site</h1>
+      <ul>
+        <li><a href="/site/accueil.html">Accueil</a></li>
+        <li><a href="/site/rubrique-1.html">Rubrique 1</a></li>
+      </ul>
+    </main>
+    <footer><p>© Exemple</p></footer>
+  </body>
+</html>

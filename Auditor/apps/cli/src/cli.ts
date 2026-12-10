@@ -10,6 +10,7 @@ import {
   type Detector,
   type ReportAi,
   createAiTextDetectors,
+  createSiteConsistencyDetector,
   createDirectoryArtifactStore,
   createLlmClient,
   buildJsonReport,
@@ -241,6 +242,8 @@ async function auditPlan(run: AuditRun, plan: AuditPlan): Promise<number> {
   const options = auditOptions(run);
   const result = await auditSample(context, plan, {
     ...options,
+    // Critères inter-pages (11.3, 12.1, 12.2, 12.4, 12.5) : seulement pour un échantillon.
+    sampleDetectors: [createSiteConsistencyDetector()],
     onPage: (position, total, page) => io.stderr(`Page ${position}/${total} : ${page.url}\n`),
   });
   const report = buildSampleJsonReport(result, {

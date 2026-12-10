@@ -380,6 +380,9 @@ describe('runCli : échantillon de pages (étape 4.1)', () => {
       ['page-2', fixtureUrl('sample/absente.html')],
     ]);
     expect(report.pages[1]?.report).toHaveProperty('error');
+    // Étape 4.2 : détecteur d'échantillon, exécuté sur la page auditée seulement, en dernier.
+    const detectors = (report.pages[0]?.report['detectors'] ?? []) as { detector: string }[];
+    expect(detectors.at(-1)).toMatchObject({ detector: 'site-consistency', outcome: 'succeeded' });
     expect(out.stderr).toContain(`Page 1/2 : ${fixtureUrl('sample/next.html')}`);
     expect(out.stderr).toContain(`Page 2/2 : ${fixtureUrl('sample/absente.html')}`);
     expect(state).toEqual({ opened: 1, closed: 1 });

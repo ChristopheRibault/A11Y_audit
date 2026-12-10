@@ -20,6 +20,8 @@ export interface PlannedPage {
   url: string;
   label?: string;
   type?: PageType;
+  /** Ensemble de pages (spec 4.2) ; absent : l'ensemble par défaut, `site`. */
+  group?: string;
 }
 
 export interface AuditPlan {
@@ -32,6 +34,7 @@ const plannedPageSchema = z.strictObject({
   url: z.url({ protocol: /^https?$/ }),
   label: z.string().trim().min(1).optional(),
   type: z.enum(PAGE_TYPES).optional(),
+  group: z.string().trim().min(1).max(50).optional(),
 });
 
 const auditPlanSchema = z.strictObject({

@@ -4,13 +4,18 @@ import {
   scopeArtifactStore,
   type ArtifactStore,
 } from '../artifacts/index.ts';
+import type { DetectorContext } from '../model/index.ts';
 import { auditPage, type AuditPageOptions, type PageAudit } from '../orchestrate/index.ts';
 import { aggregateSample, type SampleAggregation } from './aggregate-sample.ts';
 import { pageIdOf, type AuditPlan, type PlannedPage } from './plan.ts';
+import { runSampleAnalyses } from './run-analyses.ts';
+import type { SampleDetector } from './sample-detector.ts';
 
 export interface AuditSampleOptions extends Omit<AuditPageOptions, 'artifacts'> {
   /** Entrepôt des fichiers de preuve, préfixé par page (`page-2/…`). Défaut : mémoire. */
   artifacts?: ArtifactStore;
+  /** Détecteurs d'échantillon (spec 4.2) : relevé sur chaque page, analyse à la fin. */
+  sampleDetectors?: readonly SampleDetector[];
   /** Progression : position (à partir de 1), nombre de pages, page commencée. */
   onPage?: (position: number, total: number, page: PlannedPage) => void;
 }
@@ -47,25 +52,45 @@ function sameFinalUrlWarnings(pages: readonly SamplePageAudit[]): string[] {
 export async function auditSample(
   context: BrowserContext,
   plan: AuditPlan,
-  options: AuditSampleOptions,
+  sampleOptions: AuditSampleOptions,
 ): Promise<SampleAudit> {
-  const { artifacts = createMemoryArtifactStore(), onPage, ...pageOptions } = options;
+  const {
+    artifacts = createMemoryArtifactStore(),
+    onPage,
+    sampleDetectors = [],
+    ...pageOptions
+  } = sampleOptions;
+  const collectors = sampleDetectors.map((detector) => ({
+    id: detector.id,
+    collect: (ctx: DetectorContext) => detector.collect(ctx),
+    ...(detector.timeoutMs === undefined ? {} : { timeoutMs: detector.timeoutMs }),
+  }));
   const pages: SamplePageAudit[] = [];
   const total = plan.pages.length;
   // Une page après l'autre, dans le même contexte (cookies gardés) : ordre du plan voulu.
   for (const [index, planned] of plan.pages.entries()) {
-    // NOSONAR
     const id = pageIdOf(index);
     onPage?.(index + 1, total, planned);
-    const audit = await auditPage(context, planned.url, {
+    const options = {
       ...pageOptions,
       artifacts: scopeArtifactStore(artifacts, id),
-    });
+      ...(collectors.length === 0 ? {} : { collectors }),
+    };
+    const audit = await auditPage(context, planned.url, options); // NOSONAR : séquentiel voulu
     pages.push({ id, planned, audit });
   }
+  const analysed = runSampleAnalyses(pages, sampleDetectors, pageOptions.referential);
   const aggregation = aggregateSample(
-    pages.map(({ id, audit }) => ({ id, aggregation: audit.ok ? audit.aggregation : null })),
+    analysed.pages.map(({ id, audit }) => ({
+      id,
+      aggregation: audit.ok ? audit.aggregation : null,
+    })),
     pageOptions.referential,
   );
-  return { plan, pages, aggregation, warnings: sameFinalUrlWarnings(pages) };
+  return {
+    plan,
+    pages: analysed.pages,
+    aggregation,
+    warnings: [...sameFinalUrlWarnings(analysed.pages), ...analysed.warnings],
+  };
 }

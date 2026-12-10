@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- Page d'accueil saine : menu, recherche et plan du site dans l'en-tête ; pas de fil d'Ariane. -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Accueil - Exemple</title>
+    <link rel="stylesheet" href="/site/site.css" />
+  </head>
+  <body>
+    <header>
+      <a id="plan" href="/site/plan-du-site.html">Plan du site</a>
+      <form class="recherche" role="search" action="/site/accueil.html">
+        <label for="q">Rechercher</label>
+        <input id="q" type="search" name="q" />
+        <button type="submit">OK</button>
+      </form>
+      <nav class="menu" id="menu" aria-label="Menu principal">
+        <ul>
+          <li><a href="/site/accueil.html">Accueil</a></li>
+          <li><a href="/site/rubrique-1.html">Rubrique 1</a></li>
+          <li><a href="/site/rubrique-2.html">Rubrique 2</a></li>
+          <li><a href="/site/sans-recherche.html">Rubrique 3</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <h1>Accueil</h1>
+      <p>Bienvenue sur le site d'exemple.</p>
+    </main>
+    <footer><p>© Exemple</p></footer>
+  </body>
+</html>

@@ -81,3 +81,26 @@ describe('API publique : audit de plusieurs pages', () => {
     );
   });
 });
+
+describe('API publique : critères inter-pages (étape 4.2)', () => {
+  it('exporte le détecteur d’échantillon, son relevé, ses analyses et l’orchestration', async () => {
+    const api = await import('./index.ts');
+    expect(Object.keys(api)).toEqual(
+      expect.arrayContaining([
+        'createSiteConsistencyDetector',
+        'SITE_CONSISTENCY_DETECTOR_ID',
+        'collectSiteFeatures',
+        'analyzeSiteConsistency',
+        'analyzeNavigationSystems',
+        'analyzeNavigationConsistency',
+        'analyzeAccessConsistency',
+        'analyzeLabelConsistency',
+        'classifyNavBlock',
+        'functionKey',
+        'normalizeLabel',
+        'runSampleAnalyses',
+        'DEFAULT_PAGE_GROUP',
+      ]),
+    );
+  });
+});

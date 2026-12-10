@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+  Relevé de la page (étape 4.2, §5) : évitement, menu, menu caché, fil d'Ariane, menu dans une
+  racine fantôme, pied de page ; recherche par un bouton ; plan du site (le lien sitemap.xml, placé
+  avant, est écarté) ; champs (valeur jamais lue, champ caché ou masqué non relevé).
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Relevé - Exemple</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      /* Hors du flux : l'en-tête commence en haut de la page. */
+      #evitement,
+      #xml {
+        position: absolute;
+        top: 0;
+      }
+      #evitement {
+        left: 400px;
+      }
+      #xml {
+        left: 600px;
+      }
+      header {
+        position: relative;
+        height: 120px;
+      }
+      #plan {
+        position: absolute;
+        top: 10px;
+        left: 20px;
+      }
+      #ouvrir-recherche {
+        position: absolute;
+        top: 10px;
+        left: 1000px;
+      }
+      #menu {
+        position: absolute;
+        top: 60px;
+        left: 0;
+        width: 1280px;
+        height: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav id="evitement" aria-label="Accès rapide"><a href="#contenu">Aller au contenu</a></nav>
+    <a id="xml" href="/sitemap.xml">Sitemap XML</a>
+    <header>
+      <a id="plan" href="/site/plan-du-site.html">Plan du site</a>
+      <button id="ouvrir-recherche" type="button">Rechercher</button>
+      <nav id="menu" aria-label="Menu principal">
+        <a href="/site/accueil.html">Accueil</a>
+        <a href="/site/rubrique-1.html#haut">Rubrique 1</a>
+        <a href="/site/rubrique-2.html?tri=1#haut">Rubrique 2</a>
+      </nav>
+    </header>
+    <nav id="menu-mobile" aria-label="Menu mobile" hidden>
+      <a href="/site/accueil.html">Accueil</a>
+      <a href="/site/rubrique-1.html">Rubrique 1</a>
+      <a href="/site/rubrique-2.html">Rubrique 2</a>
+    </nav>
+    <main id="contenu">
+      <nav id="ariane" aria-label="Fil d'Ariane"><a href="/site/accueil.html">Accueil</a></nav>
+      <form>
+        <label for="courriel">Courriel</label>
+        <input id="courriel" type="email" autocomplete="email" value="secret@exemple.fr" />
+        <input type="hidden" name="jeton" value="jeton-secret" />
+        <input id="invisible" name="invisible" style="display: none" />
+        <label for="commentaire">Commentaire</label>
+        <textarea id="commentaire">texte-secret</textarea>
+        <label>Ville <input id="ville" name="ville[0]" /></label>
+        <select id="pays" name="pays" aria-label="Pays">
+          <option>France</option>
+        </select>
+      </form>
+      <div id="hote"></div>
+    </main>
+    <footer>
+      <nav id="pied" aria-label="Pied de page">
+        <a href="/site/mentions.html">Mentions légales</a>
+        <a href="/site/accessibilite.html">Accessibilité</a>
+      </nav>
+    </footer>
+    <script>
+      const racine = document.getElementById('hote').attachShadow({ mode: 'open' });
+      racine.innerHTML =
+        '<nav id="fantome" aria-label="Menu fantôme"><a href="/site/a.html">A</a><a href="/site/b.html">B</a><a href="/site/c.html">C</a></nav>';
+    </script>
+  </body>
+</html>

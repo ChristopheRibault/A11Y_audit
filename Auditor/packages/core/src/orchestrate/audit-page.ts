@@ -35,10 +35,35 @@ export interface AuditPageOptions {
   detectorTimeoutMs?: number;
   /** Entrepôt des fichiers de preuve. Défaut : entrepôt en mémoire, propre à l'audit. */
   artifacts?: ArtifactStore;
+  /**
+   * Relevés des détecteurs d'échantillon (spec 4.2) : exécutés après les détecteurs, sur la page du
+   * collecteur, isolés comme un détecteur. Leurs données sont rendues dans `collected`.
+   */
+  collectors?: readonly PageCollector[];
 }
 
+/** Relevé d'un détecteur d'échantillon sur une page. */
+export interface PageCollector {
+  id: string;
+  /** Délai propre, en millisecondes ; sinon celui de l'audit. */
+  timeoutMs?: number;
+  collect(ctx: DetectorContext): Promise<unknown>;
+}
+
+/** Issue d'un relevé : données, ou message d'échec. */
+export type CollectedData = { startedAt: string; durationMs: number } & (
+  { ok: true; data: unknown } | { ok: false; message: string }
+);
+
 export type PageAudit =
-  | { ok: true; snapshot: PageSnapshot; runs: DetectorRun[]; aggregation: PageAggregation }
+  | {
+      ok: true;
+      snapshot: PageSnapshot;
+      runs: DetectorRun[];
+      aggregation: PageAggregation;
+      /** Relevés des détecteurs d'échantillon, par identifiant (absent sans relevé demandé). */
+      collected?: Record<string, CollectedData>;
+    }
   | { ok: false; requestedUrl: string; error: CollectError };
 
 type Settled = { ok: true; result: DetectorResult } | { ok: false; message: string };
@@ -46,7 +71,7 @@ type Settled = { ok: true; result: DetectorResult } | { ok: false; message: stri
 const KIND_ORDER: Record<Detector['kind'], number> = { static: 0, dynamic: 1, ai: 2 };
 
 /** Ids uniques, et utilisables comme préfixe des fichiers de preuve (`<id>/…`). */
-function assertValidIds(detectors: readonly Detector[]): void {
+function assertValidIds(detectors: readonly { id: string }[]): void {
   const seen = new Set<string>();
   for (const { id } of detectors) {
     if (!isArtifactKeySegment(id)) {
@@ -97,6 +122,47 @@ async function settle(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Relevé isolé : plantage ou délai dépassé donnent un échec, jamais d'exception. */
+async function settleCollector(
+  collector: PageCollector,
+  ctx: DetectorContext,
+  timeoutMs: number,
+): Promise<CollectedData> {
+  const startedAt = new Date().toISOString();
+  const start = performance.now();
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`Délai dépassé : ${timeoutMs.toLocaleString('fr-FR')} ms.`));
+    }, timeoutMs);
+  });
+  const elapsed = () => Math.round(performance.now() - start);
+  try {
+    const data: unknown = await Promise.race([collector.collect(ctx), timeout]);
+    return { ok: true, data, startedAt, durationMs: elapsed() };
+  } catch (error) {
+    return { ok: false, message: messageOf(error), startedAt, durationMs: elapsed() };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Relevés des détecteurs d'échantillon, l'un après l'autre, sur la page du collecteur. */
+async function runCollectors(
+  collectors: readonly PageCollector[],
+  makeContext: (id: string) => DetectorContext,
+  defaultTimeoutMs: number,
+): Promise<Record<string, CollectedData>> {
+  const collected: Record<string, CollectedData> = {};
+  for (const collector of collectors) {
+    const ctx = makeContext(collector.id);
+    const timeoutMs = collector.timeoutMs ?? defaultTimeoutMs;
+    // Séquentiel voulu : les relevés partagent la page.
+    collected[collector.id] = await settleCollector(collector, ctx, timeoutMs); // NOSONAR
+  }
+  return collected;
 }
 
 /**
@@ -150,7 +216,8 @@ export async function auditPage(
   url: string,
   options: AuditPageOptions,
 ): Promise<PageAudit> {
-  assertValidIds(options.detectors);
+  const collectors = options.collectors ?? [];
+  assertValidIds([...options.detectors, ...collectors]);
   const { detectorTimeoutMs = DEFAULT_DETECTOR_TIMEOUT_MS } = options;
   const artifacts = options.artifacts ?? createMemoryArtifactStore();
 
@@ -162,13 +229,14 @@ export async function auditPage(
     const runs: DetectorRun[] = [];
     // L'un après l'autre, volontairement : les statiques partagent la même page (spec 1.5, choix 2),
     // et les dynamiques agissent sur le navigateur (focus, taille de fenêtre).
+    const contextFor = (id: string): DetectorContext => ({
+      url: snapshot.finalUrl,
+      page,
+      snapshot,
+      artifacts: scopeArtifactStore(artifacts, id),
+    });
     for (const detector of executionOrder(options.detectors)) {
-      const ctx: DetectorContext = {
-        url: snapshot.finalUrl,
-        page,
-        snapshot,
-        artifacts: scopeArtifactStore(artifacts, detector.id),
-      };
+      const ctx = contextFor(detector.id);
       // Délai propre du détecteur (IA : 150 s) ; sinon celui de l'audit.
       const timeoutMs = detector.timeoutMs ?? detectorTimeoutMs;
       const execute =
@@ -177,7 +245,11 @@ export async function auditPage(
           : () => settle(detector, ctx, timeoutMs);
       runs.push(await runDetector(detector, execute)); // NOSONAR : séquentiel voulu
     }
-    return { ok: true, snapshot, runs, aggregation: aggregatePage(runs, options.referential) };
+    const aggregation = aggregatePage(runs, options.referential);
+    if (collectors.length === 0) return { ok: true, snapshot, runs, aggregation };
+    // Après tous les détecteurs : la page du collecteur n'est pas touchée par les dynamiques.
+    const collected = await runCollectors(collectors, contextFor, detectorTimeoutMs);
+    return { ok: true, snapshot, runs, aggregation, collected };
   } finally {
     await page.close();
   }

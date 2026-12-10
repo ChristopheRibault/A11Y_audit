@@ -32,7 +32,7 @@ Document de travail du projet : pour chacun des 106 critères du RGAA 4.1, quels
 | Colonne | Outil | Rôle dans le projet |
 |---|---|---|
 | **axe** | axe-core (via `@axe-core/playwright`) | Moteur de règles WCAG exécuté sur la page rendue. Déjà branché. Les identifiants de règles sont listés plus bas. |
-| **Playwright** | Navigateur piloté : collecte du DOM, contrôles maison, sondes dynamiques | Mesures que seul un navigateur permet : clavier, focus, fenêtre de 320 px, zoom, états. Déjà branché pour 4.10, 8.1, 11.1 (partiel), 7.3 (partiel), 10.4, 10.7, 10.11, 10.12, 12.7, 12.9, 13.2, 13.9. |
+| **Playwright** | Navigateur piloté : collecte du DOM, contrôles maison, sondes dynamiques | Mesures que seul un navigateur permet : clavier, focus, fenêtre de 320 px, zoom, états. Déjà branché pour 4.10, 8.1, 11.1 (partiel), 7.3 (partiel), 10.4, 10.7, 10.11, 10.12, 12.7, 12.9, 13.2, 13.9 ; et, sur un échantillon de pages, 11.3, 12.1, 12.2, 12.4, 12.5 (comparaison des pages). |
 | **IA** | LLM (Anthropic, Mistral, etc.) | Jugement de pertinence sur des extraits de page ; avec vision, sur des captures. Déjà branché pour 1.3, 6.1, 8.6, 11.2 (texte seulement). |
 | **Nu HTML** | Nu Html Checker (validateur W3C) | Validité du code source (8.1, 8.2) et erreurs de structure. Pas encore branché. |
 | **Asqatasun** | Moteur libre d’audit RGAA (tests RGAA natifs) | Utilisé par l’observatoire de l’accessibilité numérique, qui annonce couvrir 45 % du RGAA (117 tests sur 257). Bon candidat comme second avis RGAA. Pas encore branché. |
@@ -188,7 +188,7 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | 11.1 | Champ de formulaire avec étiquette | 1.3.1 · 2.4.6 · 3.3.2 · 4.1.2 | 🟢 | ● | ◐ | — | — | ? | ? | Détecteur `html-checks` (1.7) : un placeholder seul est non conforme (test 11.1.1) ; axe l’accepte comme nom accessible. |
 | 11.2 | Étiquette de champ pertinente | 2.4.6 · 2.5.3 · 3.3.2 | 🟡 | ◐ | — | ● | — | ? | — | Détecteur `ai-field-label` (3.4) : étiquette jugée avec le type de champ, l’étiquette visible, le groupe, la description, le formulaire et le titre de section (jamais la valeur saisie). 11.2.5 (nom accessible qui contient l’intitulé visible) : contrôle déterministe, pas d’IA. |
-| 11.3 | Étiquettes cohérentes pour des champs de même fonction | 3.2.4 | 🟡 | — | ○ | ◐ | — | ? | — | Nécessite plusieurs pages (agrégation d’un échantillon). |
+| 11.3 | Étiquettes cohérentes pour des champs de même fonction | 3.2.4 | 🟡 | — | ● | ◐ | — | ? | — | Détecteur d’échantillon `site-consistency` (4.2) : champs regroupés par fonction (`autocomplete`, type, `name`), étiquettes comparées dans la page et d’une page à l’autre de l’ensemble ; toujours à vérifier. |
 | 11.4 | Étiquette et champ accolés | 3.3.2 | 🟡 | — | ○ | ◐ v | — | — | — |  |
 | 11.5 | Champs de même nature regroupés si nécessaire | 1.3.1 | 🟡 | — | ○ | ◐ | — | ? | — |  |
 | 11.6 | Regroupement de champs avec légende | 1.3.1 | 🟡 | — | ○ | — | — | ? | — |  |
@@ -204,11 +204,11 @@ Sur les 106 critères : **9 🟢**, **63 🟡**, **34 🔴**.
 
 | N° | Critère (abrégé) | WCAG | Niv. | axe | Playwright | IA | Nu HTML | Asqatasun | Autres moteurs | Notes |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| 12.1 | Au moins deux systèmes de navigation par ensemble de pages | 2.4.5 | 🟡 | — | ○ | ◐ | — | — | — | Critères 12.1 à 12.5 : nécessitent plusieurs pages (échantillon / crawl), absents du POC. |
-| 12.2 | Menu et barres de navigation toujours à la même place | 3.2.3 | 🟡 | — | ○ | — | — | — | — |  |
-| 12.3 | Page « plan du site » pertinente | 2.4.5 | 🟡 | — | — | ◐ | — | — | — |  |
-| 12.4 | Plan du site atteignable de manière identique | 2.4.5 · 3.2.3 | 🟡 | — | ○ | — | — | — | — |  |
-| 12.5 | Moteur de recherche atteignable de manière identique | 3.2.3 | 🟡 | — | ○ | — | — | — | — |  |
+| 12.1 | Au moins deux systèmes de navigation par ensemble de pages | 2.4.5 | 🟡 | — | ● | ◐ | — | — | — | Détecteur d’échantillon `site-consistency` (4.2) : menu (`nav`), moteur de recherche, plan du site repérés sur chaque page ; moins de deux → à vérifier (un menu sans `nav` n’est pas repéré). Page de connexion exclue. |
+| 12.2 | Menu et barres de navigation toujours à la même place | 3.2.3 | 🟡 | — | ● | — | — | — | — | `site-consistency` (4.2) : menus, fils d’Ariane, évitements reconnus d’une page à l’autre (nom, liens communs) ; place (16 px de tolérance), ordre dans le code, menu absent → à vérifier. Accueil : « non applicable » proposé. |
+| 12.3 | Page « plan du site » pertinente | 2.4.5 | 🟡 | — | ○ | ◐ | — | — | — | Liens du plan du site fonctionnels (12.3.2) : possible en visitant chaque lien, reporté (4.2). |
+| 12.4 | Plan du site atteignable de manière identique | 2.4.5 · 3.2.3 | 🟡 | — | ● | — | — | — | — | `site-consistency` (4.2) : accès présent, même nature, même place (région, position), même ordre relatif aux menus ; à vérifier. |
+| 12.5 | Moteur de recherche atteignable de manière identique | 3.2.3 | 🟡 | — | ● | — | — | — | — | `site-consistency` (4.2) : même règle que le 12.4 pour l’accès à la recherche (champ, bouton ou lien). |
 | 12.6 | Zones de regroupement (en-tête, nav, contenu, pied…) atteignables ou évitables | 1.3.1 · 2.4.1 | 🟡 | ◐ | ○ | — | — | ? | ? |  |
 | 12.7 | Lien d’évitement ou d’accès rapide au contenu principal | 2.4.1 | 🟡 | ◐ | ● | — | — | ? | ? | Détecteur `skip-link` (2.3) : lien d’ancre parmi les 5 premiers éléments atteints à Tab ; cible absente ou Tab qui ne part pas de la cible après activation → non conforme ; absent, invisible au focus, cible hors de `main` → à vérifier. La règle axe `bypass` passe avec un simple titre ou `main` : seule, elle ne suffit pas au 12.7. 12.7.2 sur l’ensemble des pages : phase 4. |
 | 12.8 | Ordre de tabulation cohérent | 2.4.3 | 🟡 | ◐ | ○ | — | — | — | ? | axe détecte les tabindex positifs ; l’ordre visuel/logique reste manuel. |

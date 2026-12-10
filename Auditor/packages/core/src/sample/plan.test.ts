@@ -44,6 +44,19 @@ describe('parseAuditPlan : plan valide', () => {
   });
 });
 
+describe('parseAuditPlan : ensembles de pages (étape 4.2)', () => {
+  it('group facultatif, gardé tel quel ; 50 caractères au plus', () => {
+    const raw = {
+      pages: [
+        { url: 'https://exemple.fr/', type: 'accueil' },
+        { url: 'https://exemple.fr/blog/', group: 'blog' },
+        { url: 'https://exemple.fr/compte/', group: 'x'.repeat(50) },
+      ],
+    };
+    expect(parseAuditPlan(raw)).toEqual({ ok: true, plan: raw });
+  });
+});
+
 describe('parseAuditPlan : plan refusé', () => {
   it.each<[string, unknown, RegExp]>([
     ['pas un objet', 'https://exemple.fr/', /^Plan d'audit invalide : \(racine\) : /],
@@ -63,6 +76,13 @@ describe('parseAuditPlan : plan refusé', () => {
     ],
     ['libellé vide', { pages: [{ url: 'https://exemple.fr/', label: '' }] }, /pages\.0\.label : /],
     ['champ inconnu', { pages: [{ url: 'https://exemple.fr/', titre: 'Accueil' }] }, /pages\.0 : /],
+    // Étape 4.2 : ensemble de pages.
+    ['ensemble vide', { pages: [{ url: 'https://exemple.fr/', group: '' }] }, /pages\.0\.group : /],
+    [
+      'ensemble de 51 caractères',
+      { pages: [{ url: 'https://exemple.fr/', group: 'x'.repeat(51) }] },
+      /pages\.0\.group : /,
+    ],
   ])('%s', (_, raw, message) => {
     const parsed = parseAuditPlan(raw);
     expect(parsed.ok).toBe(false);

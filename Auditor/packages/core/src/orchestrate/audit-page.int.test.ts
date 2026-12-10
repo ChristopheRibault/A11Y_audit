@@ -513,3 +513,88 @@ describe('auditPage : erreurs', () => {
     expect(a.calls).toEqual([]);
   });
 });
+
+describe('auditPage : relevés des détecteurs d’échantillon (étape 4.2)', () => {
+  it('relevé après les détecteurs, sur la page du collecteur ; données rendues par identifiant', async () => {
+    const order: string[] = [];
+    const recorder = fakeDetector('statique', () => {
+      order.push('statique');
+      return Promise.resolve(EMPTY_RESULT);
+    });
+    const dynamic = fakeDetector(
+      'dynamique',
+      () => {
+        order.push('dynamique');
+        return Promise.resolve(EMPTY_RESULT);
+      },
+      ['12.9'],
+      'dynamic',
+    );
+    let collectorPage: unknown;
+    const { result } = await audit(HEALTHY, [dynamic.detector, recorder.detector], {
+      collectors: [
+        {
+          id: 'releve',
+          async collect(ctx) {
+            order.push('relevé');
+            collectorPage = ctx.page;
+            return { titre: await ctx.page.title(), url: ctx.url };
+          },
+        },
+      ],
+    });
+    const audited = succeededAudit(result);
+    expect(order).toEqual(['statique', 'dynamique', 'relevé']);
+    expect(collectorPage).toBe(recorder.calls[0]?.page);
+    expect(audited.collected?.['releve']).toMatchObject({
+      ok: true,
+      data: { titre: audited.snapshot.title, url: audited.snapshot.finalUrl },
+      durationMs: expect.any(Number) as number,
+      startedAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) as string,
+    });
+    // Un relevé n'est pas un détecteur : aucune exécution, agrégation inchangée.
+    expect(audited.runs.map((r) => r.detector)).toEqual(['statique', 'dynamique']);
+  });
+
+  it('relevé qui plante : échec enregistré, l’audit continue', async () => {
+    const { result } = await audit(HEALTHY, [], {
+      collectors: [
+        { id: 'casse', collect: () => Promise.reject(new Error('boum')) },
+        { id: 'sain', collect: () => Promise.resolve(1) },
+      ],
+    });
+    const audited = succeededAudit(result);
+    expect(audited.collected?.['casse']).toMatchObject({ ok: false, message: 'boum' });
+    expect(audited.collected?.['sain']).toMatchObject({ ok: true, data: 1 });
+  });
+
+  it('relevé trop long : délai propre, échec enregistré', async () => {
+    const { result } = await audit(HEALTHY, [], {
+      collectors: [{ id: 'lent', timeoutMs: 50, collect: () => new Promise(() => undefined) }],
+    });
+    expect(succeededAudit(result).collected?.['lent']).toMatchObject({
+      ok: false,
+      message: 'Délai dépassé : 50 ms.',
+    });
+  });
+
+  it('sans relevé demandé : aucune propriété collected', async () => {
+    const { result } = await audit(HEALTHY, []);
+    expect(succeededAudit(result)).not.toHaveProperty('collected');
+  });
+
+  it('identifiant de relevé invalide ou déjà pris par un détecteur : refusé avant la collecte', async () => {
+    const context = await guardedContext();
+    const options = (id: string) => ({
+      detectors: [fakeDetector('axe').detector],
+      referential,
+      collectors: [{ id, collect: () => Promise.resolve(null) }],
+    });
+    await expect(auditPage(context, fixtureUrl(HEALTHY), options('Relevé'))).rejects.toThrow(
+      /Identifiant de détecteur invalide/,
+    );
+    await expect(auditPage(context, fixtureUrl(HEALTHY), options('axe'))).rejects.toThrow(
+      /même identifiant/,
+    );
+  });
+});

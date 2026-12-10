@@ -2,6 +2,7 @@ import type { BrowserContext } from 'playwright';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { createMemoryArtifactStore } from '../artifacts/index.ts';
 import { createAiTextDetectors } from '../detectors/ai/text/index.ts';
+import { createSiteConsistencyDetector } from '../detectors/sample/site-consistency/index.ts';
 import { createHtmlChecksDetector } from '../detectors/static/html-checks/index.ts';
 import {
   createFakeLlmClient,
@@ -162,5 +163,91 @@ describe('auditSample : IA partagée par l’échantillon', () => {
       // Page 2 : pas d'image ni de champ, donc aucune demande pour eux ; lien et titre refusés.
       ['succeeded', 'failed', 'failed', 'succeeded'],
     ]);
+  });
+});
+
+describe('auditSample : détecteur d’échantillon (étape 4.2)', () => {
+  const SITE_PAGES = [
+    { url: fixtureUrl('site/accueil.html'), type: 'accueil' as const },
+    { url: fixtureUrl('site/rubrique-1.html') },
+    { url: fixtureUrl('site/rubrique-2.html') },
+    { url: fixtureUrl('site/rubrique-deplacee.html') },
+    { url: fixtureUrl('site/sans-recherche.html') },
+  ];
+
+  /** Constats du détecteur d'échantillon, par page. */
+  function siteRuleIds(result: Awaited<ReturnType<typeof run>>): Record<string, string[]> {
+    return Object.fromEntries(
+      result.pages.map((p) => [
+        p.id,
+        p.audit.ok
+          ? p.audit.runs
+              .filter((r) => r.detector === 'site-consistency')
+              .flatMap((r) =>
+                r.outcome === 'succeeded' ? r.result.findings.map((f) => f.ruleId) : ['ÉCHEC'],
+              )
+              .sort()
+          : [],
+      ]),
+    );
+  }
+
+  it('petit site : pages saines sans constat ; défauts retrouvés sur leur page', async () => {
+    const result = await run({ pages: SITE_PAGES }, [], {
+      sampleDetectors: [createSiteConsistencyDetector()],
+    });
+    expect(siteRuleIds(result)).toEqual({
+      'page-1': [],
+      'page-2': [],
+      'page-3': [],
+      'page-4': [
+        'label-inconsistent-across-pages',
+        'navigation-moved',
+        'sitemap-access-moved',
+        'sitemap-access-order',
+      ],
+      'page-5': ['search-access-missing'],
+    });
+    const status = (criterion: string) =>
+      result.aggregation.verdicts.find((v) => v.criterion === criterion)?.proposedStatus;
+    expect(['11.3', '12.1', '12.2', '12.4', '12.5'].map(status)).toEqual([
+      'a_verifier',
+      'aucun_probleme_detecte',
+      'a_verifier',
+      'a_verifier',
+      'a_verifier',
+    ]);
+    // Accueil : « non applicable » proposé pour le 12.2 (cas particulier officiel).
+    const home = result.pages[0]?.audit;
+    expect(
+      home?.ok === true
+        ? home.aggregation.verdicts.find((v) => v.criterion === '12.2')?.proposedStatus
+        : undefined,
+    ).toBe('non_applicable');
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('ensembles distincts : la page déplacée, seule dans son ensemble, n’est pas comparée', async () => {
+    const result = await run(
+      {
+        pages: [
+          { url: fixtureUrl('site/rubrique-1.html') },
+          { url: fixtureUrl('site/rubrique-2.html') },
+          { url: fixtureUrl('site/rubrique-deplacee.html'), group: 'archives' },
+        ],
+      },
+      [],
+      { sampleDetectors: [createSiteConsistencyDetector()] },
+    );
+    expect(siteRuleIds(result)['page-3']).toEqual([]);
+    const moved = result.pages[2]?.audit;
+    const covered =
+      moved?.ok === true ? moved.runs.find((r) => r.detector === 'site-consistency')?.criteria : [];
+    expect(covered).toEqual(['11.3', '12.1']);
+  });
+
+  it('sans détecteur d’échantillon : aucune exécution ajoutée', async () => {
+    const result = await run({ pages: SITE_PAGES.slice(0, 2) }, []);
+    expect(result.pages.every((p) => p.audit.ok && p.audit.runs.length === 0)).toBe(true);
   });
 });
